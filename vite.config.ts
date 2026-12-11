@@ -4,8 +4,27 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  const ciBranch = (process.env.WORKERS_CI_BRANCH || process.env.CF_PAGES_BRANCH || '').trim();
+  const isWorkersProdCi = process.env.WORKERS_CI === '1' && ciBranch === 'main';
+  const isNonMainCiPreview = Boolean(ciBranch) && ciBranch !== 'main';
+
+  let resolvedSiteUrl = (process.env.VITE_PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
+  let resolvedEnableIndexing = (process.env.VITE_ENABLE_INDEXING || '').trim();
+
+  if (isNonMainCiPreview) {
+    resolvedSiteUrl = '';
+    resolvedEnableIndexing = 'false';
+  } else if (isWorkersProdCi && resolvedEnableIndexing !== 'false') {
+    resolvedSiteUrl = resolvedSiteUrl || 'https://embarqueviagem.com';
+    resolvedEnableIndexing = resolvedEnableIndexing || 'true';
+  }
+
   return {
     plugins: [react(), tailwindcss()],
+    define: {
+      'import.meta.env.VITE_PUBLIC_SITE_URL': JSON.stringify(resolvedSiteUrl),
+      'import.meta.env.VITE_ENABLE_INDEXING': JSON.stringify(resolvedEnableIndexing),
+    },
     resolve: {
       alias: {
         '@': path.resolve('.'),

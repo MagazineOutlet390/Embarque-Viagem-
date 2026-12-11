@@ -21,17 +21,31 @@ import { Language } from '../types';
 const metaEnv = ((import.meta as any).env || {}) as Record<string, string | undefined>;
 const nodeEnv = typeof process !== 'undefined' && process.env ? process.env : {};
 
-const envSiteUrl = (metaEnv.VITE_PUBLIC_SITE_URL ?? nodeEnv.VITE_PUBLIC_SITE_URL ?? '')
+const ciBranch = (nodeEnv.WORKERS_CI_BRANCH || nodeEnv.CF_PAGES_BRANCH || '').trim();
+const isWorkersProdCi = nodeEnv.WORKERS_CI === '1' && ciBranch === 'main';
+const isNonMainCiPreview = Boolean(ciBranch) && ciBranch !== 'main';
+
+const rawSiteUrl = (metaEnv.VITE_PUBLIC_SITE_URL ?? nodeEnv.VITE_PUBLIC_SITE_URL ?? '')
   .trim()
   .replace(/\/+$/, '');
+const rawEnableIndexing = (
+  metaEnv.VITE_ENABLE_INDEXING ??
+  nodeEnv.VITE_ENABLE_INDEXING ??
+  ''
+).trim();
+
+const envSiteUrl = isNonMainCiPreview
+  ? ''
+  : rawSiteUrl || (isWorkersProdCi && rawEnableIndexing !== 'false' ? 'https://embarqueviagem.com' : '');
 const envEnableIndexing =
-  (metaEnv.VITE_ENABLE_INDEXING ?? nodeEnv.VITE_ENABLE_INDEXING ?? '').trim() === 'true';
+  !isNonMainCiPreview &&
+  (rawEnableIndexing === 'true' || (isWorkersProdCi && rawEnableIndexing !== 'false'));
 
 export const SITE_CONFIG = {
   brandName: 'Embarque',
   legalName: 'Embarque Turismo & Conteúdo Editorial',
   targetDomain: 'embarqueviagem.com',
-  // Só se torna true quando a variável de produção for explicitamente ativada no deploy final
+  // Só se torna true quando a variável de produção for explicitamente ativada no deploy final (e nunca em preview branch)
   isDomainConnected: Boolean(envSiteUrl),
   isIndexingEnabled: envEnableIndexing && Boolean(envSiteUrl),
   publicBaseUrl: envSiteUrl, // Ex: "https://embarqueviagem.com" somente após conexão do domínio

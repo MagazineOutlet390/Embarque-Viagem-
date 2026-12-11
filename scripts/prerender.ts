@@ -213,15 +213,8 @@ const robotsContent =
     : `User-agent: *\nDisallow: /\n`;
 fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsContent, 'utf-8');
 
-// Gera dist/_headers para Cloudflare Pages (proteção de previews *.pages.dev, 404 e cache de assets)
+// Gera dist/_headers compatível com Cloudflare Workers Static Assets
 const headersLines = [
-  '# Proteção contra indexação em subdomínios *.pages.dev (preview e homologação)',
-  'https://:project.pages.dev/*',
-  '  X-Robots-Tag: noindex, nofollow',
-  '',
-  'https://:version.:project.pages.dev/*',
-  '  X-Robots-Tag: noindex, nofollow',
-  '',
   '# Página 404 nunca deve ser indexada',
   '/404.html',
   '  X-Robots-Tag: noindex, nofollow',

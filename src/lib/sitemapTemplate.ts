@@ -23,17 +23,24 @@ interface SitemapEntry {
   alternates?: SitemapAlternate[];
 }
 
+export interface BuildSitemapOptions {
+  publicBaseUrl?: string;
+  isIndexingEnabled?: boolean;
+}
+
 /**
  * Gera XML do sitemap para o lançamento oficial (quando VITE_PUBLIC_SITE_URL e
  * VITE_ENABLE_INDEXING estiverem ativados).
  * Inclui apenas URLs e versões idiomáticas efetivamente publicadas e indexáveis.
  */
-export function buildSitemapXml(): string | null {
-  if (!SITE_CONFIG.isDomainConnected || !SITE_CONFIG.isIndexingEnabled || !SITE_CONFIG.publicBaseUrl) {
+export function buildSitemapXml(options: BuildSitemapOptions = {}): string | null {
+  const base = (options.publicBaseUrl ?? SITE_CONFIG.publicBaseUrl ?? '').trim().replace(/\/+$/, '');
+  const indexingAllowed = options.isIndexingEnabled ?? SITE_CONFIG.isIndexingEnabled;
+
+  if (!base || !indexingAllowed) {
     return null;
   }
 
-  const base = SITE_CONFIG.publicBaseUrl;
   const allLangs: Language[] = ['pt', 'es', 'en'];
   const entries: SitemapEntry[] = [];
 

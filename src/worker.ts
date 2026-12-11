@@ -1,0 +1,258 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { ApiEnv, handleHealthGet, handleNewsletterPost, handleRoutePost } from './api/handlers';
+import { buildSitemapXml } from './lib/sitemapTemplate';
+
+interface AssetsFetcher {
+  fetch(input: Request | string, init?: RequestInit): Promise<Response>;
+}
+
+export interface WorkerEnv extends ApiEnv {
+  ASSETS: AssetsFetcher;
+}
+
+interface HtmlRewriterElement {
+  getAttribute(name: string): string | null;
+  setAttribute(name: string, value: string): HtmlRewriterElement;
+  remove(): HtmlRewriterElement;
+}
+
+interface HtmlRewriterInstance {
+  on(
+    selector: string,
+    handlers: { element(el: HtmlRewriterElement): void }
+  ): HtmlRewriterInstance;
+  transform(response: Response): Response;
+}
+
+declare const HTMLRewriter: {
+  new (): HtmlRewriterInstance;
+};
+
+function isLocalHostname(hostname: string): boolean {
+  return (
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1' ||
+    hostname === '::1' ||
+    hostname.endsWith('.local')
+  );
+}
+
+function getCorsHeaders(request: Request, env: WorkerEnv): Record<string, string> {
+  const origin = request.headers.get('origin');
+  if (!origin) return {};
+  try {
+    const originUrl = new URL(origin);
+    const reqUrl = new URL(request.url);
+    const allowedCanonical = env.PUBLIC_SITE_URL ? new URL(env.PUBLIC_SITE_URL).hostname : '';
+    const allowed =
+      originUrl.hostname === reqUrl.hostname ||
+      originUrl.hostname === allowedCanonical ||
+      originUrl.hostname.endsWith('.workers.dev') ||
+      isLocalHostname(originUrl.hostname);
+    if (!allowed) return {};
+    return {
+      'Access-Control-Allow-Origin': origin,
+      'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      Vary: 'Origin',
+    };
+  } catch {
+    return {};
+  }
+}
+
+export default {
+  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
+    const url = new URL(request.url);
+    const hostname = url.hostname.toLowerCase();
+
+    // 1. Redireciona variantes HTTP -> HTTPS (301) mantendo exatamente host/path/query
+    // Não altera www -> apex para não concorrer com a regra já ativa na Cloudflare.
+    const cfVisitor = request.headers.get('cf-visitor') || '';
+    const isHttpScheme =
+      url.protocol === 'http:' || cfVisitor.includes('"scheme":"http"');
+    if (isHttpScheme && !isLocalHostname(hostname)) {
+      const httpsUrl = new URL(request.url);
+      httpsUrl.protocol = 'https:';
+      return Response.redirect(httpsUrl.toString(), 301);
+    }
+
+    // 2. Endpoints de API executados diretamente no Worker (evita 405 em Static Assets)
+    if (url.pathname === '/api/newsletter') {
+      if (request.method === 'OPTIONS') {
+        return new Response(null, {
+          status: 204,
+          headers: {
+            ...getCorsHeaders(request, env),
+            'X-Robots-Tag': 'noindex, nofollow',
+          },
+        });
+      }
+      return handleNewsletterPost(request, env, { isDevLocal: isLocalHostname(hostname) });
+    }
+
+    if (url.pathname === '/api/route') {
+      if (request.method === 'OPTIONS') {
+        return new Response(null, {
+          status: 204,
+          headers: {
+            ...getCorsHeaders(request, env),
+            'X-Robots-Tag': 'noindex, nofollow',
+          },
+        });
+      }
+      return handleRoutePost(request, env);
+    }
+
+    if (url.pathname === '/api/health') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        return new Response('Method Not Allowed', {
+          status: 405,
+          headers: { Allow: 'GET, HEAD', 'X-Robots-Tag': 'noindex, nofollow' },
+        });
+      }
+      return handleHealthGet(env);
+    }
+
+    // 3. Regra explícita de Produção vs. Preview/Workers.dev
+    const canonicalBaseUrl = (env.PUBLIC_SITE_URL || 'https://embarqueviagem.com')
+      .trim()
+      .replace(/\/+$/, '');
+    let canonicalHost = 'embarqueviagem.com';
+    try {
+      canonicalHost = new URL(canonicalBaseUrl).hostname.toLowerCase();
+    } catch {
+      canonicalHost = 'embarqueviagem.com';
+    }
+
+    const isIndexingFlagEnabled = (env.ENABLE_INDEXING || '').trim() === 'true';
+    const isCanonicalProd = hostname === canonicalHost && isIndexingFlagEnabled;
+
+    // 4. robots.txt dinâmico por ambiente (nunca libera rastreamento em *.workers.dev/preview)
+    if (url.pathname === '/robots.txt') {
+      if (!isCanonicalProd) {
+        return new Response('User-agent: *\nDisallow: /\n', {
+          status: 200,
+          headers: {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'X-Robots-Tag': 'noindex, nofollow',
+          },
+        });
+      }
+      return new Response(
+        `User-agent: *\nAllow: /\n\nSitemap: ${canonicalBaseUrl}/sitemap.xml\n`,
+        {
+          status: 200,
+          headers: {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': 'public, max-age=3600',
+          },
+        }
+      );
+    }
+
+    // 5. sitemap.xml (somente no domínio oficial indexável, com Content-Type XML real)
+    if (url.pathname === '/sitemap.xml') {
+      if (!isCanonicalProd) {
+        return new Response('Sitemap disabled in preview environment.', {
+          status: 404,
+          headers: {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'X-Robots-Tag': 'noindex, nofollow',
+          },
+        });
+      }
+
+      const assetSitemap = await env.ASSETS.fetch(request);
+      const assetContentType = (assetSitemap.headers.get('content-type') || '').toLowerCase();
+      if (assetSitemap.status === 200 && assetContentType.includes('xml')) {
+        const headers = new Headers(assetSitemap.headers);
+        headers.set('Content-Type', 'application/xml; charset=utf-8');
+        headers.set('Cache-Control', 'public, max-age=3600');
+        headers.delete('X-Robots-Tag');
+        return new Response(assetSitemap.body, { status: 200, headers });
+      }
+
+      const generatedXml = buildSitemapXml({
+        publicBaseUrl: canonicalBaseUrl,
+        isIndexingEnabled: true,
+      });
+      if (generatedXml) {
+        return new Response(generatedXml, {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/xml; charset=utf-8',
+            'Cache-Control': 'public, max-age=3600',
+          },
+        });
+      }
+
+      return new Response('Sitemap unavailable.', {
+        status: 404,
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'X-Robots-Tag': 'noindex, nofollow',
+        },
+      });
+    }
+
+    // 6. Entrega de Static Assets pré-renderizados + tratamento real de 404 e proteção de preview
+    const assetRes = await env.ASSETS.fetch(request);
+    const headers = new Headers(assetRes.headers);
+    const contentType = (headers.get('content-type') || '').toLowerCase();
+
+    // Qualquer resposta 404 deve manter status 404 e diretiva noindex
+    if (assetRes.status === 404 || url.pathname === '/404' || url.pathname === '/404.html') {
+      headers.set('X-Robots-Tag', 'noindex, nofollow');
+      return new Response(assetRes.body, {
+        status: assetRes.status === 404 ? 404 : 404,
+        headers,
+      });
+    }
+
+    // Redirecionamentos automáticos de Static Assets (ex: strip .html / trailing slash)
+    if (assetRes.status >= 300 && assetRes.status < 400) {
+      if (!isCanonicalProd) {
+        headers.set('X-Robots-Tag', 'noindex, nofollow');
+      }
+      return new Response(assetRes.body, { status: assetRes.status, headers });
+    }
+
+    // Protege estritamente subdomínios *.workers.dev e ambientes de preview contra indexação
+    if (!isCanonicalProd) {
+      headers.set('X-Robots-Tag', 'noindex, nofollow');
+      if (contentType.includes('text/html') && typeof HTMLRewriter !== 'undefined') {
+        const previewRes = new Response(assetRes.body, { status: assetRes.status, headers });
+        return new HTMLRewriter()
+          .on('meta[name="robots"]', {
+            element(el) {
+              el.setAttribute('content', 'noindex, nofollow');
+            },
+          })
+          .on('link[rel="canonical"]', {
+            element(el) {
+              el.remove();
+            },
+          })
+          .on('link[rel="alternate"][hreflang]', {
+            element(el) {
+              el.remove();
+            },
+          })
+          .transform(previewRes);
+      }
+      return new Response(assetRes.body, { status: assetRes.status, headers });
+    }
+
+    // Em produção canônica (https://embarqueviagem.com), remove qualquer bloqueio global acidental de X-Robots-Tag
+    // (páginas intencionalmente não indexáveis como legacy_review mantêm <meta name="robots" content="noindex, nofollow"> no HTML)
+    headers.delete('X-Robots-Tag');
+    return new Response(assetRes.body, { status: assetRes.status, headers });
+  },
+};
