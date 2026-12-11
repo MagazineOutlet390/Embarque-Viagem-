@@ -19,6 +19,7 @@ import { ArticleDetail } from './components/article/ArticleDetail';
 import { AuthorDetail } from './components/author/AuthorDetail';
 import { NewsletterSection } from './components/newsletter/NewsletterSection';
 import { InstitutionalView } from './components/institutional/InstitutionalView';
+import { CookieConsentManager } from './components/privacy/CookieConsentManager';
 
 import { articlesData } from './data/articles';
 import { destinationsData } from './data/destinations';
@@ -37,6 +38,12 @@ import {
   parseRouteFromPathname,
   syncPageSeo,
 } from './lib/seo';
+import { hasAnalyticsConsent, loadInitialConsent } from './lib/consent';
+import {
+  disableAndCleanupAnalytics,
+  enableAnalytics,
+  trackPageView,
+} from './lib/analytics';
 
 const DEFAULT_HERO_CONFIG: HeroPhotoConfig = {
   imageUrl: '/images/hero_coast.jpg',
@@ -69,10 +76,16 @@ export default function App({ initialPathname }: AppProps = {}) {
   const partners = affiliatePartnersData;
   const offers = partnerOffersData;
 
-  // Hero photo configuration (loaded client-side after mount to guarantee SSR hydration parity)
+  // Hero photo configuration & persisted cookie consent (loaded client-side after mount to guarantee SSR hydration parity)
   const [heroConfig, setHeroConfig] = useState<HeroPhotoConfig>(DEFAULT_HERO_CONFIG);
+  const [cookiePrefsOpen, setCookiePrefsOpen] = useState(false);
 
   useEffect(() => {
+    loadInitialConsent();
+    if (hasAnalyticsConsent()) {
+      enableAnalytics();
+    }
+
     try {
       const stored = window.localStorage.getItem('embarque_hero_config');
       if (stored) {
@@ -171,7 +184,7 @@ export default function App({ initialPathname }: AppProps = {}) {
     }
   };
 
-  // Sync document title, meta tags, noindex pre-launch policy, canonical and Schema.org JSON-LD
+  // Sync document title, meta tags, noindex pre-launch policy, canonical, Schema.org JSON-LD, and consent-gated GA4 page_view
   useEffect(() => {
     syncPageSeo({
       activeView,
@@ -181,7 +194,17 @@ export default function App({ initialPathname }: AppProps = {}) {
       author: selectedAuthor,
       destination: selectedDestination,
     });
+    trackPageView({ language: currentLang });
   }, [currentLang, activeView, activeSlug, selectedArticle, selectedAuthor, selectedDestination]);
+
+  const handleConsentUpdated = (granted: boolean) => {
+    if (granted) {
+      enableAnalytics();
+      trackPageView({ language: currentLang });
+    } else {
+      disableAndCleanupAnalytics();
+    }
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#1C2230] selection:bg-[#B8923B]/20 selection:text-[#16283F]">
@@ -504,12 +527,30 @@ export default function App({ initialPathname }: AppProps = {}) {
             type={activeView as any}
             currentLang={currentLang}
             onNavigate={handleNavigate}
+            onOpenCookiePreferences={() => setCookiePrefsOpen(true)}
           />
         )}
       </main>
 
       {/* Editorial Footer */}
-      <Footer currentLang={currentLang} onNavigate={handleNavigate} />
+      <Footer
+        currentLang={currentLang}
+        onNavigate={handleNavigate}
+        onOpenCookiePreferences={() => setCookiePrefsOpen(true)}
+      />
+
+      {/* Cookie Consent & Privacy Preferences (client-side only after mount) */}
+      <CookieConsentManager
+        currentLang={currentLang}
+        preferencesOpen={cookiePrefsOpen}
+        onOpenPreferences={() => setCookiePrefsOpen(true)}
+        onClosePreferences={() => setCookiePrefsOpen(false)}
+        onOpenPrivacyPolicy={() => {
+          setCookiePrefsOpen(false);
+          handleNavigate('privacy');
+        }}
+        onConsentUpdated={handleConsentUpdated}
+      />
     </div>
   );
 }

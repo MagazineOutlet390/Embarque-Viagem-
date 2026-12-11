@@ -34,6 +34,13 @@ const rawEnableIndexing = (
   ''
 ).trim();
 
+const rawGa4Id = (
+  metaEnv.VITE_GA4_MEASUREMENT_ID ??
+  nodeEnv.VITE_GA4_MEASUREMENT_ID ??
+  ''
+).trim();
+const envGa4Id = isNonMainCiPreview ? '' : rawGa4Id;
+
 const envSiteUrl = isNonMainCiPreview
   ? ''
   : rawSiteUrl || (isWorkersProdCi && rawEnableIndexing !== 'false' ? 'https://embarqueviagem.com' : '');
@@ -45,6 +52,8 @@ export const SITE_CONFIG = {
   brandName: 'Embarque',
   legalName: 'Embarque Turismo & Conteúdo Editorial',
   targetDomain: 'embarqueviagem.com',
+  analyticsAllowedHost: 'embarqueviagem.com',
+  ga4MeasurementId: /^G-[A-Z0-9]+$/i.test(envGa4Id) ? envGa4Id : '',
   // Só se torna true quando a variável de produção for explicitamente ativada no deploy final (e nunca em preview branch)
   isDomainConnected: Boolean(envSiteUrl),
   isIndexingEnabled: envEnableIndexing && Boolean(envSiteUrl),

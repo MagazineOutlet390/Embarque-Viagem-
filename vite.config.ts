@@ -10,13 +10,19 @@ export default defineConfig(() => {
 
   let resolvedSiteUrl = (process.env.VITE_PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
   let resolvedEnableIndexing = (process.env.VITE_ENABLE_INDEXING || '').trim();
+  const hasExplicitGa4 = typeof process.env.VITE_GA4_MEASUREMENT_ID === 'string';
+  let resolvedGa4Id = (process.env.VITE_GA4_MEASUREMENT_ID || '').trim();
 
   if (isNonMainCiPreview) {
     resolvedSiteUrl = '';
     resolvedEnableIndexing = 'false';
+    resolvedGa4Id = '';
   } else if (isWorkersProdCi && resolvedEnableIndexing !== 'false') {
     resolvedSiteUrl = resolvedSiteUrl || 'https://embarqueviagem.com';
     resolvedEnableIndexing = resolvedEnableIndexing || 'true';
+    if (!hasExplicitGa4) {
+      resolvedGa4Id = 'G-FEV326GT89';
+    }
   }
 
   return {
@@ -24,6 +30,7 @@ export default defineConfig(() => {
     define: {
       'import.meta.env.VITE_PUBLIC_SITE_URL': JSON.stringify(resolvedSiteUrl),
       'import.meta.env.VITE_ENABLE_INDEXING': JSON.stringify(resolvedEnableIndexing),
+      'import.meta.env.VITE_GA4_MEASUREMENT_ID': JSON.stringify(resolvedGa4Id),
     },
     resolve: {
       alias: {

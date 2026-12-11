@@ -11,10 +11,21 @@ import { translations } from '../../i18n/translations';
 interface FooterProps {
   currentLang: Language;
   onNavigate: (view: string, slug?: string) => void;
+  onOpenCookiePreferences?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ currentLang, onNavigate }) => {
+export const Footer: React.FC<FooterProps> = ({
+  currentLang,
+  onNavigate,
+  onOpenCookiePreferences,
+}) => {
   const t = translations[currentLang];
+  const cookiePrefsLabel =
+    currentLang === 'es'
+      ? 'Preferencias de Cookies'
+      : currentLang === 'en'
+        ? 'Cookie Preferences'
+        : 'Preferências de Cookies';
 
   const handleLink = (view: string, slug?: string) => {
     onNavigate(view, slug);
@@ -169,6 +180,17 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onNavigate }) => {
                   {t.footer.privacy}
                 </button>
               </li>
+              {onOpenCookiePreferences && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenCookiePreferences}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    {cookiePrefsLabel}
+                  </button>
+                </li>
+              )}
               <li>
                 <button
                   onClick={() => handleLink('terms')}

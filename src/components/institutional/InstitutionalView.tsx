@@ -13,12 +13,14 @@ interface InstitutionalViewProps {
   type: 'about' | 'contact' | 'privacy' | 'terms' | 'affiliates';
   currentLang: Language;
   onNavigate: (view: string, slug?: string) => void;
+  onOpenCookiePreferences?: () => void;
 }
 
 export const InstitutionalView: React.FC<InstitutionalViewProps> = ({
   type,
   currentLang,
   onNavigate,
+  onOpenCookiePreferences,
 }) => {
   const t = translations[currentLang];
   const [contactName, setContactName] = useState('');
@@ -196,8 +198,22 @@ export const InstitutionalView: React.FC<InstitutionalViewProps> = ({
             </p>
             <h3 className="font-editorial text-lg text-[#16283F]">2. Cookies e Navegação</h3>
             <p>
-              Utilizamos cookies estritamente necessários para o funcionamento técnico da navegação, preferências de idioma e análise anônima agregada de tráfego. Nenhum dado é comercializado para terceiros.
+              Utilizamos cookies estritamente necessários para o funcionamento técnico da navegação, preferências de idioma e análise anônima agregada de tráfego (Google Analytics 4), ativada exclusivamente após consentimento explícito e sem personalização publicitária. Nenhum dado é comercializado para terceiros.
             </p>
+            {onOpenCookiePreferences && (
+              <div className="not-prose p-4 bg-white border border-[#1C2230]/15 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <span className="text-xs text-[#1C2230]/80">
+                  Você pode revisar, conceder ou revogar seu consentimento de cookies analíticos a qualquer momento.
+                </span>
+                <button
+                  type="button"
+                  onClick={onOpenCookiePreferences}
+                  className="px-3.5 py-2 text-xs font-semibold bg-[#16283F] text-white rounded-md hover:bg-[#16283F]/90 transition-colors shrink-0 cursor-pointer"
+                >
+                  Gerenciar Preferências de Cookies
+                </button>
+              </div>
+            )}
             <h3 className="font-editorial text-lg text-[#16283F]">3. Direitos do Titular (LGPD)</h3>
             <p>
               Em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), o usuário pode solicitar a qualquer momento a confirmação de existência de tratamento, correção de dados incompletos ou eliminação definitiva de sua inscrição através do e-mail contato@embarqueviagem.com.
