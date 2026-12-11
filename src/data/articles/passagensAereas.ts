@@ -173,7 +173,7 @@ export const comoComprarPassagensAereasBaratasArticle: Article = {
       },
       content: {
         pt: [
-          'Quem deseja entender como encontrar voos baratos ganha produtividade ao estruturar a busca em duas etapas: primeiro mapear combinações de datas, companhias e conexões em metabuscadores confiáveis; depois validar tarifas, franquias de bagagem e condições de remarcação diretamente no canal oficial antes de fechar a compra.',
+          'Estruturar a busca em duas etapas evita comparações distorcidas e poupa tempo: primeiro mapear combinações de datas, companhias e conexões em metabuscadores confiáveis; depois validar tarifas, franquias de bagagem e condições de remarcação diretamente no canal oficial antes de fechar a compra.',
           'O papel dos comparadores e aplicativos para encontrar passagens baratas é reunir rapidamente milhares de combinações de horários e agências em uma interface única — eles não vendem o bilhete diretamente, mas redirecionam para a companhia aérea ou para uma agência online (OTA). Entre os recursos gratuitos mais úteis para como pesquisar passagens aéreas estão o mapa interativo de destinos, o gráfico de preços por dia, a grade de ida e volta e os alertas de preço de passagens enviados por e-mail quando há queda relevante.',
         ],
         es: [
@@ -262,12 +262,12 @@ export const comoComprarPassagensAereasBaratasArticle: Article = {
       },
       content: {
         pt: [
-          'Se há um fator com poder imediato para reduzir o orçamento de quem busca como economizar em viagens de avião, ele se chama flexibilidade no calendário. Em rotas muito disputadas, embarcar numa terça ou quarta-feira em vez de sexta à noite — ou voltar no sábado em lugar do domingo à noite — muda completamente a disponibilidade dos baldes tarifários mais econômicos, porque alivia a concorrência com passageiros corporativos e viagens rápidas de fim de semana.',
+          'A flexibilidade no calendário costuma ser o ajuste com maior impacto imediato no preço da passagem. Em rotas muito disputadas, embarcar numa terça ou quarta-feira em vez de sexta à noite — ou voltar no sábado em lugar do domingo à noite — muda completamente a disponibilidade dos baldes tarifários mais econômicos, porque alivia a concorrência com passageiros corporativos e viagens rápidas de fim de semana.',
           'Deslocar a viagem por apenas um a três dias em relação ao plano inicial já costuma destravar tarifas bem mais interessantes na grade de preços dos buscadores. Da mesma forma, aceitar voos em horários menos disputados — bem cedo pela manhã, no meio da tarde ou em saídas noturnas — frequentemente reduz o custo em comparação aos horários de pico comercial.',
           'Quando o destino permite, considerar a meia-estação (meses logo antes ou logo depois do auge das férias de verão ou inverno) entrega duplo benefício: passagens mais competitivas e hospedagens menos pressionadas, sem abrir mão de boa infraestrutura turística.',
         ],
         es: [
-          'Si existe una palanca inmediata para reducir el presupuesto al buscar cómo ahorrar en vuelos, es la flexibilidad del calendario. En rutas muy demandadas, volar un martes o miércoles en lugar del viernes por la tarde —o regresar un sábado en vez del domingo por la noche— cambia el nivel de ocupación del avión y libera clases tarifarias más económicas.',
+          'La flexibilidad del calendario suele ser el ajuste con mayor impacto inmediato sobre el precio del boleto aéreo. En rutas muy demandadas, volar un martes o miércoles en lugar del viernes por la tarde —o regresar un sábado en vez del domingo por la noche— cambia el nivel de ocupación del avión y libera clases tarifarias más económicas.',
           'Mover la salida o el regreso apenas uno a tres días dentro de la cuadrícula de precios suele abrir opciones considerablemente más accesibles. También ayudan los horarios menos saturados (primeras horas de la mañana, media tarde o vuelos nocturnos) frente a las franjas preferidas por viajes ejecutivos.',
           'Siempre que tu agenda lo permita, apostar por la temporada media —las semanas previas o posteriores a las vacaciones escolares de verano e invierno— multiplica el ahorro tanto en el boleto aéreo como en el alojamiento en destino.',
         ],
@@ -353,7 +353,7 @@ export const comoComprarPassagensAereasBaratasArticle: Article = {
       },
       content: {
         pt: [
-          'Um dos erros mais comuns ao pesquisar como economizar na compra de passagens aéreas é comparar somente o valor exibido na primeira tela, ignorando que muitas tarifas econômicas modernas operam no modelo desagregado: vendem o assento separado da bagagem despachada, da escolha de poltrona e da flexibilidade de alteração.',
+          'Comparar somente o valor exibido na primeira tela é um dos erros mais frequentes na compra de passagens, já que muitas tarifas econômicas modernas operam no modelo desagregado: vendem o assento separado da bagagem despachada, da escolha de poltrona e da flexibilidade de alteração.',
           'No Brasil, a Resolução nº 400/2016 da ANAC garante no Art. 14 que as companhias aéreas devem permitir gratuitamente ao menos 10 kg de bagagem de mão por passageiro (cabendo à empresa definir dimensões e quantidade de volumes dentro das regras de segurança e capacidade da cabine). Nas tarifas domésticas mais econômicas — como Light (LATAM), Promo/Light (GOL) e tarifa Azul básica — a mala despachada de 23 kg não está inclusa e é cobrada à parte, frequentemente ficando mais cara quando contratada perto do embarque ou no balcão do aeroporto do que quando incluída na tarifa intermediária (Standard, Plus ou MaisAzul).',
           'Em voos internacionais ou tarifas muito restritas (como a tarifa Basic implementada por companhias em trechos internacionais selecionados, além das Basic Economy de empresas norte-americanas e ultra-low-cost europeias), o cuidado precisa ser redobrado: algumas dessas modalidades permitem apenas um item pessoal pequeno (mochila ou bolsa que caiba embaixo do assento da frente), cobrando separadamente pela mala de cabine no bagageiro superior, pela marcação de assento e até pelo atendimento presencial no check-in.',
         ],
@@ -540,7 +540,7 @@ export const comoComprarPassagensAereasBaratasArticle: Article = {
       id: 'checklist-antes-de-comprar',
       title: {
         pt: 'Checklist antes de comprar sua passagem aérea',
-        es: 'Checklist imprescindible antes de comprar tu vuelo',
+        es: 'Checklist práctico antes de comprar tu vuelo',
         en: 'Pre-booking flight checklist: 10 checks before you pay',
       },
       content: {

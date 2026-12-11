@@ -725,7 +725,7 @@ export const comoCalcularCustosViagemArticle: Article = {
           'Conversión y variación cambiaria: no asumas que la cotización del día en que empiezas a planificar se mantendrá sin cambios hasta la fecha de viaje. Para gastos que se abonarán en destino, conviene trabajar con una estimación prudente que contemple un margen por eventuales variaciones.',
           'Impuestos, spread cambiario y comisiones bancarias: según tu país de residencia y medio de pago, las compras con tarjeta, recargas en cuentas multimoneda o compra de divisas en efectivo pueden sumar impuestos locales (por ejemplo, en Brasil rige una alícuota unificada de IOF del 3,5 % conforme al Decreto 12.499/2025 para pagos y cambios internacionales) además del spread cambiario o comisión aplicada por el emisor. Compara siempre el tipo de cambio efectivo final y no solo la cotización de referencia.',
           'Efectivo y controles aduaneros: llevar algo de dinero en billetes sigue siendo útil para propinas o comercios pequeños, mientras conviene respaldar la mayor parte en tarjetas o cuentas internacionales. Recuerda respetar los topes legales de declaración aduanera de tu país al viajar con efectivo (en Brasil y diversos países existe obligatoriedad de declaración electrónica al superar el equivalente a US$ 10.000, conservando recibos de compra oficial).',
-          'Conectividad, seguro de viaje y documentación: en el exterior los costos hospitalarios suelen ser muy elevados y los consulados nacionales no cubren gastos médicos ni traslados sanitarios; además, bloques como el Espacio Schengen exigen póliza médica obligatoria (mínimo 30.000 euros). Incorpora desde el inicio chip físico o eSIM internacional, pasaporte con vigencia suficiente, visas o autorizaciones electrónicas previas y vacunas exigidas.',
+          'Conectividad, seguro de viaje y documentación: en el exterior los costos hospitalarios suelen ser muy elevados y los consulados nacionales no cubren gastos médicos ni traslados sanitarios; incluso bloques como el Espacio Schengen exigen póliza médica obligatoria (mínimo 30.000 euros). Incorpora desde el inicio chip físico o eSIM internacional, pasaporte con vigencia suficiente, visas o autorizaciones electrónicas previas y vacunas exigidas.',
         ],
         en: [
           'Once a trip crosses borders, budgeting requires accounting for more than sticker prices in foreign currency: exchange-rate movement, cross-border card fees, tax rules, payment methods, connectivity, travel medical coverage, and entry requirements all shape the final bill.',
@@ -1102,13 +1102,13 @@ export const comoCalcularCustosViagemArticle: Article = {
       },
       content: {
         pt: [
-          'Antes de emitir passagens, confirmar reservas não reembolsáveis ou definir quanto dinheiro levar, faça uma conferência rápida pelos quatorze itens essenciais abaixo para ter certeza de que nenhuma despesa relevante ficou de fora da conta.',
+          'Antes de emitir passagens, confirmar reservas não reembolsáveis ou definir quanto dinheiro levar, faça uma conferência rápida pelos quatorze itens essenciais abaixo para ter certeza de que nenhuma despesa relevante ficou de fora da conta. Para organizar também documentos, mala, farmacinha e eletrônicos por prazo, combine este resumo financeiro com nosso [checklist de viagem completo e interativo](/blog/checklist-de-viagem).',
         ],
         es: [
-          'Antes de emitir pasajes, confirmar reservas no reembolsables o definir cuánto dinero llevar, repasa estos catorce puntos clave para asegurarte de que ningún gasto relevante haya quedado fuera de tu planilla.',
+          'Antes de emitir pasajes, confirmar reservas no reembolsables o definir cuánto dinero llevar, repasa estos catorce puntos clave para asegurarte de que ningún gasto relevante haya quedado fuera de tu planilla. Para ordenar además documentos, equipaje, botiquín y electrónica por fechas, complementa este repaso con nuestro [checklist de viaje completo e interactivo](/es/blog/checklist-de-viaje).',
         ],
         en: [
-          'Before buying flights, locking in non-refundable lodging, or deciding how much money to carry, scan these fourteen checkpoints to make sure no major cost category was overlooked.',
+          'Before buying flights, locking in non-refundable lodging, or deciding how much money to carry, scan these fourteen checkpoints to make sure no major cost category was overlooked. Once your budget is settled, pair this financial review with our [complete interactive travel checklist](/en/blog/travel-checklist) to organize passports, packing, prescriptions, and electronics on schedule.',
         ],
       },
       checklist: {
@@ -1539,6 +1539,24 @@ export const comoCalcularCustosViagemArticle: Article = {
         pt: 'Entenda o que realmente entra na tarifa de um navio — taxas portuárias, serviço, bebidas e gastos em dólares.',
         es: 'Entiende qué incluye realmente la tarifa de un crucero: tasas portuarias, servicio, bebidas y cargos a bordo.',
         en: 'See what a cruise fare actually includes—and how port fees, gratuities, drinks, and excursions affect total spend.',
+      },
+    },
+    {
+      label: 'Checklist de viagem completo: o que levar e como organizar',
+      labelByLang: {
+        pt: 'Checklist de viagem completo: o que levar e como se organizar',
+        es: 'Checklist de viaje completo: qué llevar y cómo organizarte',
+        en: 'Complete Travel Checklist: what to pack and how to prepare',
+      },
+      path: '/blog/checklist-de-viagem',
+      view: 'article',
+      slug: 'checklist-de-viagem',
+      description:
+        'Depois de fechar o orçamento, organize documentos, bagagem de mão, medicamentos e itens por perfil de roteiro.',
+      descriptionByLang: {
+        pt: 'Depois de fechar o orçamento, organize documentos, bagagem de mão, medicamentos e itens por perfil de roteiro.',
+        es: 'Tras cerrar tu presupuesto, organiza documentos, equipaje de mano, botiquín e ítems según tu tipo de viaje.',
+        en: 'Once your trip budget is set, organize passports, carry-on essentials, medications, and packing filters.',
       },
     },
   ],

@@ -91,6 +91,13 @@ export interface ArticleToolCallout {
   ctaLabel: Record<Language, string>;
 }
 
+export interface ArticleTimelinePeriod {
+  period: string;
+  title: string;
+  summary: string;
+  items: string[];
+}
+
 export interface ArticleSection {
   id?: string;
   title: Record<Language, string>;
@@ -99,6 +106,7 @@ export interface ArticleSection {
   subsections?: Record<Language, ArticleSubsection[]>;
   toolCallout?: ArticleToolCallout;
   checklist?: Record<Language, string[]>;
+  timeline?: Record<Language, ArticleTimelinePeriod[]>;
   image?: ArticleImage;
   table?: Record<Language, ArticleTable>;
 }
@@ -131,11 +139,14 @@ export interface Article {
   slug: string;
   slugs?: Partial<Record<Language, string>>;
   editorialStatus?: 'verified' | 'draft' | 'legacy_review';
+  embeddedWidget?: 'travel-checklist';
   showNewsletterInvite?: boolean;
   title: Record<Language, string>;
   subtitle: Record<Language, string>;
   excerpt: Record<Language, string>;
   coverImage: string;
+  coverImageWidth?: number;
+  coverImageHeight?: number;
   coverImageAlt?: Record<Language, string>;
   coverImageCaption?: Record<Language, string>;
   category: 'guias' | 'praias' | 'roteiros' | 'gastronomia' | 'dicas';

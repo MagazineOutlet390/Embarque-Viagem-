@@ -99,17 +99,17 @@ export const oQueFazerEmGramadoArticle: Article = {
       },
       content: {
         pt: [
-          'Quem pesquisa o que fazer em Gramado encontra o principal polo turístico urbano da Serra Gaúcha, no Rio Grande do Sul. Situada a cerca de 850 metros de altitude na Região das Hortênsias, a cidade combina centro caminhável de arquitetura inspirada na imigração europeia, parques temáticos cobertos e climatizados, lagos arborizados, forte tradição em chocolates e sequência de fondue, além de grandes calendários sazonais como o Natal Luz e o Festival de Cinema.',
+          'A cerca de 850 metros de altitude na Região das Hortênsias, Gramado funciona como o principal polo turístico urbano da Serra Gaúcha, no Rio Grande do Sul. Ao planejar o que fazer em Gramado, o visitante encontra um centro caminhável de arquitetura inspirada na imigração europeia cercado por parques temáticos climatizados, lagos arborizados, chocolaterias, sequência de fondue e grandes calendários sazonais como o Natal Luz e o Festival de Cinema.',
           'Por concentrar dezenas de atrações pagas e eventos muito disputados, Gramado recompensa quem planeja com antecedência. Saber quanto custam os parques principais, diferenciar o que é gratuito do que exige ingresso, escolher um bairro compatível com o seu ritmo e separar claramente as atrações de Gramado das atrações localizadas na cidade vizinha de Canela evita perda de tempo e estouros no orçamento.',
-          'Neste guia do Embarque, reunimos informações práticas e checadas sobre pontos turísticos de Gramado, parques temáticos, opções gratuitas, restaurantes e gastronomia, hospedagem, clima, transporte a partir dos aeroportos de Porto Alegre e Caxias do Sul e um roteiro de 4 dias organizado por proximidade.',
+          'Abaixo estão reunidas informações práticas e checadas sobre pontos turísticos de Gramado, parques temáticos, passeios gratuitos, gastronomia, hospedagem, clima, acesso a partir de Porto Alegre e Caxias do Sul e um roteiro de 4 dias organizado por proximidade.',
         ],
         es: [
-          'Quienes buscan qué hacer en Gramado se encuentran con el principal destino turístico urbano de la Serra Gaúcha, en el sur de Brasil. Situada a unos 850 metros de altitud en la Región de las Hortensias (Rio Grande do Sul), la ciudad combina un centro caminable de estética alpina y europea, parques temáticos bajo techo, lagos rodeados de bosque, chocolaterías, secuencias de fondue y grandes festivales anuales.',
+          'A unos 850 metros de altitud en la Región de las Hortensias (Rio Grande do Sul), Gramado concentra buena parte de la infraestructura turística urbana de la Serra Gaúcha. Al definir qué hacer en Gramado, el contraste aparece rápido entre su centro caminable de estética europea y la densidad de parques cubiertos, lagos arbolados, chocolaterías, secuencias de fondue y festivales de temporada.',
           'Al reunir numerosas atracciones aranceladas y temporadas de altísima demanda, Gramado premia la planificación previa. Conocer los valores de referencia de los parques, distinguir los paseos gratuitos de las actividades pagas dentro de un mismo lugar, elegir bien la zona de alojamiento y separar con claridad las atracciones de Gramado de las de la vecina Canela marca la diferencia en el viaje.',
-          'En esta guía reunimos información verificada sobre atractivos urbanos, parques cubiertos, planes sin costo, gastronomía regional, alojamiento, clima, traslados desde Porto Alegre o Caxias do Sul y un itinerario realista de 4 días.',
+          'Aquí reunimos información verificada sobre atractivos urbanos, parques cubiertos, planes sin costo, gastronomía regional, alojamiento, clima, traslados desde Porto Alegre o Caxias do Sul y un itinerario realista de 4 días.',
         ],
         en: [
-          'Travelers researching things to do in Gramado discover the centerpiece urban resort town of Brazil’s Serra Gaúcha highlands in Rio Grande do Sul. Sitting roughly 850 meters (2,790 feet) above sea level in the Hydrangea Region, Gramado pairs a walkable European-styled downtown with major indoor theme parks, tree-lined lakes, artisanal chocolate culture, fondue dining, and flagship seasonal festivals.',
+          'Sitting roughly 850 meters (2,790 feet) above sea level in Rio Grande do Sul’s Hydrangea Region, Gramado serves as the urban centerpiece of Brazil’s Serra Gaúcha highlands. When mapping out things to do in Gramado, travelers encounter a walkable European-styled downtown surrounded by indoor theme parks, tree-lined lakes, artisanal chocolate makers, fondue dining rooms, and major seasonal festivals.',
           'Because Gramado packs dozens of ticketed attractions and high-demand events into a compact mountain footprint, advance planning pays off immediately. Understanding realistic ticket ranges, separating free public access from paid rides inside the same park, choosing the right neighborhood base, and keeping Gramado’s attractions distinct from neighboring Canela protects both your schedule and your budget.',
           'This guide brings together fact-checked details on downtown landmarks, indoor theme parks, free experiences, dining, lodging areas, climate, airport transfers from Porto Alegre and Caxias do Sul, and a practical 4-day itinerary.',
         ],
@@ -214,7 +214,7 @@ export const oQueFazerEmGramadoArticle: Article = {
       },
       content: {
         pt: [
-          'Os principais pontos turísticos de Gramado dividem-se entre marcos históricos e cívicos caminháveis no Centro e áreas paisagísticas ou parques de contemplação em bairros próximos. Vale destacar um ponto importante de localização: atrações populares frequentemente citadas em pacotes da região, como o Mundo a Vapor (Av. Dom Luiz Guanella, 1247) e o Space Adventure (Av. Ernani Kroeff Fleck, 960), ficam oficialmente no município de Canela, na divisa entre as duas cidades — por isso não fazem parte da lista de Gramado abaixo.',
+          'Os principais pontos turísticos de Gramado dividem-se entre marcos históricos e cívicos caminháveis no Centro e áreas paisagísticas ou parques de contemplação em bairros próximos. Um detalhe geográfico importante ajuda a evitar confusões: atrações populares frequentemente citadas em pacotes da região, como o Mundo a Vapor (Av. Dom Luiz Guanella, 1247) e o Space Adventure (Av. Ernani Kroeff Fleck, 960), ficam oficialmente no município de Canela, na divisa entre as duas cidades — por isso fazem parte do nosso guia dedicado a Canela.',
         ],
         es: [
           'Los principales puntos turísticos de Gramado se reparten entre paseos cívicos e históricos caminables en el Centro y parques paisajísticos en barrios cercanos. Conviene aclarar un detalle geográfico clave: atracciones muy conocidas en la carretera entre ambas ciudades, como Mundo a Vapor (Av. Dom Luiz Guanella, 1247) y Space Adventure (Av. Ernani Kroeff Fleck, 960), pertenecen oficialmente al municipio de Canela, por lo que no se listan como sitios de Gramado.',
@@ -675,7 +675,7 @@ export const oQueFazerEmGramadoArticle: Article = {
           {
             title: 'Belvedere Vale do Quilombo y espectáculos callejeros gratuitos',
             paragraphs: [
-              'El mirador público Belvedere Vale do Quilombo, sobre el borde de la Avenida das Hortênsias, permite contemplar gratuitamente el valle serrano. Además, durante festivales municipales como ChocoPáscoa y Natal Luz suelen ofrecerse desfiles callejeros, villas temáticas abiertas y espectáculos diarios de encendido de luces sin costo.',
+              'El mirador público Belvedere Vale do Quilombo, sobre el borde de la Avenida das Hortênsias, permite contemplar gratuitamente el valle serrano. Durante festivales municipales como ChocoPáscoa y Natal Luz también suelen ofrecerse desfiles callejeros, villas temáticas abiertas y espectáculos diarios de encendido de luces sin costo.',
             ],
           },
         ],
@@ -830,7 +830,7 @@ export const oQueFazerEmGramadoArticle: Article = {
           {
             title: 'Vila da Mônica, Mini Mundo e Aldeia do Papai Noel',
             paragraphs: [
-              'A Vila da Mônica Gramado reúne mais de 20 atrações cobertas e brinquedos tematizados para o universo infantil (verifique no site oficial as restrições de altura específicas de cada brinquedo e as datas de fechamento semanal na baixa temporada). O Mini Mundo encanta crianças e adultos com trens em movimento e cenários em miniatura ao ar livre, enquanto a nova sede da Aldeia do Papai Noel no Centro facilita o acesso a pé sem depender de longos deslocamentos.',
+              'A Vila da Mônica Gramado reúne mais de 20 atrações cobertas e brinquedos tematizados para o universo infantil (verifique no site oficial as restrições de altura específicas de cada brinquedo e as datas de fechamento semanal na baixa temporada). O Mini Mundo chama atenção de crianças e adultos com trens em movimento e cenários em miniatura ao ar livre, enquanto a nova sede da Aldeia do Papai Noel no Centro facilita o acesso a pé sem depender de longos deslocamentos.',
             ],
           },
           {
@@ -856,7 +856,7 @@ export const oQueFazerEmGramadoArticle: Article = {
           {
             title: 'Snowland, Acquamotion y NBA Park',
             paragraphs: [
-              'Jugar en la nieve en Snowland suele ser inolvidable para los niños (conviene llevar medias gruesas y ropa abrigada debajo del traje térmico incluido). Acquamotion permite disfrutar toboganes y piscina con olas a ~36 °C incluso en invierno (lleva documento para acreditar edad), y NBA Park resulta muy atractivo para niños y adolescentes aficionados al deporte y videojuegos.',
+              'Jugar en la nieve en Snowland suele figurar entre los paseos favoritos de los niños (conviene llevar medias gruesas y ropa abrigada debajo del traje térmico incluido). Acquamotion permite disfrutar toboganes y piscina con olas a ~36 °C incluso en invierno (lleva documento para acreditar edad), y NBA Park resulta muy atractivo para niños y adolescentes aficionados al deporte y videojuegos.',
             ],
           },
           {
@@ -1341,22 +1341,22 @@ export const oQueFazerEmGramadoArticle: Article = {
     {
       id: 'conclusao-gramado',
       title: {
-        pt: 'Conclusão: aproveite o melhor de Gramado no seu ritmo',
-        es: 'Conclusión: disfruta Gramado a tu propio ritmo',
-        en: 'Conclusion: enjoying Gramado at the right pace',
+        pt: 'Ritmo e antecedência para fechar o roteiro em Gramado',
+        es: 'Cómo ajustar el ritmo y las reservas en Gramado',
+        en: 'Closing the loop: pacing your Gramado itinerary',
       },
       content: {
         pt: [
           'Planejar o que fazer em Gramado com dados reais transforma a experiência: combinar a praticidade do Centro caminhável e da Rua Coberta com o verde do Lago Negro, o cuidado cenográfico do Mini Mundo, um ou dois parques temáticos escolhidos a dedo e refeições clássicas da Serra Gaúcha garante uma viagem equilibrada em qualquer época do ano.',
-          'Antes de embarcar, confira os horários atualizados nos sites oficiais das atrações e eventos da temporada e aproveite os guias e calculadoras do Embarque — e, se desejar estender o roteiro pela Região das Hortênsias, acompanhe em breve também o nosso guia completo dedicado exclusivamente à cidade vizinha de Canela.',
+          'Antes de embarcar, confira os horários atualizados nos sites oficiais das atrações e eventos da temporada, simule os custos nas calculadoras do portal e, se desejar estender o roteiro pela Região das Hortênsias, acesse também nosso guia completo sobre [o que fazer em Canela](/blog/o-que-fazer-em-canela).',
         ],
         es: [
           'Organizar qué hacer en Gramado con información práctica verificada permite combinar el atractivo peatonal del Centro y la Rua Coberta con la tranquilidad del Lago Negro, Mini Mundo, los parques cubiertos acordes a tu viaje y la gastronomía serrana sin saturar el presupuesto.',
-          'Antes de partir, confirma horarios vigentes en los portales oficiales de cada parque y evento, explora nuestras guías del sur de Brasil y mantente atento al próximo guía completo de Embarque dedicado exclusivamente a Canela.',
+          'Antes de partir, confirma horarios vigentes en los portales oficiales de cada parque y evento, explora nuestras guías del sur de Brasil y combina tu visita con la ruta dedicada a la ciudad vecina en [qué hacer en Canela](/es/blog/que-hacer-en-canela).',
         ],
         en: [
           'Planning what to do in Gramado around verified logistics lets you pair walkable downtown highlights and Lago Negro greenery with carefully chosen indoor parks and Serra Gaúcha dining—without budget shocks or wasted drives.',
-          'Before departure, double-check seasonal hours directly on official attraction portals, explore Embarque’s other southern Brazil guides and calculators, and watch for our upcoming dedicated guide to neighboring Canela.',
+          'Before departure, double-check seasonal hours directly on official attraction portals, explore Embarque’s budget calculators, and pair your stay with our dedicated guide to [things to do in Canela](/en/blog/things-to-do-in-canela).',
         ],
       },
     },

@@ -99,19 +99,19 @@ export const oQueFazerEmBalnearioCamboriuArticle: Article = {
       },
       content: {
         pt: [
-          'Quem pesquisa o que fazer em Balneário Camboriú costuma ter duas imagens imediatas na cabeça: a silhueta densa de arranha-céus à beira da Praia Central e uma concentração incomum de atrações pagas para uma cidade de porte médio no Litoral Norte catarinense. Essa fama faz sentido, mas conta apenas metade da história.',
-          'Em poucos quilômetros de distância, Balneário Camboriú combina um corredor urbano plano, caminhável e cheio de parques temáticos, mirantes, teleférico e roda-gigante com uma estrada cênica de encosta — a Rodovia Interpraias — que liga enseadas quase sem prédios, cercadas por Mata Atlântica e pequenas comunidades pesqueiras.',
-          'O maior erro de quem visita a cidade sem planejamento é subestimar o peso dos ingressos no orçamento ou misturar deslocamentos opostos no trânsito intenso da alta temporada. Neste guia, você encontra os principais atrativos explicados com clareza, uma tabela comparativa de preços com data de consulta, simulações realistas do Passaporte da Diversão e roteiros práticos para 3 dias, casais e famílias.',
+          'Duas imagens definem Balneário Camboriú à primeira vista: a fileira densa de edifícios altos junto à Praia Central e uma concentração incomum de parques e atrações pagas para uma cidade litorânea de porte médio. Essa fama corresponde à realidade, mas explica apenas metade do que há para fazer em Balneário Camboriú.',
+          'Em poucos quilômetros de distância, o município combina um corredor urbano plano, caminhável e equipado com teleférico, roda-gigante, aquário e parques temáticos com uma estrada cênica de encosta — a Rodovia Interpraias — que liga enseadas quase sem prédios, cercadas por Mata Atlântica e pequenas comunidades pesqueiras.',
+          'O tropeço mais frequente de quem visita a cidade sem planejamento é subestimar o peso acumulado dos ingressos no orçamento ou cruzar bairros opostos no trânsito da alta temporada. Abaixo você confere os atrativos principais com preços datados de consulta, contas reais para decidir sobre o Passaporte da Diversão e sugestões de roteiro por perfil.',
         ],
         es: [
-          'Quienes buscan qué hacer en Balneário Camboriú suelen imaginar de inmediato su famoso perfil de rascacielos frente a Praia Central y su enorme oferta de parques y atracciones pagas para una ciudad costera compacta. Esa imagen es real, pero muestra solo una parte del destino.',
-          'En pocos kilómetros, Balneário Camboriú une un eje urbano plano, caminable y repleto de entretenimiento —teleférico, noria panorámica, acuario y complejos temáticos— con la carretera escénica Interpraias, donde aparecen playas agrestes rodeadas de Mata Atlántica casi sin construcciones altas.',
-          'El tropiezo más común al organizar el viaje es no calcular con anticipación el costo acumulado de las entradas o cruzar la ciudad en horas congestionadas del verano. Aquí reunimos las atracciones clave, precios de referencia con fecha de consulta, un análisis honesto del Passaporte da Diversão e itinerarios prácticos.',
+          'Quienes aterrizan en Balneário Camboriú suelen tener dos postales en mente: la línea continua de rascacielos frente a Praia Central y una oferta inusual de parques temáticos para una ciudad costera compacta. Esa imagen es real, pero resume solo una parte de qué hacer en Balneário Camboriú.',
+          'En pocos kilómetros, la ciudad une un eje urbano plano, caminable y lleno de entretenimiento —teleférico, noria panorámica, acuario y complejos cubiertos— con la carretera escénica Interpraias, donde aparecen playas agrestes rodeadas de Mata Atlántica casi sin construcciones altas.',
+          'El tropiezo más común al organizar el viaje es no calcular con anticipación el costo acumulado de las entradas o cruzar la ciudad en horas congestionadas del verano. Reunimos aquí las atracciones clave, precios de referencia con fecha de consulta, cuentas claras sobre el Passaporte da Diversão e itinerarios prácticos.',
         ],
         en: [
-          'Travelers researching things to do in Balneário Camboriú usually picture two things right away: the dense high-rise skyline hugging Praia Central and an unusually high concentration of ticketed attractions for a mid-sized Brazilian beach city. Both impressions are accurate, yet they only tell half the story.',
-          'Within just a few kilometers, Balneário Camboriú pairs a flat, walkable urban beachfront packed with a cable car, giant Ferris wheel, aquarium, and theme parks alongside Rodovia Interpraias—a winding green coastal highway linking wild Atlantic coves and quiet fishing enclaves.',
-          'The biggest planning mistake here is failing to budget attraction tickets ahead of time or zigzagging across town in peak summer traffic. Below you will find an organized breakdown of top sights, a verified ticket price table, realistic Passaporte da Diversão math, and itineraries tailored to 3 days, couples, and families.',
+          'Mention Balneário Camboriú and two mental pictures come up right away: the towering beachfront skyline hugging Praia Central and an unusually dense lineup of ticketed parks for a mid-sized Brazilian beach town. Both impressions are accurate, yet they only tell half the story when planning things to do in Balneário Camboriú.',
+          'Within just a few kilometers, the city pairs a flat, walkable urban beachfront packed with a cable car, giant Ferris wheel, aquarium, and theme parks alongside Rodovia Interpraias—a winding green coastal highway linking wild Atlantic coves and quiet fishing enclaves.',
+          'The biggest planning mistake here is failing to budget attraction tickets ahead of time or zigzagging across town in peak summer traffic. Below is an organized breakdown of top sights, a dated ticket price table, realistic Passaporte da Diversão math, and itineraries tailored to 3 days, couples, and families.',
         ],
       },
     },
@@ -495,7 +495,7 @@ export const oQueFazerEmBalnearioCamboriuArticle: Article = {
           {
             title: 'Consulta oficial del IMA-SC y precaución en rompientes bruscas',
             paragraphs: [
-              'Ninguna playa costera mantiene condiciones sanitarias inalterables todo el año, especialmente tras lluvias intensas o cerca de desembocaduras urbanas. Revisa siempre el estado actualizado por punto exacto de muestreo en balneabilidade.ima.sc.gov.br o en la app Praia Segura (clasificaciones Próprio, Impróprio o Indeterminado según CONAMA n.º 274/2000), ya que una misma playa extensa como Praia Central cuenta con múltiples estaciones de control. Además, en las playas de pendiente pronunciada de Interpraias respeta siempre las banderas de guardavidas.',
+              'Ninguna playa costera mantiene condiciones sanitarias inalterables todo el año, especialmente tras lluvias intensas o cerca de desembocaduras urbanas. Revisa siempre el estado actualizado por punto exacto de muestreo en balneabilidade.ima.sc.gov.br o en la app Praia Segura (clasificaciones Próprio, Impróprio o Indeterminado según CONAMA n.º 274/2000), ya que una misma playa extensa como Praia Central cuenta con múltiples estaciones de control. En las playas de pendiente pronunciada de Interpraias, respeta siempre las banderas de guardavidas.',
             ],
           },
         ],
@@ -751,7 +751,7 @@ export const oQueFazerEmBalnearioCamboriuArticle: Article = {
           {
             title: 'Quando visitar Balneário Camboriú',
             paragraphs: [
-              'De dezembro a março ocorre o auge do verão: águas mais aquecidas, sol forte, horários estendidos em parques e praias vibrantes — acompanhados das tarifas mais altas e trânsito intenso. Entre abril, maio, setembro, outubro e novembro (fora de feriadões), o clima costuma ser agradável, com estradas mais livres na Interpraias, filas menores no Unipraias e na Roda FG e hospedagem mais acessível.',
+              'De dezembro a março ocorre o auge do verão: águas mais aquecidas, sol forte, horários estendidos em parques e praias cheias — acompanhados das tarifas mais altas e trânsito intenso. Entre abril, maio, setembro, outubro e novembro (fora de feriadões), o clima costuma ser agradável, com estradas mais livres na Interpraias, filas menores no Unipraias e na Roda FG e hospedagem mais acessível.',
               'De junho a agosto, o inverno traz dias frescos ou frios para banho de mar, mas mantém pleno movimento nos parques indoor do Grupo Oceanic, Roda FG, Cristo Luz e restaurantes.',
             ],
           },
@@ -765,7 +765,7 @@ export const oQueFazerEmBalnearioCamboriuArticle: Article = {
           {
             title: 'Como circular na cidade: status atualizado do Bondindinho, ônibus e Zona Azul',
             paragraphs: [
-              'Informação atualizada importante para evitar desencontros: o tradicional serviço turístico colorido conhecido como "Bondindinho" encerrou operações após rescisão contratual e leilão dos bens da antiga concessionária, estando a prefeitura em estudo para novos formatos de mobilidade turística. Portanto, não conte com o antigo Bondindinho ao planejar seus deslocamentos pela Avenida Atlântica.',
+              'Informação atualizada importante para evitar desencontros: o tradicional serviço turístico colorido conhecido como "Bondindinho" encerrou operações após rescisão contratual e leilão dos bens da antiga concessionária, estando a prefeitura em estudo para novos formatos de mobilidade turística. Por isso, não conte com o antigo Bondindinho ao planejar seus deslocamentos pela Avenida Atlântica.',
               'Na prática, quem se hospeda no eixo central resolve boa parte do dia a pé, de bicicleta ou por aplicativos de corrida (Uber/99), além de linhas convencionais de ônibus urbano, do traslado gratuito oficial do Cristo Luz e do BC Bus exclusivo entre parques para portadores do Passaporte da Diversão (agendado via app Discover BC). Para quem circula de carro próprio ou alugado, vale programar os deslocamentos pela BR-101 e avenidas centrais fora dos horários de pico de verão e observar as áreas centrais com estacionamento rotativo pago (Zona Azul digital).',
             ],
           },
@@ -816,8 +816,8 @@ export const oQueFazerEmBalnearioCamboriuArticle: Article = {
     {
       id: 'checklist-final-balneario-camboriu',
       title: {
-        pt: 'Conclusão: como aproveitar melhor seu orçamento e tempo em Balneário Camboriú',
-        es: 'Conclusión: claves para optimizar tiempo y presupuesto en Balneário Camboriú',
+        pt: 'Resumo prático para economizar tempo e orçamento em Balneário Camboriú',
+        es: 'Claves finales para optimizar tiempo y presupuesto en Balneário Camboriú',
         en: 'Final checklist: maximizing time and budget in Balneário Camboriú',
       },
       content: {
@@ -856,7 +856,7 @@ export const oQueFazerEmBalnearioCamboriuArticle: Article = {
       {
         question: 'Quais são as melhores atrações para ir com crianças?',
         answer:
-          'As favoritas para famílias são Oceanic Aquarium, Aventura Jurássica, Bondinho do Parque Unipraias com parada na Praia de Laranjeiras (mar geralmente mais calmo), Barco Pirata e Roda FG. Além disso, crianças até 4 ou 5 anos costumam ter gratuidade regular nessas atrações com documento oficial, embora atividades extras internas possam ter regras próprias de altura e cobrança à parte.',
+          'As favoritas para famílias são Oceanic Aquarium, Aventura Jurássica, Bondinho do Parque Unipraias com parada na Praia de Laranjeiras (mar geralmente mais calmo), Barco Pirata e Roda FG. Crianças até 4 ou 5 anos costumam ter gratuidade regular nessas atrações com documento oficial, embora atividades extras internas possam ter regras próprias de altura e cobrança à parte.',
       },
       {
         question: 'Qual a melhor região para se hospedar em Balneário Camboriú?',
@@ -888,7 +888,7 @@ export const oQueFazerEmBalnearioCamboriuArticle: Article = {
       {
         question: '¿Cuáles son las mejores atracciones para visitar con niños?',
         answer:
-          'Destacan el Oceanic Aquarium, Aventura Jurássica, el teleférico de Parque Unipraias hacia las aguas tranquilas de Laranjeiras, el Barco Pirata y la Roda FG. Además, la mayoría ofrece gratuidad regular hasta los 4 o 5 años con documento.',
+          'Destacan el Oceanic Aquarium, Aventura Jurássica, el teleférico de Parque Unipraias hacia las aguas tranquilas de Laranjeiras, el Barco Pirata y la Roda FG, y la mayoría ofrece gratuidad regular hasta los 4 o 5 años presentando documento.',
       },
       {
         question: '¿Cuál es la mejor zona para alojarse en Balneário Camboriú?',

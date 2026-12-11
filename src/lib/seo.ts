@@ -264,14 +264,43 @@ export function parseRouteFromPathname(pathname: string): {
     return { lang, view: 'affiliates', slug: '' };
   }
 
-  return { lang, view: 'home', slug: '' };
+  return { lang, view: 'not-found', slug: subPath };
 }
 
-export function syncPageSeo(ctx: SeoContext) {
+export interface SeoAlternateLink {
+  hreflang: string;
+  href: string;
+}
+
+export interface SeoHeadData {
+  htmlLang: string;
+  title: string;
+  description: string;
+  robots: 'index, follow' | 'noindex, nofollow';
+  ogType: string;
+  ogLocale: string;
+  ogImage: string;
+  canonicalUrl?: string;
+  alternates: SeoAlternateLink[];
+  structuredData: Record<string, any> | null;
+}
+
+const NOT_FOUND_TITLES: Record<Language, string> = {
+  pt: 'Página não encontrada | Embarque',
+  es: 'Página no encontrada | Embarque',
+  en: 'Page not found | Embarque',
+};
+
+export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
   const { activeView, activeSlug, currentLang, article, author, destination } = ctx;
   const t = translations[currentLang];
   const labels = BREADCRUMB_LABELS[currentLang];
-  const relativePath = getPathForRoute(activeView, activeSlug, currentLang, article);
+
+  const isMissingEntity =
+    activeView === 'not-found' ||
+    (activeView === 'article' && !article) ||
+    (activeView === 'author' && !author) ||
+    (activeView === 'destination' && !destination);
 
   const isArticleUnavailableInLang =
     activeView === 'article' &&
@@ -279,17 +308,18 @@ export function syncPageSeo(ctx: SeoContext) {
     Boolean(article?.availableLanguages?.length) &&
     !article!.availableLanguages!.includes(currentLang);
 
-  const isDraftArticle =
+  const isNonIndexableEditorialStatus =
     activeView === 'article' &&
     Boolean(article) &&
-    article?.editorialStatus === 'draft';
+    (article?.editorialStatus === 'draft' || article?.editorialStatus === 'legacy_review');
 
-  // Mantém <html lang> sempre coerente com o idioma ativo da página
-  document.documentElement.lang = SITE_CONFIG.supportedLocales[currentLang];
-
-  // Regra estrita: não indexável em pré-lançamento, rascunho em preparação ou tradução inexistente
-  const shouldIndex = SITE_CONFIG.isIndexingEnabled && !isArticleUnavailableInLang && !isDraftArticle;
-  upsertMeta('meta[name="robots"]', { name: 'robots' }, shouldIndex ? 'index, follow' : 'noindex, nofollow');
+  const htmlLang = SITE_CONFIG.supportedLocales[currentLang];
+  const shouldIndex =
+    SITE_CONFIG.isIndexingEnabled &&
+    !isMissingEntity &&
+    !isArticleUnavailableInLang &&
+    !isNonIndexableEditorialStatus;
+  const robots: 'index, follow' | 'noindex, nofollow' = shouldIndex ? 'index, follow' : 'noindex, nofollow';
 
   let title = HOME_TITLES[currentLang];
   let description = HOME_DESCRIPTIONS[currentLang];
@@ -298,8 +328,14 @@ export function syncPageSeo(ctx: SeoContext) {
   let availableLanguages: Language[] = ['pt', 'es', 'en'];
   let structuredData: Record<string, any> | null = null;
 
+  const relativePath = isMissingEntity
+    ? ''
+    : getPathForRoute(activeView, activeSlug, currentLang, article);
+
   const canonicalUrl =
-    isArticleUnavailableInLang || isDraftArticle ? undefined : resolveCanonicalUrl(relativePath);
+    isMissingEntity || isArticleUnavailableInLang || isNonIndexableEditorialStatus
+      ? undefined
+      : resolveCanonicalUrl(relativePath);
   const homeUrl = resolveCanonicalUrl(getPathForRoute('home', undefined, currentLang));
   const blogUrl = resolveCanonicalUrl(getPathForRoute('articles', undefined, currentLang));
 
@@ -309,7 +345,12 @@ export function syncPageSeo(ctx: SeoContext) {
     ...(homeUrl ? { url: homeUrl } : {}),
   };
 
-  if (activeView === 'article' && article) {
+  if (isMissingEntity) {
+    title = NOT_FOUND_TITLES[currentLang];
+    description = t.homeUi.notFoundDesc;
+    availableLanguages = [];
+    structuredData = null;
+  } else if (activeView === 'article' && article) {
     availableLanguages = article.availableLanguages || ['pt', 'es', 'en'];
 
     if (isArticleUnavailableInLang) {
@@ -469,7 +510,10 @@ export function syncPageSeo(ctx: SeoContext) {
   } else if (activeView === 'articles') {
     title = `${t.sections.editorialArticles} | Embarque`;
     description = t.sections.editorialSubtitle;
-  } else {
+  } else if (activeView === 'destinations') {
+    title = `${t.sections.curatedDestinations} | Embarque`;
+    description = t.sections.curatedSubtitle;
+  } else if (activeView === 'home') {
     structuredData = {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
@@ -479,30 +523,103 @@ export function syncPageSeo(ctx: SeoContext) {
       publisher: publisherOrg,
       ...(homeUrl ? { url: homeUrl } : {}),
     };
+  } else {
+    const viewTitles: Record<string, string> = {
+      profiles: t.sections.travelProfiles,
+      partners: t.sections.partnersTitle,
+      about: t.nav.about,
+      contact: t.footer.contact,
+      privacy: t.footer.privacy,
+      terms: t.footer.terms,
+      affiliates: t.footer.affiliateDisclosure,
+    };
+    const subTitle = viewTitles[activeView];
+    if (subTitle) {
+      title = `${subTitle} | Embarque`;
+    }
   }
 
-  document.title = title;
-  upsertMeta('meta[name="description"]', { name: 'description' }, description);
-  upsertMeta('meta[property="og:title"]', { property: 'og:title' }, title);
-  upsertMeta('meta[property="og:description"]', { property: 'og:description' }, description);
-  upsertMeta('meta[property="og:type"]', { property: 'og:type' }, ogType);
-  upsertMeta('meta[property="og:locale"]', { property: 'og:locale' }, SITE_CONFIG.supportedLocales[currentLang].replace('-', '_'));
-  if (ogImage) {
-    upsertMeta('meta[property="og:image"]', { property: 'og:image' }, ogImage);
-    upsertMeta('meta[name="twitter:image"]', { name: 'twitter:image' }, ogImage);
+  const base = resolveActiveBaseUrl();
+  const alternates: SeoAlternateLink[] = [];
+  if (
+    base &&
+    !isMissingEntity &&
+    !isNonIndexableEditorialStatus &&
+    availableLanguages.length > 0
+  ) {
+    availableLanguages.forEach((lang) => {
+      const targetSlug = article ? getArticleSlugForLang(article, lang) : activeSlug;
+      const path = getPathForRoute(activeView, targetSlug, lang, article);
+      alternates.push({
+        hreflang: SITE_CONFIG.supportedLocales[lang],
+        href: `${base}${path}`,
+      });
+    });
+
+    if (availableLanguages.includes('pt')) {
+      const ptSlug = article ? getArticleSlugForLang(article, 'pt') : activeSlug;
+      const ptPath = getPathForRoute(activeView, ptSlug, 'pt', article);
+      alternates.push({
+        hreflang: 'x-default',
+        href: `${base}${ptPath}`,
+      });
+    }
+  }
+
+  return {
+    htmlLang,
+    title,
+    description,
+    robots,
+    ogType,
+    ogLocale: htmlLang.replace('-', '_'),
+    ogImage,
+    canonicalUrl,
+    alternates,
+    structuredData: isMissingEntity || isNonIndexableEditorialStatus ? null : structuredData,
+  };
+}
+
+export function syncPageSeo(ctx: SeoContext) {
+  const head = computeSeoHeadData(ctx);
+
+  document.documentElement.lang = head.htmlLang;
+  upsertMeta('meta[name="robots"]', { name: 'robots' }, head.robots);
+
+  document.title = head.title;
+  upsertMeta('meta[name="description"]', { name: 'description' }, head.description);
+  upsertMeta('meta[property="og:title"]', { property: 'og:title' }, head.title);
+  upsertMeta('meta[property="og:description"]', { property: 'og:description' }, head.description);
+  upsertMeta('meta[property="og:type"]', { property: 'og:type' }, head.ogType);
+  upsertMeta('meta[property="og:locale"]', { property: 'og:locale' }, head.ogLocale);
+
+  if (head.ogImage) {
+    upsertMeta('meta[property="og:image"]', { property: 'og:image' }, head.ogImage);
+    upsertMeta('meta[name="twitter:image"]', { name: 'twitter:image' }, head.ogImage);
   } else {
     document.head.querySelector('meta[property="og:image"]')?.remove();
     document.head.querySelector('meta[name="twitter:image"]')?.remove();
   }
-  if (canonicalUrl) {
-    upsertMeta('meta[property="og:url"]', { property: 'og:url' }, canonicalUrl);
+
+  if (head.canonicalUrl) {
+    upsertMeta('meta[property="og:url"]', { property: 'og:url' }, head.canonicalUrl);
   } else {
     document.head.querySelector('meta[property="og:url"]')?.remove();
   }
-  upsertMeta('meta[name="twitter:title"]', { name: 'twitter:title' }, title);
-  upsertMeta('meta[name="twitter:description"]', { name: 'twitter:description' }, description);
 
-  setCanonicalTag(canonicalUrl);
-  syncHreflangTags(activeView, activeSlug, isDraftArticle ? [] : availableLanguages, article);
-  setStructuredData(isDraftArticle ? null : structuredData);
+  upsertMeta('meta[name="twitter:title"]', { name: 'twitter:title' }, head.title);
+  upsertMeta('meta[name="twitter:description"]', { name: 'twitter:description' }, head.description);
+
+  setCanonicalTag(head.canonicalUrl);
+
+  document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((node) => node.remove());
+  head.alternates.forEach((alt) => {
+    const link = document.createElement('link');
+    link.setAttribute('rel', 'alternate');
+    link.setAttribute('hreflang', alt.hreflang);
+    link.setAttribute('href', alt.href);
+    document.head.appendChild(link);
+  });
+
+  setStructuredData(head.structuredData);
 }

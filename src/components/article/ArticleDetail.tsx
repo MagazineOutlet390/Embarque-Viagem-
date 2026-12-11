@@ -23,6 +23,7 @@ import { Article, Destination, Language, PartnerOffer } from '../../types';
 import { translations } from '../../i18n/translations';
 import { getArticleSlugForLang, getPathForRoute, parseRouteFromPathname } from '../../lib/seo';
 import { ArticleToc, TocItem } from './ArticleToc';
+import { TravelChecklistWidget } from './TravelChecklistWidget';
 
 interface ArticleDetailProps {
   article: Article;
@@ -210,6 +211,15 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
     : '#';
 
   const tocItems: TocItem[] = [];
+  if (article.embeddedWidget === 'travel-checklist') {
+    const checklistTocLabel =
+      currentLang === 'es'
+        ? 'Checklist interactivo de viaje'
+        : currentLang === 'en'
+          ? 'Interactive travel checklist'
+          : 'Checklist interativo de viagem';
+    tocItems.push({ id: 'checklist-interativo', label: checklistTocLabel });
+  }
   article.sections.slice(1).forEach((sec, sIdx) => {
     const targetId = sec.id || `secao-${sIdx + 1}`;
     const label = sec.title[currentLang] || sec.title.pt;
@@ -250,6 +260,7 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
       const label = match[1];
       const href = match[2];
       const isExternal = href.startsWith('http://') || href.startsWith('https://');
+      const isHash = href.startsWith('#');
 
       if (isExternal) {
         nodes.push(
@@ -259,6 +270,25 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             className="font-medium text-[#16283F] underline decoration-[#B8923B]/70 underline-offset-4 hover:text-[#B8923B] transition-colors"
+          >
+            {label}
+          </a>
+        );
+      } else if (isHash) {
+        const targetId = href.slice(1);
+        nodes.push(
+          <a
+            key={`hash-${keyIdx++}`}
+            href={href}
+            onClick={(e) => {
+              e.preventDefault();
+              const target = document.getElementById(targetId);
+              if (target) {
+                const top = target.getBoundingClientRect().top + window.scrollY - 96;
+                window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+              }
+            }}
+            className="font-semibold text-[#16283F] underline decoration-[#B8923B]/70 underline-offset-4 hover:text-[#B8923B] transition-colors"
           >
             {label}
           </a>
@@ -460,6 +490,8 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
             <img
               src={article.coverImage}
               alt={coverAlt}
+              width={article.coverImageWidth || 1600}
+              height={article.coverImageHeight || 900}
               loading="eager"
               fetchPriority="high"
               className="w-full h-full object-cover"
@@ -497,6 +529,7 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
           const subsections = section.subsections?.[currentLang] || [];
           const table = section.table?.[currentLang];
           const checklistItems = section.checklist?.[currentLang] || [];
+          const timelinePeriods = section.timeline?.[currentLang] || [];
           const toolCallout = section.toolCallout;
           const inlineAlt = section.image?.altByLang?.[currentLang] || section.image?.alt || '';
           const inlineCaption =
@@ -605,6 +638,44 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
                       </li>
                     ))}
                   </ul>
+                </div>
+              )}
+
+              {/* Optional Visual Preparation Timeline */}
+              {timelinePeriods.length > 0 && (
+                <div className="my-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {timelinePeriods.map((phase, pIdx) => (
+                    <div
+                      key={pIdx}
+                      className="p-5 rounded-xl bg-white border border-[#1C2230]/15 shadow-xs space-y-3"
+                    >
+                      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#1C2230]/10">
+                        <span className="text-[11px] uppercase tracking-widest font-semibold text-[#B8923B]">
+                          {phase.period}
+                        </span>
+                        <span className="font-mono text-xs tabular-nums text-[#1C2230]/45 font-semibold">
+                          {String(pIdx + 1).padStart(2, '0')}
+                        </span>
+                      </div>
+                      <h3 className="font-editorial text-xl text-[#16283F] leading-snug">
+                        {phase.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-[#1C2230]/75 leading-relaxed">
+                        {phase.summary}
+                      </p>
+                      <ul className="space-y-2 pt-1">
+                        {phase.items.map((item, iIdx) => (
+                          <li
+                            key={iIdx}
+                            className="flex items-start gap-2 text-xs sm:text-sm text-[#1C2230]/85 leading-snug"
+                          >
+                            <Check className="w-3.5 h-3.5 text-[#B8923B] shrink-0 mt-0.5" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
                 </div>
               )}
 
@@ -728,6 +799,10 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
                   expandLabel={ui.tocExpand}
                   collapseLabel={ui.tocCollapse}
                 />
+              )}
+
+              {idx === 0 && article.embeddedWidget === 'travel-checklist' && (
+                <TravelChecklistWidget currentLang={currentLang} />
               )}
             </React.Fragment>
           );

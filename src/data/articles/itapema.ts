@@ -100,17 +100,17 @@ export const oQueFazerEmItapemaArticle: Article = {
       },
       content: {
         pt: [
-          'Quem pesquisa o que fazer em Itapema encontra um destino do Litoral Norte de Santa Catarina que ocupa uma faixa estratégica entre Balneário Camboriú e Porto Belo, às margens da BR-101. Na rota turística regional da Costa Verde & Mar e da chamada Costa Esmeralda, Itapema consolidou-se pelo equilíbrio entre uma orla urbana plana, bem servida de comércio e calçadões, e cantos tradicionais que ainda preservam pesca artesanal, trilhas costeiras e vale rural.',
-          'Ao contrário de destinos centrados em dezenas de parques temáticos pagos ou em deslocamentos longos por penínsulas sinuosas, a experiência em Itapema gira em torno da praticidade: caminhar pela extensão da Meia Praia, circular pelo recém-inaugurado Píer OPorto sobre o mar, cruzar a Ponte dos Suspiros rumo ao tradicional Canto da Praia, caminhar por trilhas até enseadas preservadas como a Praia Grossa e aproveitar a gastronomia de frutos do mar na Praia da Ilhota.',
-          'Neste guia de planejamento, reunimos informações verificadas em fontes oficiais sobre praias, pontos turísticos — incluindo atualizações essenciais sobre o fechamento temporário do Mirante do Encanto para obras —, programação noturna, alternativas para dias de chuva, hospedagem por perfil e deslocamentos a partir dos aeroportos de Navegantes e Florianópolis.',
+          'Às margens da BR-101 entre Balneário Camboriú e Porto Belo, Itapema ocupa uma faixa privilegiada da Costa Esmeralda catarinense. Para quem decide o que fazer em Itapema, o grande atrativo é o contraste entre uma orla urbana plana, bem servida de comércio e calçadões, e cantos tradicionais que ainda preservam pesca artesanal, trilhas costeiras e vale rural.',
+          'Ao contrário de destinos centrados em dezenas de parques temáticos pagos ou em deslocamentos longos por penínsulas sinuosas, a experiência em Itapema gira em torno da praticidade: caminhar pela extensão da Meia Praia, circular pelo Píer OPorto sobre o mar, cruzar a Ponte dos Suspiros rumo ao tradicional Canto da Praia, caminhar por trilhas até enseadas preservadas como a Praia Grossa e aproveitar a gastronomia de frutos do mar na Praia da Ilhota.',
+          'Reunimos a seguir dados verificados em fontes oficiais sobre praias, atrativos — incluindo o fechamento temporário do Mirante do Encanto para obras —, programação noturna, alternativas para dias de chuva, hospedagem por perfil e acesso a partir dos aeroportos de Navegantes e Florianópolis.',
         ],
         es: [
-          'Quienes investigan qué hacer en Itapema descubren un destino clave del litoral norte de Santa Catarina, ubicado sobre la autopista BR-101 justo entre Balneário Camboriú y Porto Belo. Integrada al corredor turístico Costa Verde & Mar (y a la conocida Costa Esmeralda), la ciudad destaca por combinar una extensa franja urbana plana y caminable con rincones pesqueros tradicionales, senderos costeros y áreas rurales.',
-          'A diferencia de destinos vecinos enfocados en parques temáticos pagos o en penínsulas de calles estrechas, el gran atractivo de Itapema está en la comodidad cotidiana: pasear por la rambla de Meia Praia, recorrer el nuevo Píer OPorto sobre el mar, cruzar la Ponte dos Suspiros hacia el histórico Canto da Praia, caminar entre morros hasta la agreste Praia Grossa y disfrutar de los restaurantes de Praia da Ilhota.',
-          'En esta guía reunimos datos verificados sobre sus playas, atractivos —incluido el aviso actualizado sobre el cierre temporal por obras del Mirante do Encanto—, vida nocturna, planes bajo techo para días de lluvia, barrios para alojarse y logística desde los aeropuertos cercanos.',
+          'Sobre la autopista BR-101, justo entre Balneário Camboriú y Porto Belo, Itapema ocupa una franja estratégica de la Costa Esmeralda en el litoral norte de Santa Catarina. Al organizar qué hacer en Itapema, el contraste queda claro desde el primer paseo: una extensa rambla urbana plana y caminable convive con rincones pesqueros tradicionales, senderos costeros y áreas rurales.',
+          'A diferencia de destinos vecinos enfocados en parques temáticos pagos o en penínsulas de calles estrechas, el valor de Itapema está en la comodidad cotidiana: pasear por la rambla de Meia Praia, recorrer el Píer OPorto sobre el mar, cruzar la Ponte dos Suspiros hacia el histórico Canto da Praia, caminar entre morros hasta la agreste Praia Grossa y disfrutar de los restaurantes de Praia da Ilhota.',
+          'Abajo reunimos datos verificados sobre sus playas, atractivos —incluido el aviso actualizado sobre el cierre temporal por obras del Mirante do Encanto—, vida nocturna, planes bajo techo para días de lluvia, barrios para alojarse y logística desde los aeropuertos cercanos.',
         ],
         en: [
-          'Travelers researching things to do in Itapema discover a strategic coastal city in northern Santa Catarina sitting directly off highway BR-101 between Balneário Camboriú and Porto Belo. Part of the Costa Verde & Mar tourism corridor—and commonly grouped within Brazil’s Costa Esmeralda—Itapema pairs a flat, highly walkable urban beachfront with historic fishing coves, rainforest headlands, and a quiet rural valley inland.',
+          'Sitting right off highway BR-101 between Balneário Camboriú and Porto Belo, Itapema anchors a strategic stretch of Santa Catarina’s Costa Esmeralda. When mapping out things to do in Itapema, the appeal rests on contrast: a flat, walkable urban beachfront coexists with historic fishing coves, rainforest headlands, and a quiet rural valley inland.',
           'Unlike neighboring cities driven mainly by ticketed theme parks or winding peninsula roads, Itapema’s appeal centers on effortless coastal living: strolling the long Meia Praia boardwalk, stepping onto the over-water Píer OPorto opened in late 2025, crossing Ponte dos Suspiros into traditional Canto da Praia, hiking coastal trails to wild Praia Grossa, and dining along Praia da Ilhota.',
           'Below you will find verified guidance on every beach, major attractions—including an important current closure notice for Mirante do Encanto—evening and rainy-day options, neighborhood stay comparisons, IMA-SC water quality checks, and airport access.',
         ],
@@ -207,7 +207,7 @@ export const oQueFazerEmItapemaArticle: Article = {
             title: 'Meia Praia: infraestrutura completa, calçadão e mar geralmente ameno',
             paragraphs: [
               'Maior e mais procurada faixa litorânea da cidade, Meia Praia soma cerca de 4,5 quilômetros de extensão entre o centro e a divisa com Porto Belo. O calçadão arborizado à beira-mar conta com ciclovia, iluminação noturna, chuveiros e fácil acesso a supermercados, farmácias, bares e restaurantes na Avenida Nereu Ramos e ruas transversais.',
-              'O mar na maior parte da enseada tende a ser mais tranquilo e raso em dias de vento ameno, o que explica sua popularidade entre famílias. Vale observar que o município publicou edital para um projeto de alargamento da faixa de areia em Meia Praia (trecho de cerca de 4,75 km entre os molhes dos rios Perequê e Taboleiro das Oliveiras), atualmente em fase de licitação e preparação — portanto, ao planejar sua viagem, considere as condições atuais da faixa de areia e acompanhe eventuais frentes de obra nos canais da Prefeitura.',
+              'O mar na maior parte da enseada tende a ser mais tranquilo e raso em dias de vento ameno, o que explica sua popularidade entre famílias. Vale observar que o município publicou edital para um projeto de alargamento da faixa de areia em Meia Praia (trecho de cerca de 4,75 km entre os molhes dos rios Perequê e Taboleiro das Oliveiras), atualmente em fase de licitação e preparação; ao planejar sua viagem, considere as condições atuais da orla e acompanhe eventuais frentes de obra nos canais da Prefeitura.',
             ],
           },
           {
@@ -384,7 +384,7 @@ export const oQueFazerEmItapemaArticle: Article = {
             title: 'Mirante do Encanto (atenção: fechado temporariamente para obras desde outubro de 2026)',
             paragraphs: [
               'Localizado no alto do Morro do Cabeço, no Canto da Praia, a cerca de 156 metros acima do nível do mar com uma torre panorâmica de 26 metros, o Mirante do Encanto tornou-se um dos símbolos mais buscados de Itapema pela vista de 360 graus da orla e da Costa Esmeralda.',
-              'Contudo, uma informação fundamental para quem organiza a viagem agora: o Mirante do Encanto foi fechado temporariamente para visitação em 19 de outubro de 2026, após concessão à iniciativa privada para obras de modernização e reestruturação do complexo. Até o momento da nossa última verificação (20 de novembro de 2026), a Prefeitura de Itapema ainda não havia divulgado uma data definitiva de reabertura. Segundo o projeto municipal divulgado, as áreas abertas de praça, passarelas e contemplação continuarão gratuitas quando o espaço for reaberto — portanto, consulte os comunicados oficiais em itapema.sc.gov.br antes de subir até o morro.',
+              'Contudo, uma informação fundamental para quem organiza a viagem agora: o Mirante do Encanto foi fechado temporariamente para visitação em 19 de outubro de 2026, após concessão à iniciativa privada para obras de modernização e reestruturação do complexo. Até o momento da nossa última verificação (20 de novembro de 2026), a Prefeitura de Itapema ainda não havia divulgado uma data definitiva de reabertura. Segundo o projeto municipal divulgado, as áreas abertas de praça, passarelas e contemplação continuarão gratuitas quando o espaço for reaberto — vale consultar os comunicados oficiais em itapema.sc.gov.br antes de subir até o morro.',
             ],
           },
           {
@@ -420,7 +420,7 @@ export const oQueFazerEmItapemaArticle: Article = {
             title: 'Mirante do Encanto (atención: cerrado temporalmente por obras desde octubre de 2026)',
             paragraphs: [
               'Ubicado en lo alto del Morro do Cabeço (Canto da Praia), a unos 156 metros sobre el nivel del mar con una torre panorámica de 26 metros, el Mirante do Encanto ofrece tradicionalmente vistas de 360 grados de la bahía y la Costa Esmeralda.',
-              'Sin embargo, ten en cuenta un dato actual imprescindible: el mirador fue cerrado temporalmente al público el 19 de octubre de 2026 tras otorgarse su concesión privada para obras de modernización y reestructuración. Hasta nuestra última consulta (20 de noviembre de 2026), la Municipalidad no había anunciado fecha oficial de reapertura. De acuerdo con los lineamientos municipales, los sectores abiertos de contemplación seguirán siendo gratuitos al reabrir; revisa itapema.sc.gov.br antes de subir.',
+              'Sin embargo, ten en cuenta una novedad práctica importante: el mirador fue cerrado temporalmente al público el 19 de octubre de 2026 tras otorgarse su concesión privada para obras de modernización y reestructuración. Hasta nuestra última consulta (20 de noviembre de 2026), la Municipalidad no había anunciado fecha oficial de reapertura. De acuerdo con los lineamientos municipales, los sectores abiertos de contemplación seguirán siendo gratuitos al reabrir; revisa itapema.sc.gov.br antes de subir.',
             ],
           },
           {
@@ -510,7 +510,7 @@ export const oQueFazerEmItapemaArticle: Article = {
       },
       content: {
         pt: [
-          'Quem procura o que fazer em Itapema à noite encontra uma vida noturna de perfil familiar, gastronômico e caminhável — menos voltada a grandes casas noturnas eletrônicas e mais concentrada em jantares, bares de orla, sorveterias e passeios no calçadão.',
+          'À noite, Itapema mantém um ritmo de perfil familiar, gastronômico e caminhável — menos voltado a grandes casas noturnas eletrônicas e mais concentrado em jantares, bares de orla, sorveterias e passeios no calçadão.',
         ],
         es: [
           'La noche en Itapema tiene un perfil relajado, gastronómico y familiar, enfocado en cenas, bares frente al mar, heladerías y caminatas por paseos iluminados.',
@@ -592,7 +592,7 @@ export const oQueFazerEmItapemaArticle: Article = {
           {
             title: 'Melhores passeios em família e cuidados na praia',
             paragraphs: [
-              'Para banho de mar com crianças pequenas, as águas mais abrigadas do Canto da Praia e de trechos da Meia Praia e Praia Central (sempre após consultar o mapa de balneabilidade do IMA-SC) costumam ser as mais confortáveis — diferentemente da Praia Grossa e de trechos da Ilhota, onde o mar aberto exige maior vigilância. O Parque das Capivaras costuma encantar crianças pela ponte pênsil e pela chance de observar capivaras e aves em segurança durante o dia.',
+              'Para banho de mar com crianças pequenas, as águas mais abrigadas do Canto da Praia e de trechos da Meia Praia e Praia Central (sempre após consultar o mapa de balneabilidade do IMA-SC) costumam ser as mais confortáveis — diferentemente da Praia Grossa e de trechos da Ilhota, onde o mar aberto exige maior vigilância. O Parque das Capivaras costuma fazer sucesso entre crianças pela ponte pênsil e pela chance de observar capivaras e aves em segurança durante o dia.',
               'No fim da tarde, caminhar pelo deck do Píer OPorto, andar de bicicleta pela ciclovia da Meia Praia ou cruzar a Ponte dos Suspiros para ver os barquinhos de pesca no Canto da Praia completa um dia leve, sem longas filas ou custos altos de ingresso.',
             ],
           },
@@ -851,8 +851,8 @@ export const oQueFazerEmItapemaArticle: Article = {
     {
       id: 'checklist-final-itapema',
       title: {
-        pt: 'Conclusão: como aproveitar melhor o que fazer em Itapema',
-        es: 'Conclusión: claves para disfrutar mejor qué hacer en Itapema',
+        pt: 'Planejando sua estadia em Itapema sem imprevistos',
+        es: 'Claves finales para organizar tu estadía en Itapema',
         en: 'Final checklist: making the most of Itapema',
       },
       content: {

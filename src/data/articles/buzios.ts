@@ -100,17 +100,17 @@ export const oQueFazerEmBuziosArticle: Article = {
       },
       content: {
         pt: [
-          'Quem pesquisa o que fazer em Búzios descobre rapidamente que o maior diferencial de Armação dos Búzios, na Região dos Lagos (Costa do Sol) do Rio de Janeiro, está na geografia recortada de sua península. Em uma área compacta cercada pelo Atlântico, o município reúne mais de vinte praias voltadas para direções diferentes — o que significa encontrar, no mesmo dia, enseadas abrigadas quase sem ondas, faixas extensas de mar aberto propícias ao surfe e costões preservados com mirantes panorâmicos.',
+          'Armação dos Búzios, na Região dos Lagos (Costa do Sol) do Rio de Janeiro, deve sua reputação sobretudo ao recorte incomum de sua península: em poucos quilômetros cercados pelo Atlântico, mais de vinte praias apontam para direções diferentes — permitindo encontrar, no mesmo dia, enseadas abrigadas quase sem ondas, faixas extensas de mar aberto propícias ao surfe e costões preservados com mirantes panorâmicos.',
           'Além do litoral, Búzios combina herança de antiga vila de pescadores com forte vocação cosmopolita desde a projeção internacional nos anos 1960. O eixo entre a Orla Bardot e a Rua das Pedras concentra restaurantes variados, bares, galerias, comércio noturno e o embarque de passeios náuticos, enquanto bairros como Geribá, Ferradura, João Fernandes e Manguinhos oferecem estilos bem distintos de hospedagem, desde pousadas familiares simples até hotéis de charme e resorts voltados ao descanso.',
           'Para aproveitar a península sem frustrações, vale planejar considerando três fatores práticos: o contraste entre alta temporada e dias fora de férias escolares, a necessidade de organizar deslocamentos entre as praias (nem tudo fica lado a lado para caminhar sob sol forte) e o impacto do vento e das chuvas na escolha da praia certa a cada dia.',
         ],
         es: [
-          'Quienes buscan qué hacer en Búzios descubren pronto que el mayor atractivo de Armação dos Búzios, en la Región de los Lagos (Costa do Sol) de Río de Janeiro, reside en la geografía recortada de su península. En pocos kilómetros de extensión, sus ensenadas apuntan hacia distintas orientaciones del Atlántico, lo que permite alternar en un mismo viaje aguas mansas protegidas del oleaje y playas abiertas ideales para surf o deportes de viento.',
+          'El mayor rasgo distintivo de Armação dos Búzios, en la Región de los Lagos (Costa do Sol) de Río de Janeiro, reside en el trazado recortado de su península: en pocos kilómetros rodeados por el Atlántico, sus más de veinte ensenadas miran hacia distintas orientaciones, lo que permite alternar en un mismo viaje aguas mansas protegidas del oleaje y playas abiertas ideales para surf o deportes de viento.',
           'Más allá de las playas, el antiguo pueblo pesquero conserva construcciones bajas junto a una escena gastronómica y comercial activa. El eje formado por Orla Bardot y Rua das Pedras concentra restaurantes, galerías, bares y salidas de barcos turísticos, mientras zonas como Geribá, Ferradura, João Fernandes y Manguinhos ofrecen perfiles variados de alojamiento.',
           'Organizar bien la visita exige atender tres variables reales: la enorme diferencia de tarifas y tránsito entre feriados o temporada estival frente a meses más tranquilos, la logística para moverse entre playas separadas por colinas y la dirección del viento en cada jornada.',
         ],
         en: [
-          'Anyone planning things to do in Búzios quickly discovers that Armação dos Búzios—located in Rio de Janeiro state’s Região dos Lagos (Costa do Sol)—stands out for its jagged peninsula geography. Within a compact footprint, its twenty-plus beaches face different compass points, meaning sheltered glass-calm coves and rolling Atlantic surf breaks coexist just minutes apart.',
+          'Set on a jagged peninsula in Rio de Janeiro state’s Região dos Lagos (Costa do Sol), Armação dos Búzios packs more than twenty beaches pointing toward different compass directions into a compact footprint—meaning sheltered, glass-calm coves and rolling Atlantic surf breaks sit just minutes apart.',
           'Beyond coastal scenery, Búzios pairs low-rise fishing-village architecture with an international dining and boutique hospitality scene shaped since the 1960s. Orla Bardot and Rua das Pedras anchor restaurants, shops, nightlife, and harbor boat departures, while areas such as Geribá, Ferradura, João Fernandes, and Manguinhos serve distinct lodging budgets and travel styles.',
           'Getting the most out of Búzios comes down to three practical choices: matching beach picks to daily wind and sea swells, timing your visit outside peak holiday congestion if flexibility allows, and grouping nearby coves together rather than crisscrossing narrow peninsula streets.',
         ],
@@ -154,7 +154,7 @@ export const oQueFazerEmBuziosArticle: Article = {
       content: {
         pt: [
           'Búzios não tem uma “melhor praia” única, porque cada enseada atende a um objetivo distinto. As praias voltadas para a face norte/noroeste da península (como Ferradura, Azeda, Azedinha, João Fernandes, Ossos e Tartaruga) costumam apresentar mar mais abrigado, enquanto as praias voltadas para sul e leste recebem ondas mais fortes e ventos oceânicos (como Geribá, Tucuns e Praia Brava).',
-          'Importante sobre balneabilidade e segurança antes de entrar no mar: as condições de qualidade da água podem mudar de acordo com chuvas fortes e escoamento urbano, sendo monitoradas periodicamente pelo INEA (Instituto Estadual do Ambiente do Rio de Janeiro). Além disso, certificações ambientais como o programa Bandeira Azul têm renovação por temporada (a exemplo de praias buzianas que já receberam ou recebem o selo, como Forno, Azeda/Azedinha, Tucuns e José Gonçalves). Por isso, consulte sempre os boletins recentes de balneabilidade do INEA e observe a sinalização local no dia da visita.',
+          'Importante sobre balneabilidade e segurança antes de entrar no mar: as condições de qualidade da água podem mudar de acordo com chuvas fortes e escoamento urbano, sendo monitoradas periodicamente pelo INEA (Instituto Estadual do Ambiente do Rio de Janeiro). Certificações ambientais como o programa Bandeira Azul também têm renovação por temporada (a exemplo de praias buzianas que já receberam ou recebem o selo, como Forno, Azeda/Azedinha, Tucuns e José Gonçalves). Por isso, consulte sempre os boletins recentes de balneabilidade do INEA e observe a sinalização local no dia da visita.',
         ],
         es: [
           'En Búzios no existe una sola playa ideal para todo tipo de visitante: las ensenadas orientadas hacia el norte u oeste (como Ferradura, Azeda, Azedinha, João Fernandes y Tartaruga) suelen ofrecer aguas más calmas y protegidas, mientras las orientadas hacia el sur y este reciben oleaje oceánico intenso (Geribá, Tucuns y Praia Brava).',
@@ -471,7 +471,7 @@ export const oQueFazerEmBuziosArticle: Article = {
       },
       content: {
         pt: [
-          'Embora apareçam quase sempre juntas nas recomendações de o que fazer em Búzios, a Rua das Pedras e a Orla Bardot cumprem papéis distintos e se complementam em uma mesma caminhada contínua pelo centro.',
+          'Embora costumem ser citadas juntas nos roteiros pelo centro, a Rua das Pedras e a Orla Bardot cumprem papéis distintos e se complementam em uma mesma caminhada contínua à beira-mar.',
           'A Rua das Pedras é o calçadão histórico calçado com pedras irregulares que corre paralelo à Praia do Canto, reunindo vitrines de moda praia, galerias de arte, sorveterias, cafeterias, bistrôs, restaurantes de culinária variada e bares animados até a madrugada. Como é área exclusiva de pedestres em seu trecho principal, concentra o maior movimento noturno da península.',
           'Logo onde a Rua das Pedras se abre para a beira-mar — prolongando-se da Praia do Canto até a Praia da Armação — começa a Orla Bardot, o calçadão costeiro batizado em homenagem à atriz francesa Brigitte Bardot, cuja estadia na cidade na década de 1960 projetou o antigo vilarejo mundialmente. Ao longo do trajeto junto à água ficam a estátua de bronze de Brigitte Bardot (esculpida por Christina Motta), as esculturas em homenagem a Juscelino Kubitschek e aos Três Pescadores, barcos tradicionais ancorados na baía e o acesso ao Píer do Centro / Cais do Mangue, ponto de partida de passeios náuticos.',
           'A melhor forma de vivenciar os dois espaços sem pressa é caminhar pela Orla Bardot no fim de tarde para acompanhar a mudança de luz sobre a Baía da Armação — esticando até a vizinha Igreja de Sant’Anna e a Praia dos Ossos — e, já à noite, retornar pela Rua das Pedras e pela transversal Rua Manoel Turíbio de Farias para escolher onde jantar.',
@@ -635,7 +635,7 @@ export const oQueFazerEmBuziosArticle: Article = {
           {
             title: 'Nearby Región dos Lagos add-on trips',
             paragraphs: [
-              'On five-day or longer trips, nearby Cabo Frio (Praia do Forte, historic Passagem district) and Arraial do Cabo (famous for vibrant turquoise boat tours) sit an easy regional hop south along RJ-102/RJ-106.',
+              'On five-day or longer trips, nearby Cabo Frio (Praia do Forte, historic Passagem district) and Arraial do Cabo (known for bright turquoise boat tours) sit an easy regional hop south along RJ-102/RJ-106.',
             ],
           },
         ],
@@ -664,7 +664,7 @@ export const oQueFazerEmBuziosArticle: Article = {
           '• Descanso en posadas con spa/áreas cubiertas o una escapada cercana al histórico Barrio da Passagem en la vecina Cabo Frio.',
         ],
         en: [
-          'Not every hour in Búzios has to revolve around sunbathing—whether you are winding down after dark or waiting out a passing coastal rainstorm, the peninsula offers rewarding indoor and town options:',
+          'Not every hour in Búzios has to revolve around sunbathing—even after dark or during a passing coastal rainstorm, the peninsula offers rewarding town options:',
           '• Waterfront dining and galleries at Porto da Barra (Manguinhos): an airy bayfront complex grouping diverse seafood restaurants, casual bars, cafés, and small art galleries.',
           '• Culinary hopping and browsing along Rua das Pedras and Travessa dos Pescadores: from fresh local seafood and Italian kitchens to cafés, boutiques, and live-music bars.',
           '• Cultural programming: catch a screening at downtown’s historic Gran Cine Bardot or check municipal cultural calendars for seasonal arts and culinary festivals.',
@@ -1052,7 +1052,7 @@ export const oQueFazerEmBuziosArticle: Article = {
               '• Playas Azeda y Azedinha: incluidas en su itinerario como paradas clave dentro de las calas más representativas de la península.',
               '• Ponta do Pai Vitório: señalada como una zona más alejada del centro que requiere atención en la ruta.',
               '• Porto da Barra: según la impresión personal expresada en el relato, el atardecer en este sector frente a la bahía estuvo entre los momentos más hermosos de su vida.',
-              '• Orla Bardot y Rua das Pedras: el recorrido por la costa incluyó caminatas pausadas y fotografías junto a la estatua de Brigitte Bardot; además, elogió la oferta gastronómica de Rua das Pedras y citó al Restaurante Victório como alternativa de pastas y pizzas.',
+              '• Orla Bardot y Rua das Pedras: el recorrido por la costa incluyó caminatas pausadas y fotografías junto a la estatua de Brigitte Bardot, elogió la oferta gastronómica de Rua das Pedras y citó al Restaurante Victório como alternativa de pastas y pizzas.',
               '• Pousada Happiness: comentada favorablemente por su piscina y la integración con el entorno verde. En su video mencionó tarifas desde R$ 400 como referencia escuchada o consultada en ese viaje — cifra que se consigna únicamente como mención del relato y no como tarifa actual ni garantizada.',
             ],
           },
@@ -1226,7 +1226,7 @@ export const oQueFazerEmBuziosArticle: Article = {
           'La vida nocturna gira alrededor de Rua das Pedras, Rua Manoel Turíbio de Farias y Orla Bardot, con restaurantes, bares, heladerías y tiendas abiertas hasta tarde, junto a las propuestas frente al mar en Porto da Barra.',
       },
       {
-        question: '10. ¿Vale la pena hacer un paseo en barco en Búzios?',
+        question: '10. ¿Conviene hacer un paseo en barco en Búzios?',
         answer:
           'Sí, especialmente para observar las penínsulas y calas desde el agua y enlazar varias paradas en pocas horas cuando el mar está calmo y se embarca desde muelles oficiales autorizados.',
       },

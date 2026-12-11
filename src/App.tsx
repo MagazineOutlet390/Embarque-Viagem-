@@ -45,8 +45,18 @@ const DEFAULT_HERO_CONFIG: HeroPhotoConfig = {
   layoutStyle: 'full_bleed',
 };
 
-export default function App() {
-  const initialRoute = useMemo(() => parseRouteFromPathname(window.location.pathname), []);
+interface AppProps {
+  initialPathname?: string;
+}
+
+export default function App({ initialPathname }: AppProps = {}) {
+  const initialRoute = useMemo(
+    () =>
+      parseRouteFromPathname(
+        initialPathname ?? (typeof window !== 'undefined' ? window.location.pathname : '/')
+      ),
+    [initialPathname]
+  );
 
   const [currentLang, setCurrentLang] = useState<Language>(initialRoute.lang);
   const [activeView, setActiveView] = useState<string>(initialRoute.view);
@@ -59,24 +69,25 @@ export default function App() {
   const partners = affiliatePartnersData;
   const offers = partnerOffersData;
 
-  // Hero photo configuration (internal state preserved for programmatic control)
-  const [heroConfig] = useState<HeroPhotoConfig>(() => {
+  // Hero photo configuration (loaded client-side after mount to guarantee SSR hydration parity)
+  const [heroConfig, setHeroConfig] = useState<HeroPhotoConfig>(DEFAULT_HERO_CONFIG);
+
+  useEffect(() => {
     try {
-      const stored = localStorage.getItem('embarque_hero_config');
+      const stored = window.localStorage.getItem('embarque_hero_config');
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed && typeof parsed.imageUrl === 'string') {
           if (parsed.imageUrl.includes('/src/assets/')) {
             parsed.imageUrl = '/images/hero_coast.jpg';
           }
-          return { ...DEFAULT_HERO_CONFIG, ...parsed };
+          setHeroConfig({ ...DEFAULT_HERO_CONFIG, ...parsed });
         }
       }
     } catch {
       // ignore
     }
-    return DEFAULT_HERO_CONFIG;
-  });
+  }, []);
 
   // Sync browser history back/forward navigation (preserving language prefix & localized route)
   useEffect(() => {
@@ -394,8 +405,9 @@ export default function App() {
           />
         )}
 
-        {/* NOT FOUND FALLBACK FOR UNKNOWN ARTICLE / AUTHOR / DESTINATION SLUGS */}
-        {((activeView === 'article' && !selectedArticle) ||
+        {/* NOT FOUND FALLBACK FOR UNKNOWN ROUTES OR SLUGS */}
+        {(activeView === 'not-found' ||
+          (activeView === 'article' && !selectedArticle) ||
           (activeView === 'author' && !selectedAuthor) ||
           (activeView === 'destination' && !selectedDestination)) && (
           <section className="py-24 max-w-2xl mx-auto px-4 text-center space-y-5">
@@ -409,18 +421,26 @@ export default function App() {
               {translations[currentLang].homeUi.notFoundDesc}
             </p>
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-              <button
-                onClick={() => handleNavigate('articles')}
+              <a
+                href={getPathForRoute('articles', undefined, currentLang)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavigate('articles');
+                }}
                 className="px-5 py-2.5 bg-[#16283F] text-white text-xs font-semibold rounded-md hover:bg-[#16283F]/90 transition-colors cursor-pointer"
               >
                 {translations[currentLang].homeUi.notFoundBlogBtn}
-              </button>
-              <button
-                onClick={() => handleNavigate('home')}
+              </a>
+              <a
+                href={getPathForRoute('home', undefined, currentLang)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavigate('home');
+                }}
                 className="px-5 py-2.5 bg-white border border-[#1C2230]/20 text-[#16283F] text-xs font-semibold rounded-md hover:border-[#B8923B] transition-colors cursor-pointer"
               >
                 {translations[currentLang].homeUi.notFoundHomeBtn}
-              </button>
+              </a>
             </div>
           </section>
         )}

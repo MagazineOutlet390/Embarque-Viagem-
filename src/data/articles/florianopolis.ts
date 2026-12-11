@@ -99,19 +99,19 @@ export const oQueFazerEmFlorianopolisArticle: Article = {
       },
       content: {
         pt: [
-          'Quem pesquisa o que fazer em Florianópolis encontra dezenas de praias, trilhas, lagoas, fortalezas setecentistas e vilas gastronômicas reunidas em uma única capital. O detalhe decisivo que transforma uma viagem cansativa em um roteiro fluido está na escala territorial: a Ilha de Santa Catarina tem cerca de 54 quilômetros de extensão de norte a sul, além de uma área continental ligada pelas pontes sobre a baía.',
-          'Isso significa que Florianópolis não funciona como um balneário pequeno onde tudo fica a dez minutos de carro. Cruzar do Norte ao Sul da ilha em horário de pico ou em dias ensolarados de verão pode consumir mais de uma hora em trechos de pista simples ou rodovias congestionadas como a SC-401 e a SC-405.',
-          'Por isso, o segredo para aproveitar bem a cidade é organizar cada dia por região — Norte, Leste, Sul e Centro — e escolher uma base de hospedagem alinhada ao seu estilo de viagem. Nas seções abaixo, você entende exatamente o que muda em cada lado da ilha, quais praias combinam com o seu perfil, o que fazer quando chove e como distribuir tudo em um roteiro realista.',
+          'A Ilha de Santa Catarina tem cerca de 54 quilômetros de norte a sul, além de uma área continental ligada pelas pontes sobre a baía. Compreender essa dimensão territorial é o que transforma uma lista solta sobre o que fazer em Florianópolis em um roteiro realmente viável, evitando passar metade da tarde preso no carro entre praias distantes.',
+          'Florianópolis não funciona como um balneário pequeno onde tudo fica a dez minutos de distância. Cruzar do Norte ao Sul da ilha em horário de pico ou em dias ensolarados de verão pode consumir mais de uma hora em trechos de pista simples ou rodovias congestionadas como a SC-401 e a SC-405.',
+          'Agrupar cada dia por região — Norte, Leste, Sul e Centro — e escolher uma base de hospedagem coerente com o seu perfil muda completamente o ritmo da viagem. A seguir estão as diferenças práticas de cada lado da ilha, os perfis de mar, as alternativas para dias chuvosos e a logística de deslocamento.',
         ],
         es: [
-          'Quienes buscan qué hacer en Florianópolis se encuentran con decenas de playas, senderos, lagunas costeras, fortalezas coloniales y pueblos gastronómicos concentrados en una sola capital. El detalle clave que marca la diferencia entre un viaje agotador y una escapada fluida está en la escala geográfica: la Isla de Santa Catarina mide alrededor de 54 kilómetros de norte a sur, además de contar con un sector continental conectado por puentes sobre la bahía.',
+          'La Isla de Santa Catarina mide alrededor de 54 kilómetros de norte a sur, además de contar con un sector continental conectado por puentes sobre la bahía. Entender esa escala geográfica desde el primer minuto es lo que convierte una lista dispersa de qué hacer en Florianópolis en un recorrido cómodo y sin horas perdidas en el tránsito.',
           'En la práctica, Florianópolis no se recorre como un balneario compacto donde todo queda a diez minutos en auto. Cruzar del Norte al Sur en horas pico o en tardes soleadas de verano puede tomar más de una hora por tramos de un solo carril o arterias muy transitadas como la SC-401 y la SC-405.',
-          'La estrategia más inteligente es agrupar cada jornada por zonas —Norte, Este, Sur y Centro— y elegir el barrio donde dormir según tu ritmo de viaje. A continuación verás qué ofrece cada sector de la isla, cómo elegir playa según el mar, qué visitar si llueve y cómo armar un itinerario equilibrado.',
+          'La estrategia más práctica es agrupar cada jornada por zonas —Norte, Este, Sur y Centro— y elegir el barrio donde dormir según tu ritmo de viaje. Abajo detallamos qué distingue a cada sector, cómo elegir playa según el oleaje, qué hacer si llueve y cómo moverte por la isla.',
         ],
         en: [
-          'Travelers researching things to do in Florianópolis quickly discover dozens of beaches, rainforest trails, coastal lagoons, 18th-century forts, and waterfront dining villages spread across one state capital. The single detail that turns a rushed trip into an effortless one is geography: Santa Catarina Island stretches roughly 54 kilometers from north to south, complemented by a mainland district connected across the bay by bridges.',
+          'Santa Catarina Island stretches roughly 54 kilometers from north to south, joined to a mainland district across the bay by bridges. Keeping that island scale in mind is what turns a scattered wish list of things to do in Florianópolis into a smooth itinerary instead of hours spent stuck between far-flung beaches.',
           'Florianópolis does not behave like a compact resort town where everything sits ten minutes apart. Driving from the North shore to the South in summer traffic or rush hour can easily take over an hour along busy arteries such as SC-401 and SC-405.',
-          'The smartest way to experience the island is grouping each day by region—North, East, South, and Downtown—and choosing a home base that matches how you want to spend your days. Below is a practical breakdown of every zone, beach type, rainy-day option, and neighborhood.',
+          'Grouping each day by region—North, East, South, and Downtown—and choosing a home base that matches how you want to spend your mornings makes all the difference. Below is a clear look at each zone, water conditions, rainy-day options, and local transit.',
         ],
       },
     },
@@ -791,7 +791,7 @@ export const oQueFazerEmFlorianopolisArticle: Article = {
       subsections: {
         pt: [
           {
-            title: 'Quando ir: verão vibrante, meia-estação equilibrada ou inverno cultural',
+            title: 'Quando ir: verão movimentado, meia-estação equilibrada ou inverno cultural',
             paragraphs: [
               'De dezembro a março ocorre o auge do calor e da água mais convidativa para longos banhos de mar, especialmente entre janeiro e fevereiro. Em contrapartida, são os meses de tarifas mais altas, praias centrais cheias e congestionamentos recorrentes nas rodovias da ilha.',
               'Para a maioria dos viajantes, março, abril, outubro e novembro entregam o melhor equilíbrio entre dias agradáveis, mar ainda aproveitável e menos trânsito. Já entre maio e agosto as temperaturas caem e o vento sul aparece com mais frequência; o foco passa para trilhas sem calor extremo, gastronomia de ostras e a safra tradicional da pesca artesanal da tainha, quando pescadores vigiam os cardumes dos morros e puxam as redes na areia.',
@@ -824,7 +824,7 @@ export const oQueFazerEmFlorianopolisArticle: Article = {
           {
             title: 'Aeropuerto (FLN), terminal terrestre y transporte: auto, apps o autobús',
             paragraphs: [
-              'El Aeropuerto Internacional Hercílio Luz (FLN) se ubica en el Sur de la Isla, con acceso ágil hacia Campeche o hacia el Centro por la Via Expressa Sul. Por su parte, la Terminal de Ómnibus Rita Maria se encuentra en el Centro, junto al TICEN (Terminal de Integración del Centro).',
+              'El Aeropuerto Internacional Hercílio Luz (FLN) se ubica en el Sur de la Isla, con acceso ágil hacia Campeche o hacia el Centro por la Via Expressa Sul. La Terminal de Ómnibus Rita Maria se encuentra en el Centro, junto al TICEN (Terminal de Integración del Centro).',
               'En el transporte público del Consórcio Fênix operan la línea convencional 431 (TICEN / Aeropuerto) y la línea ejecutiva 4131 (Executivo Aeroporto) hacia la terminal Rita Maria y el Centro. Un dato clave para evitar contratiempos: dentro de los autobuses convencionales de Florianópolis no se acepta efectivo; el pago se realiza mediante tarjeta prepaga (como el Cartão Turista en boleterías de terminales), código QR desde la app oficial Floripa no Ponto 2.0 o Pix/tarjeta en validadores habilitados.',
               '¿Conviene alquilar auto? Sí cuando planeas combinar playas de distintas regiones en pocos días, siempre saliendo temprano (antes de las 9:00) para esquivar embotellamientos. Si planeas quedarte en un barrio específico, combinar aplicaciones de viaje (Uber/99) y excursiones puntuales ahorra dolores de cabeza para estacionar.',
             ],
@@ -866,8 +866,8 @@ export const oQueFazerEmFlorianopolisArticle: Article = {
     {
       id: 'checklist-final-florianopolis',
       title: {
-        pt: 'Conclusão: como planejar sua viagem a Florianópolis sem contratempos',
-        es: 'Conclusión: claves finales para disfrutar Florianópolis sin imprevistos',
+        pt: 'Antes de embarcar: pontos práticos para fechar o roteiro em Florianópolis',
+        es: 'Antes de partir: puntos clave para cerrar tu itinerario por Florianópolis',
         en: 'Final checklist for a smooth trip to Florianópolis',
       },
       content: {

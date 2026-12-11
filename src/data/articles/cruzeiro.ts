@@ -125,7 +125,7 @@ export const comoFuncionaUmCruzeiroArticle: Article = {
       content: {
         pt: [
           'Uma das dúvidas mais comuns de quem faz a primeira viagem de navio é acreditar que o cruzeiro funciona automaticamente como um resort all-inclusive completo. Na prática, a maior parte das tarifas padrão oferece pensão completa (refeições principais sem custo adicional), mas cobra à parte bebidas, internet, excursões e serviços personalizados — exceto quando o passageiro escolhe uma categoria ou pacote promocional que embute esses itens.',
-          'Além disso, cada companhia define detalhes específicos no contrato: na MSC Cruzeiros e na Costa Cruzeiros no Brasil, por exemplo, água filtrada e sucos ou café da máquina costumam estar disponíveis no buffet em horários determinados, enquanto garrafas de água mineral, refrigerantes, cervejas, cafés expressos de bar e vinhos são cobrados à parte caso não haja pacote de bebidas contratado.',
+          'Cada companhia também detalha regras próprias no contrato: na MSC Cruzeiros e na Costa Cruzeiros no Brasil, por exemplo, água filtrada e sucos ou café da máquina costumam estar disponíveis no buffet em horários determinados, enquanto garrafas de água mineral, refrigerantes, cervejas, cafés expressos de bar e vinhos são cobrados à parte caso não haja pacote de bebidas contratado.',
         ],
         es: [
           'Uno de los malentendidos más habituales en un primer crucero es dar por sentado que todo funciona como un hotel "todo incluido". En la mayoría de las tarifas estándar, la alimentación principal está cubierta bajo régimen de pensión completa, pero las bebidas en bares, la conexión Wi-Fi, las excursiones y el spa tienen cargos adicionales salvo que compres una tarifa superior o un paquete anticipado.',
@@ -206,7 +206,7 @@ export const comoFuncionaUmCruzeiroArticle: Article = {
             paragraphs: [
               'Na temporada da América do Sul 2026/2027 (que ocorre entre o fim de outubro de 2026 e abril de 2027 em companhias regulares no Brasil como MSC Cruzeiros e Costa Cruzeiros), minicruzeiros de 3 a 4 noites pelo litoral Sudeste/Sul em cabine interna dupla promocional aparecem em buscas de mercado a partir de aproximadamente R$ 1.500 a R$ 2.100 por pessoa em saídas fora de pico (podendo oscilar entre R$ 2.000 e R$ 3.500 em datas intermediárias, já considerando variações de taxas conforme o formato da oferta). Travessias ou saídas curtíssimas de posicionamento de 1 a 2 noites pontuais chegam a aparecer abaixo disso.',
               'Já roteiros clássicos de 7 noites — tanto subindo para o Nordeste (como Salvador e Maceió) quanto descendo para a Rota do Prata (Buenos Aires e Montevidéu) — costumam partir da faixa de R$ 4.000 a R$ 5.500 por pessoa em cabines internas ou externas básicas com taxas integradas, variando conforme a antecipação e o navio. Cabines com varanda, categorias com benefícios extras ou áreas privativas de alto padrão ultrapassam com facilidade R$ 7.000 a R$ 10.000+ por pessoa, e saídas de Réveillon têm forte acréscimo sazonal.',
-              'Importante: esses valores são referências de mercado observadas em novembro de 2026 para fins de planejamento editorial, sujeitas a alteração diária nos portais oficiais das armadoras. Além disso, muitas reservas são feitas em cabine dupla (valor divulgado por pessoa com ocupação mínima de dois hóspedes); viajantes individuais costumam pagar suplemento single.',
+              'Importante: esses valores são referências de mercado observadas em novembro de 2026 para fins de planejamento editorial, sujeitas a alteração diária nos portais oficiais das armadoras. Quase todas as tarifas anunciadas consideram cabine dupla (valor divulgado por pessoa com ocupação mínima de dois hóspedes); viajantes individuais costumam pagar suplemento single.',
             ],
           },
           {
@@ -223,7 +223,7 @@ export const comoFuncionaUmCruzeiroArticle: Article = {
             paragraphs: [
               'En la temporada regular de Sudamérica 2026/2027 (fines de octubre de 2026 a abril de 2027, con operación principal de MSC Cruceros y Costa Cruceros en puertos brasileños), los minicruceros de 3 a 4 noches en camarote interior doble suelen partir de alrededor de R$ 1.500 a R$ 2.100 por persona en fechas de menor demanda, situándose con frecuencia entre R$ 2.000 y R$ 3.500 según el barco y la anticipación.',
               'Para itinerarios de 7 noches hacia el Nordeste brasileño o hacia el Río de la Plata (Buenos Aires y Montevideo), los valores de referencia en cabina interior o exterior básica suelen arrancar en el rango de R$ 4.000 a R$ 5.500 por persona con tasas integradas, superando R$ 7.000 a R$ 10.000+ al subir a balcones, suites o áreas VIP, y aumentando de forma marcada en Navidad y Año Nuevo.',
-              'Estos rangos corresponden a referencias observadas en noviembre de 2026 y cambian a diario según la disponibilidad. Además, el precio publicado suele calcularse por persona en base doble; quienes viajan solos habitualmente enfrentan un suplemento individual.',
+              'Estos rangos corresponden a referencias observadas en noviembre de 2026 y cambian a diario según la disponibilidad. El precio publicado suele calcularse por persona en base doble; quienes viajan solos habitualmente enfrentan un suplemento individual.',
             ],
           },
           {
@@ -657,7 +657,7 @@ export const comoFuncionaUmCruzeiroArticle: Article = {
           {
             title: 'Seguro de asistencia médica obligatoria y cobertura marítima',
             paragraphs: [
-              'Para escalas e ingresos en Argentina rige la exigencia de seguro de viaje con asistencia médica para extranjeros durante toda la estadía. Además, en cualquier crucero resulta indispensable contar con cobertura específica para viajes marítimos, ya que la enfermería del barco es privada, se factura en dólares y no la cubren los seguros médicos locales.',
+              'Para escalas e ingresos en Argentina rige la exigencia de seguro de viaje con asistencia médica para extranjeros durante toda la estadía. En cualquier crucero resulta indispensable contar también con cobertura específica para viajes marítimos, ya que la enfermería del barco es privada, se factura en dólares y no la cubren los seguros médicos locales.',
             ],
           },
         ],
@@ -693,7 +693,7 @@ export const comoFuncionaUmCruzeiroArticle: Article = {
       },
       content: {
         pt: [
-          'Quem nunca viajou de navio costuma se surpreender ao perceber que o embarque de um cruzeiro lembra uma mistura de hotel grande com aeroporto: é organizado em etapas, exige chegada dentro do horário marcado no check-in online e envolve esperar algumas horas até que as malas despachadas cheguem à porta da cabine.',
+          'O embarque de um cruzeiro lembra uma mistura de aeroporto com hotel de grande porte: ocorre em etapas cronometradas, exige chegada dentro do horário escolhido no check-in online e envolve esperar algumas horas até que as malas despachadas cheguem à porta da cabine.',
           'Passo 1 — Check-in online e impressão das etiquetas: dias antes da saída, faça o web check-in no site ou aplicativo da companhia, envie a foto de perfil (quando solicitada), registre contatos de emergência e baixe o cartão de embarque (e-ticket) junto com as etiquetas de bagagem para fixar nas alças das malas antes de chegar ao porto.',
           'Passo 2 — Chegada ao terminal e despacho de bagagem: ao chegar ao terminal portuário (como o Concais em Santos ou o Píer Mauá no Rio de Janeiro), você entrega as malas grandes etiquetadas aos carregadores oficiais na área de despacho e segue apenas com a bolsa ou mochila de mão.',
           'Passo 3 — Segurança, imigração e retirada do Cartão de Bordo: você passa por raio-X de bagagem de mão, conferência de passagens e documentos (além do controle da Polícia Federal em saídas internacionais). Em muitas companhias, o cartão magnético de bordo já aguarda dentro do envelope na porta da sua cabine ou é entregue na recepção/ponto de embarque.',

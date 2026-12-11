@@ -5,6 +5,7 @@
 
 import express from 'express';
 import dotenv from 'dotenv';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
@@ -189,10 +190,37 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    // Serve static files in production
-    app.use(express.static(path.resolve(__dirname, 'dist')));
+    const distDir = path.resolve(__dirname, 'dist');
+
+    // Simula Pretty URLs da Cloudflare Pages: redireciona *.html -> URL limpa (308)
+    app.use((req, res, next) => {
+      if (req.method === 'GET' && req.path === '/index.html') {
+        return res.redirect(308, '/');
+      }
+      if (req.method === 'GET' && req.path.endsWith('.html') && req.path !== '/404.html') {
+        return res.redirect(308, req.path.slice(0, -5) || '/');
+      }
+      next();
+    });
+
+    // Serve arquivos estáticos reais (assets, imagens, robots.txt, sitemap.xml)
+    app.use(express.static(distDir, { index: 'index.html', redirect: false }));
+
+    // Resolve rotas limpas pré-renderizadas (<rota>.html) ou devolve HTTP 404 real
     app.get('*', (req, res) => {
-      res.sendFile(path.resolve(__dirname, 'dist', 'index.html'));
+      const cleanPath = req.path.replace(/\/+$/, '');
+      if (cleanPath === '') {
+        return res.sendFile(path.join(distDir, 'index.html'));
+      }
+      const htmlCandidate = path.join(distDir, `${cleanPath.replace(/^\/+/, '')}.html`);
+      if (htmlCandidate.startsWith(distDir) && fs.existsSync(htmlCandidate) && fs.statSync(htmlCandidate).isFile()) {
+        return res.status(200).sendFile(htmlCandidate);
+      }
+      const notFoundPath = path.join(distDir, '404.html');
+      if (fs.existsSync(notFoundPath)) {
+        return res.status(404).sendFile(notFoundPath);
+      }
+      return res.status(404).send('404 Not Found');
     });
   }
 

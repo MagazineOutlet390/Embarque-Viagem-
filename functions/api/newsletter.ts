@@ -20,7 +20,9 @@ export async function onRequestPost(context: any) {
       );
     }
 
-    const apiKey = env.BREVO_API_KEY || (process as any).env?.BREVO_API_KEY;
+    const apiKey =
+      env?.BREVO_API_KEY ||
+      (typeof process !== 'undefined' ? process.env?.BREVO_API_KEY : undefined);
 
     if (!apiKey) {
       console.warn('[Brevo] BREVO_API_KEY is not defined. Simulating development success response.');

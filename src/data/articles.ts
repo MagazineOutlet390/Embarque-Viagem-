@@ -16,6 +16,9 @@ import { pacotesDeViagemBaratosArticle } from './articles/pacotesViagem';
 import { oQueFazerEmBuziosArticle } from './articles/buzios';
 import { oQueFazerEmBuenosAiresArticle } from './articles/buenosAires';
 import { comoCalcularCustosViagemArticle } from './articles/orcamentoViagem';
+import { oQueFazerEmCanelaArticle } from './articles/canela';
+import { oQueFazerEmAngraEIlhaGrandeArticle } from './articles/angraEIlhaGrande';
+import { checklistDeViagemArticle } from './articles/checklistViagem';
 
 export const articlesData: Article[] = [
   oQueFazerEmBombinhasArticle,
@@ -30,6 +33,9 @@ export const articlesData: Article[] = [
   oQueFazerEmBuziosArticle,
   oQueFazerEmBuenosAiresArticle,
   comoCalcularCustosViagemArticle,
+  oQueFazerEmCanelaArticle,
+  oQueFazerEmAngraEIlhaGrandeArticle,
+  checklistDeViagemArticle,
   {
     id: 'bombinhas-enseadas-secretas',
     slug: 'bombinhas-alem-do-obvio-enseadas-secretas',

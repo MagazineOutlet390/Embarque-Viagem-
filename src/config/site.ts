@@ -18,8 +18,14 @@ import { Language } from '../types';
  *   VITE_ENABLE_INDEXING="true"
  */
 
-const envSiteUrl = ((import.meta as any).env?.VITE_PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
-const envEnableIndexing = ((import.meta as any).env?.VITE_ENABLE_INDEXING || '').trim() === 'true';
+const metaEnv = ((import.meta as any).env || {}) as Record<string, string | undefined>;
+const nodeEnv = typeof process !== 'undefined' && process.env ? process.env : {};
+
+const envSiteUrl = (metaEnv.VITE_PUBLIC_SITE_URL ?? nodeEnv.VITE_PUBLIC_SITE_URL ?? '')
+  .trim()
+  .replace(/\/+$/, '');
+const envEnableIndexing =
+  (metaEnv.VITE_ENABLE_INDEXING ?? nodeEnv.VITE_ENABLE_INDEXING ?? '').trim() === 'true';
 
 export const SITE_CONFIG = {
   brandName: 'Embarque',

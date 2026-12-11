@@ -44,3 +44,25 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #B8923B;
 }
+
+/* Clean print / Save as PDF layout */
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #1C2230 !important;
+  }
+
+  article {
+    padding-bottom: 0 !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+}
