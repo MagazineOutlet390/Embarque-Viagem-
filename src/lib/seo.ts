@@ -440,7 +440,7 @@ export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
 
   const orgId = base ? `${base}/#organization` : undefined;
   const websiteId = base ? `${base}/#website` : undefined;
-  const orgLogoUrl = resolveOgImageUrl('/og-image.jpg');
+  const orgLogoUrl = resolveOgImageUrl('/brand/logo-embarque-viagem.png');
 
   const organizationEntity: Record<string, any> = {
     '@type': 'Organization',
@@ -453,7 +453,7 @@ export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
             '@type': 'ImageObject',
             url: orgLogoUrl,
             width: 1200,
-            height: 630,
+            height: 400,
           },
         }
       : {}),

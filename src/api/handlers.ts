@@ -6,9 +6,13 @@
 import {
   NewsletterApiEnv,
   NewsletterHandlerOptions,
+  getRuntimeVar,
   parsePositiveInteger,
+  processNewsletterConfirmation,
   processNewsletterSubscription,
+  validateDoiRedirectUrl,
 } from './newsletter';
+import { isDoiConfirmationConfigured, verifyBearerDiagnosticsToken } from './newsletterConfirm';
 
 export interface ApiEnv extends NewsletterApiEnv {
   GOOGLE_MAPS_API_KEY?: string;
@@ -125,6 +129,14 @@ export async function handleNewsletterPost(
   return processNewsletterSubscription(request, env, options);
 }
 
+export async function handleNewsletterConfirmPost(
+  request: Request,
+  env: ApiEnv,
+  options: NewsletterHandlerOptions = {}
+): Promise<Response> {
+  return processNewsletterConfirmation(request, env, options);
+}
+
 export async function handleRoutePost(request: Request, env: ApiEnv): Promise<Response> {
   if (request.method !== 'POST') {
     return apiJson(
@@ -237,27 +249,51 @@ export async function handleRoutePost(request: Request, env: ApiEnv): Promise<Re
   );
 }
 
-export function handleHealthGet(env: ApiEnv): Response {
-  const nodeBrevo =
-    typeof process !== 'undefined' && process.env ? process.env.BREVO_API_KEY : undefined;
-  const nodeListId =
-    typeof process !== 'undefined' && process.env ? process.env.BREVO_LIST_ID : undefined;
-  const nodeDoi =
-    typeof process !== 'undefined' && process.env ? process.env.BREVO_DOUBLE_OPT_IN : undefined;
+/**
+ * Hardened /api/health endpoint:
+ * - Public callers receive minimal liveness status only (zero secrets or internal config exposure).
+ * - Authenticated operators presenting `Authorization: Bearer <HEALTH_DIAGNOSTICS_TOKEN>`
+ *   (when configured as a runtime secret) receive safe boolean readiness diagnostics.
+ */
+export async function handleHealthGet(env: ApiEnv, request?: Request): Promise<Response> {
+  const basePayload: Record<string, unknown> = {
+    status: 'ok',
+    service: 'Embarque Editorial API',
+    timestamp: new Date().toISOString(),
+  };
 
-  const hasBrevoKey = Boolean((env?.BREVO_API_KEY || nodeBrevo || '').trim());
-  const hasValidBrevoListId = parsePositiveInteger(env?.BREVO_LIST_ID || nodeListId) !== null;
-  const doubleOptInEnabled = ((env?.BREVO_DOUBLE_OPT_IN || nodeDoi || '').trim().toLowerCase() === 'true');
+  const diagToken = getRuntimeVar(env, 'HEALTH_DIAGNOSTICS_TOKEN');
+  const authHeader = request?.headers.get('authorization') ?? null;
 
-  return apiJson(
-    {
-      status: 'ok',
-      service: 'Embarque Editorial API',
-      timestamp: new Date().toISOString(),
-      hasBrevoKey,
-      hasValidBrevoListId,
-      doubleOptInEnabled,
-    },
-    200
-  );
+  if (diagToken && authHeader) {
+    const authorized = await verifyBearerDiagnosticsToken(authHeader, diagToken);
+    if (authorized) {
+      const hasBrevoKey = Boolean(getRuntimeVar(env, 'BREVO_API_KEY'));
+      const hasValidBrevoListId = parsePositiveInteger(getRuntimeVar(env, 'BREVO_LIST_ID')) !== null;
+      const doubleOptInEnabled =
+        getRuntimeVar(env, 'BREVO_DOUBLE_OPT_IN').toLowerCase() === 'true';
+      const hasDoiTemplate =
+        parsePositiveInteger(getRuntimeVar(env, 'BREVO_DOI_TEMPLATE_ID')) !== null;
+      const hasDoiRedirect = Boolean(
+        validateDoiRedirectUrl(getRuntimeVar(env, 'BREVO_DOI_REDIRECT_URL'), env)
+      );
+      const hasDoiTokenStore = isDoiConfirmationConfigured({
+        ...env,
+        NEWSLETTER_CONFIRM_SECRET: getRuntimeVar(env, 'NEWSLETTER_CONFIRM_SECRET'),
+      });
+
+      basePayload.diagnostics = {
+        newsletterReady: hasBrevoKey && hasValidBrevoListId,
+        brevoListIdValid: hasValidBrevoListId,
+        doubleOptInEnabled,
+        doubleOptInReady: doubleOptInEnabled && hasDoiTemplate && hasDoiRedirect && hasDoiTokenStore,
+        rateLimitBindingActive: Boolean(
+          env?.NEWSLETTER_RATE_LIMITER && typeof env.NEWSLETTER_RATE_LIMITER.limit === 'function'
+        ),
+        kvBindingActive: Boolean(env?.NEWSLETTER_KV && typeof env.NEWSLETTER_KV.get === 'function'),
+      };
+    }
+  }
+
+  return apiJson(basePayload, 200, { Vary: 'Authorization' });
 }

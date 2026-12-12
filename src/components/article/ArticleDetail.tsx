@@ -946,28 +946,16 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
               <p className="text-xs sm:text-sm text-[#1C2230]/75 mt-1 leading-relaxed">{nl.desc}</p>
             </div>
 
-            {nlStatus === 'subscribed' ? (
+            {nlStatus === 'received' ? (
               <div
                 role="status"
                 aria-live="polite"
-                className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg text-xs sm:text-sm text-emerald-900 flex items-start gap-2"
+                className="p-4 bg-[#FAF8F3] border border-[#B8923B]/45 rounded-lg text-xs sm:text-sm text-[#16283F] flex items-start gap-2"
               >
-                <Check className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
+                <Check className="w-4 h-4 text-[#B8923B] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <strong className="block font-semibold mb-0.5">{nlCopy.subscribedTitle}</strong>
-                  <span>{nlMessage}</span>
-                </div>
-              </div>
-            ) : nlStatus === 'pending_confirmation' ? (
-              <div
-                role="status"
-                aria-live="polite"
-                className="p-4 bg-amber-50 border border-amber-200 rounded-lg text-xs sm:text-sm text-amber-950 flex items-start gap-2"
-              >
-                <Clock className="w-4 h-4 text-[#B8923B] shrink-0 mt-0.5" aria-hidden="true" />
-                <div>
-                  <strong className="block font-semibold mb-0.5">{nlCopy.pendingTitle}</strong>
-                  <span>{nlMessage}</span>
+                  <strong className="block font-semibold mb-0.5">{nlCopy.receivedTitle}</strong>
+                  <span>{nlMessage || nlCopy.receivedMessage}</span>
                 </div>
               </div>
             ) : (
@@ -1046,36 +1034,6 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
                     </span>
                   </label>
                 </div>
-
-                {nlStatus === 'already_subscribed' && (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className="p-2.5 bg-[#FAF8F3] border border-[#B8923B]/40 rounded-md text-xs text-[#16283F] flex items-start gap-2"
-                  >
-                    <Info className="w-4 h-4 shrink-0 text-[#B8923B] mt-0.5" aria-hidden="true" />
-                    <div>
-                      <strong className="block font-semibold mb-0.5">{nlCopy.alreadySubscribedTitle}</strong>
-                      <span>{nlMessage}</span>
-                    </div>
-                  </div>
-                )}
-
-                {nlStatus === 'unsubscribed_or_suppressed' && (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className="p-2.5 bg-[#FAF8F3] border border-[#1C2230]/20 rounded-md text-xs text-[#1C2230]/85 flex items-start gap-2"
-                  >
-                    <Info className="w-4 h-4 shrink-0 text-[#16283F] mt-0.5" aria-hidden="true" />
-                    <div>
-                      <strong className="block font-semibold text-[#16283F] mb-0.5">
-                        {nlCopy.privacyNoticeTitle}
-                      </strong>
-                      <span>{nlMessage}</span>
-                    </div>
-                  </div>
-                )}
 
                 {nlStatus === 'error' && (
                   <div

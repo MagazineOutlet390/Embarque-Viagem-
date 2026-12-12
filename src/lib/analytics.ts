@@ -262,13 +262,21 @@ export function trackPageView(options?: {
 
 export interface NewsletterSignupEventResult {
   sent: boolean;
-  reason?: 'not-confirmed' | 'no-consent' | 'disallowed-host' | 'missing-id' | 'duplicate-event';
+  reason?:
+    | 'not-confirmed'
+    | 'missing-conversion-token'
+    | 'no-consent'
+    | 'disallowed-host'
+    | 'missing-id'
+    | 'duplicate-event';
   payload?: {
     language: 'pt-BR' | 'es-419' | 'en-US';
     signup_source: string;
     page_location: string;
   };
 }
+
+const NEWSLETTER_CONVERSION_STORAGE_PREFIX = 'embarque_nl_conv_v1:';
 
 function sanitizeNewsletterSource(rawSource: string): string {
   if (!rawSource || typeof rawSource !== 'string') return 'website';
@@ -283,20 +291,48 @@ function sanitizeNewsletterSource(rawSource: string): string {
   return scrubbed || 'website';
 }
 
+function hasPersistedConversionToken(token: string): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.sessionStorage?.getItem(`${NEWSLETTER_CONVERSION_STORAGE_PREFIX}${token}`) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function persistConversionToken(token: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage?.setItem(`${NEWSLETTER_CONVERSION_STORAGE_PREFIX}${token}`, '1');
+  } catch {
+    // ignore storage errors
+  }
+}
+
 /**
- * Fires GA4 `newsletter_signup` exclusively after a verified new subscription
- * (HTTP 201 + isNewSubscription === true) AND valid analytics consent.
- * Never transmits email, name, or PII-derived identifiers.
+ * Fires GA4 `newsletter_signup` EXCLUSIVELY after a server-verified Double Opt-In
+ * confirmation proving active list 9 membership, opaque single-use conversionToken,
+ * valid analytics consent, and single-fire deduplication.
+ * NEVER fires on uniform form submit (HTTP 200/202) and NEVER sends PII.
  */
 export function trackNewsletterSignup(options: {
-  confirmedNewSubscription: boolean;
+  verifiedByConfirmationEndpoint: boolean;
+  confirmedListMembership: boolean;
+  conversionToken: string;
   language: Language;
   source: string;
-  submissionToken?: string;
   hostnameOverride?: string;
 }): NewsletterSignupEventResult {
-  if (options.confirmedNewSubscription !== true) {
+  if (
+    options.verifiedByConfirmationEndpoint !== true ||
+    options.confirmedListMembership !== true
+  ) {
     return { sent: false, reason: 'not-confirmed' };
+  }
+
+  const token = (options.conversionToken || '').trim();
+  if (!token || !/^[a-f0-9]{16,64}$/i.test(token)) {
+    return { sent: false, reason: 'missing-conversion-token' };
   }
 
   const measurementId = getMeasurementId();
@@ -316,8 +352,7 @@ export function trackNewsletterSignup(options: {
     return { sent: false, reason: 'disallowed-host' };
   }
 
-  const token = (options.submissionToken || '').trim();
-  if (token && firedNewsletterTokens.has(token)) {
+  if (firedNewsletterTokens.has(token) || hasPersistedConversionToken(token)) {
     return { sent: false, reason: 'duplicate-event' };
   }
 
@@ -342,9 +377,8 @@ export function trackNewsletterSignup(options: {
 
   window.gtag?.('event', 'newsletter_signup', payload);
 
-  if (token) {
-    firedNewsletterTokens.add(token);
-  }
+  firedNewsletterTokens.add(token);
+  persistConversionToken(token);
 
   return { sent: true, payload };
 }

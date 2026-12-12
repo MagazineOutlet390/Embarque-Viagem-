@@ -8,6 +8,7 @@ import { Compass, ShieldCheck, Heart } from 'lucide-react';
 import { Language } from '../../types';
 import { translations } from '../../i18n/translations';
 import { getPathForRoute } from '../../lib/seo';
+import { BrandLogo } from './BrandLogo';
 
 interface FooterProps {
   currentLang: Language;
@@ -58,9 +59,20 @@ export const Footer: React.FC<FooterProps> = ({
             <a
               href={getPathForRoute('home', undefined, currentLang)}
               onClick={(e) => handleAnchorLink(e, 'home')}
-              className="font-editorial text-3xl tracking-tight text-white hover:text-[#B8923B] transition-colors inline-block"
+              aria-label={
+                currentLang === 'es'
+                  ? 'Embarque Viagem — Ir al inicio'
+                  : currentLang === 'en'
+                    ? 'Embarque Viagem — Go to homepage'
+                    : 'Embarque Viagem — Ir para a página inicial'
+              }
+              className="inline-flex items-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8923B] rounded-md"
             >
-              Embarque
+              <BrandLogo
+                variant="dark"
+                className="h-11 sm:h-12 w-auto transition-opacity group-hover:opacity-90"
+                label="Embarque Viagem"
+              />
             </a>
             <p className="text-xs sm:text-sm text-white/70 max-w-sm leading-relaxed">
               {t.footer.editorialMission}

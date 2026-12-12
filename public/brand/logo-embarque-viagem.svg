@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 156" width="560" height="156" fill="none" role="img" aria-label="Embarque Viagem">
+  <!-- Compass Ring: Top Gold Arc + Lower Navy Arcs -->
+  <path
+    d="M36 74 A48 48 0 0 1 78 29 M88 29 A48 48 0 0 1 128 58"
+    stroke="#B48414"
+    stroke-width="5.5"
+    stroke-linecap="round"
+  />
+  <path
+    d="M37 86 A48 48 0 0 0 47 104 M58 117 A48 48 0 0 0 77 125 M89 125 A48 48 0 0 0 131 86"
+    stroke="#0E243E"
+    stroke-width="5.2"
+    stroke-linecap="round"
+  />
+  <!-- Cardinal Compass Needles (Faceted Gold & Navy) -->
+  <!-- North -->
+  <polygon points="83,8 76,55 83,52" fill="#B48414" />
+  <polygon points="83,8 90,55 83,52" fill="#0E243E" />
+  <!-- South -->
+  <polygon points="83,146 76,102 83,105" fill="#0E243E" />
+  <polygon points="83,146 90,102 83,105" fill="#B48414" />
+  <!-- West -->
+  <polygon points="14,79 62,73 59,79" fill="#B48414" />
+  <polygon points="14,79 62,86 59,79" fill="#0E243E" />
+  <!-- Minor NW Pointer -->
+  <polygon points="48,46 70,63 63,70" fill="#0E243E" />
+  <!-- Sweeping Gold Flight Trail -->
+  <path
+    d="M30 92 C12 108 16 124 40 120 C58 116 74 106 89 96 L83 91 C68 100 52 108 38 111 C22 114 20 104 30 92 Z"
+    fill="#B48414"
+  />
+  <!-- Soaring Airplane (Deep Navy) -->
+  <path
+    d="M126 57 C132 54 137 56 135 61 C132 68 120 77 105 86 L101 114 L92 119 L87 96 L68 107 L69 115 L63 118 L60 110 L52 106 L58 101 L66 100 L83 86 L58 75 L67 70 L96 74 C109 65 119 60 126 57 Z"
+    fill="#0E243E"
+  />
+  <!-- Editorial Serif Wordmark -->
+  <text
+    x="148"
+    y="102"
+    font-family="'Libre Caslon Display', Georgia, 'Times New Roman', serif"
+    font-size="68"
+    letter-spacing="-1.6"
+  >
+    <tspan fill="#0E243E">Embarque</tspan><tspan dx="3" fill="#B48414">Viagem</tspan>
+  </text>
+  <!-- Sweeping Gold Underline Arc -->
+  <path
+    d="M214 134 C290 114 374 110 456 127 C376 119 294 121 214 134 Z"
+    fill="#B48414"
+  />
+</svg>

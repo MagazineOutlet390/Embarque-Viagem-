@@ -133,6 +133,15 @@ function buildHtmlDocument(routePath: string, isNotFound = false): string {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#16283F" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="robots" content="${escapeAttr(seo.robots)}" />
     <title>${escapeText(seo.title)}</title>
     <meta name="description" content="${escapeAttr(seo.description)}" />
@@ -257,6 +266,22 @@ const headersLines = [
   '  Cache-Control: public, max-age=86400',
   '/og/*',
   '  Cache-Control: public, max-age=86400',
+  '',
+  '# Cache público para favicons, manifesto e identidade visual institucional',
+  '/favicon.ico',
+  '  Cache-Control: public, max-age=604800',
+  '/favicon.svg',
+  '  Cache-Control: public, max-age=604800',
+  '/favicon-*.png',
+  '  Cache-Control: public, max-age=604800',
+  '/apple-touch-icon.png',
+  '  Cache-Control: public, max-age=604800',
+  '/android-chrome-*.png',
+  '  Cache-Control: public, max-age=604800',
+  '/site.webmanifest',
+  '  Cache-Control: public, max-age=86400',
+  '/brand/*',
+  '  Cache-Control: public, max-age=604800',
 ];
 
 if (!SITE_CONFIG.isIndexingEnabled) {

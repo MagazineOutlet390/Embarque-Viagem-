@@ -8,6 +8,7 @@ import { Menu, X, Globe } from 'lucide-react';
 import { translations } from '../../i18n/translations';
 import { Language } from '../../types';
 import { getPathForRoute } from '../../lib/seo';
+import { BrandLogo } from './BrandLogo';
 
 interface HeaderProps {
   currentLang: Language;
@@ -61,15 +62,24 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-50 bg-[#FAF8F3]/95 backdrop-blur-md border-b border-[#1C2230]/10 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4 sm:gap-6">
-        {/* Zone 1: Single text element wordmark */}
+        {/* Zone 1: Official Embarque Viagem Vector Brand Mark */}
         <a
           href={homeHref}
           onClick={(e) => handleAnchorNav(e, 'home')}
-          className="text-left group cursor-pointer shrink-0 focus-visible:outline-none"
+          aria-label={
+            currentLang === 'es'
+              ? 'Embarque Viagem — Ir al inicio'
+              : currentLang === 'en'
+                ? 'Embarque Viagem — Go to homepage'
+                : 'Embarque Viagem — Ir para a página inicial'
+          }
+          className="inline-flex items-center group cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8923B] rounded-md"
         >
-          <span className="font-editorial text-2xl sm:text-3xl tracking-tight text-[#16283F] group-hover:text-[#B8923B] transition-colors whitespace-nowrap">
-            Embarque
-          </span>
+          <BrandLogo
+            variant="light"
+            className="h-9 sm:h-11 lg:h-12 w-auto transition-opacity group-hover:opacity-90"
+            label="Embarque Viagem"
+          />
         </a>
 
         {/* Zone 2: Navigation Links */}

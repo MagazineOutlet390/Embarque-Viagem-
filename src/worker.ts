@@ -3,7 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ApiEnv, handleHealthGet, handleNewsletterPost, handleRoutePost } from './api/handlers';
+import {
+  ApiEnv,
+  handleHealthGet,
+  handleNewsletterConfirmPost,
+  handleNewsletterPost,
+  handleRoutePost,
+} from './api/handlers';
 import { buildSitemapXml } from './lib/sitemapTemplate';
 
 interface AssetsFetcher {
@@ -86,7 +92,7 @@ export default {
     }
 
     // 2. Endpoints de API executados diretamente no Worker (evita 405 em Static Assets)
-    if (url.pathname === '/api/newsletter') {
+    if (url.pathname === '/api/newsletter' || url.pathname === '/api/newsletter/confirm') {
       const corsHeaders = getCorsHeaders(request, env);
       if (request.method === 'OPTIONS') {
         return new Response(null, {
@@ -97,7 +103,10 @@ export default {
           },
         });
       }
-      const res = await handleNewsletterPost(request, env, { isDevLocal: isLocalHostname(hostname) });
+      const res =
+        url.pathname === '/api/newsletter/confirm'
+          ? await handleNewsletterConfirmPost(request, env, { isDevLocal: isLocalHostname(hostname) })
+          : await handleNewsletterPost(request, env, { isDevLocal: isLocalHostname(hostname) });
       if (Object.keys(corsHeaders).length === 0) {
         return res;
       }
@@ -128,7 +137,7 @@ export default {
           headers: { Allow: 'GET, HEAD', 'X-Robots-Tag': 'noindex, nofollow' },
         });
       }
-      return handleHealthGet(env);
+      return handleHealthGet(env, request);
     }
 
     // 3. Regra explícita de Produção vs. Preview/Workers.dev

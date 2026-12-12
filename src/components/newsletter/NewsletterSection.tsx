@@ -4,7 +4,7 @@
  */
 
 import React, { useRef, useState } from 'react';
-import { Mail, Check, AlertCircle, Send, ShieldCheck, Clock, Info } from 'lucide-react';
+import { Mail, Check, AlertCircle, Send, ShieldCheck } from 'lucide-react';
 import { Language } from '../../types';
 import { translations } from '../../i18n/translations';
 import {
@@ -81,29 +81,17 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({ currentLan
           {t.newsletterSubtitle}
         </p>
 
-        {status === 'subscribed' ? (
+        {status === 'received' ? (
           <div
             role="status"
             aria-live="polite"
-            className="p-6 bg-white/10 border border-emerald-400/40 rounded-xl max-w-md mx-auto text-left animate-in fade-in"
+            className="p-6 bg-white/10 border border-[#B8923B]/45 rounded-xl max-w-md mx-auto text-left animate-in fade-in"
           >
-            <div className="flex items-center gap-2 text-emerald-400 font-medium text-sm mb-1">
+            <div className="flex items-center gap-2 text-[#B8923B] font-medium text-sm mb-1.5">
               <Check className="w-5 h-5 shrink-0" aria-hidden="true" />
-              <span>{copy.subscribedTitle}</span>
+              <span>{copy.receivedTitle}</span>
             </div>
-            <p className="text-xs text-white/85 leading-relaxed">{feedbackMessage}</p>
-          </div>
-        ) : status === 'pending_confirmation' ? (
-          <div
-            role="status"
-            aria-live="polite"
-            className="p-6 bg-white/10 border border-[#B8923B]/50 rounded-xl max-w-md mx-auto text-left animate-in fade-in"
-          >
-            <div className="flex items-center gap-2 text-[#B8923B] font-medium text-sm mb-1">
-              <Clock className="w-5 h-5 shrink-0" aria-hidden="true" />
-              <span>{copy.pendingTitle}</span>
-            </div>
-            <p className="text-xs text-white/85 leading-relaxed">{feedbackMessage}</p>
+            <p className="text-xs text-white/85 leading-relaxed">{feedbackMessage || copy.receivedMessage}</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="max-w-xl mx-auto space-y-4">
@@ -185,38 +173,6 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({ currentLan
                 </span>
               </label>
             </div>
-
-            {status === 'already_subscribed' && (
-              <div
-                role="status"
-                aria-live="polite"
-                className="p-3 bg-white/10 border border-[#B8923B]/40 rounded-lg text-xs text-white/90 flex items-start gap-2 text-left"
-              >
-                <Info className="w-4 h-4 shrink-0 text-[#B8923B] mt-0.5" aria-hidden="true" />
-                <div>
-                  <strong className="block font-semibold text-[#B8923B] mb-0.5">
-                    {copy.alreadySubscribedTitle}
-                  </strong>
-                  <span>{feedbackMessage}</span>
-                </div>
-              </div>
-            )}
-
-            {status === 'unsubscribed_or_suppressed' && (
-              <div
-                role="status"
-                aria-live="polite"
-                className="p-3 bg-white/10 border border-white/25 rounded-lg text-xs text-white/85 flex items-start gap-2 text-left"
-              >
-                <Info className="w-4 h-4 shrink-0 text-[#B8923B] mt-0.5" aria-hidden="true" />
-                <div>
-                  <strong className="block font-semibold text-white mb-0.5">
-                    {copy.privacyNoticeTitle}
-                  </strong>
-                  <span>{feedbackMessage}</span>
-                </div>
-              </div>
-            )}
 
             {status === 'error' && (
               <div

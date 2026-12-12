@@ -9,29 +9,44 @@ import {
   enforceNewsletterRateLimit,
   extractClientIp,
 } from './rateLimit';
+import {
+  DoiConfirmEnv,
+  isDoiConfirmationConfigured,
+  mintDoiConfirmationToken,
+  verifyDoiConfirmationToken,
+} from './newsletterConfirm';
 
 export type NewsletterLanguage = 'pt' | 'es' | 'en';
 export type NewsletterLocale = 'pt-BR' | 'es-419' | 'en-US';
 
-export type NewsletterStatus =
-  | 'subscribed'
-  | 'pending_confirmation'
-  | 'already_subscribed'
-  | 'duplicate'
-  | 'unsubscribed'
-  | 'suppressed'
+export type NewsletterPublicStatus =
+  | 'received'
   | 'rate_limited'
   | 'validation_error'
-  | 'service_unavailable'
-  | 'provider_error';
+  | 'service_unavailable';
 
-export type NewsletterResponseCode =
-  | 'SUBSCRIBED'
-  | 'CONFIRMATION_PENDING'
-  | 'ALREADY_SUBSCRIBED'
-  | 'DUPLICATE_CONTACT'
-  | 'CONTACT_UNSUBSCRIBED'
-  | 'CONTACT_SUPPRESSED'
+export type NewsletterInternalOutcome =
+  | 'subscribed_new'
+  | 'subscribed_attached_list'
+  | 'doi_pending_new_contact'
+  | 'doi_pending_existing_contact'
+  | 'already_subscribed'
+  | 'duplicate_race'
+  | 'contact_unsubscribed'
+  | 'contact_suppressed'
+  | 'honeypot_rejected'
+  | 'rate_limited_ip'
+  | 'rate_limited_email'
+  | 'missing_api_key'
+  | 'missing_list_id'
+  | 'invalid_list_id'
+  | 'doi_not_configured'
+  | 'provider_timeout'
+  | 'provider_network_error'
+  | 'provider_rate_limited'
+  | 'provider_upstream_error';
+
+export type NewsletterErrorCode =
   | 'INVALID_EMAIL'
   | 'CONSENT_REQUIRED'
   | 'INVALID_SUBMISSION'
@@ -42,18 +57,16 @@ export type NewsletterResponseCode =
   | 'METHOD_NOT_ALLOWED'
   | 'FORBIDDEN_ORIGIN'
   | 'RATE_LIMITED'
-  | 'NEWSLETTER_NOT_CONFIGURED'
-  | 'NEWSLETTER_INVALID_LIST_ID'
-  | 'NEWSLETTER_DOI_NOT_CONFIGURED'
-  | 'PROVIDER_TIMEOUT'
-  | 'PROVIDER_UNAVAILABLE';
+  | 'SERVICE_UNAVAILABLE';
 
-export interface NewsletterApiEnv extends RateLimitEnv {
+export interface NewsletterApiEnv extends RateLimitEnv, DoiConfirmEnv {
   BREVO_API_KEY?: string;
   BREVO_LIST_ID?: string;
   BREVO_DOUBLE_OPT_IN?: string;
   BREVO_DOI_TEMPLATE_ID?: string;
   BREVO_DOI_REDIRECT_URL?: string;
+  NEWSLETTER_CONFIRM_SECRET?: string;
+  HEALTH_DIAGNOSTICS_TOKEN?: string;
   PUBLIC_SITE_URL?: string;
   ENABLE_INDEXING?: string;
   NODE_ENV?: string;
@@ -65,13 +78,28 @@ export interface NewsletterHandlerOptions {
   rateLimiter?: RateLimiterAdapter;
   timeoutMs?: number;
   now?: () => Date;
+  /**
+   * Minimum response duration floor (ms) for contact-state branches to mitigate
+   * timing side-channels between 1-request (existing/suppressed) and 2-request (new) paths.
+   * Defaults to 650ms in production; configurable in automated tests.
+   */
+  minResponseMs?: number;
+  /**
+   * Maximum random CSPRNG jitter (ms) added above minResponseMs.
+   * Defaults to 60ms in production; configurable in automated tests.
+   */
+  maxJitterMs?: number;
 }
 
 export const NEWSLETTER_CONSENT_VERSION = 'v1.0-2026-12';
 export const NEWSLETTER_MAX_BODY_BYTES = 8192;
 export const BREVO_API_BASE_URL = 'https://api.brevo.com/v3';
 const DEFAULT_BREVO_TIMEOUT_MS = 8000;
-const EMAIL_REGEX = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
+const DEFAULT_MIN_RESPONSE_MS = 650;
+const DEFAULT_MAX_JITTER_MS = 60;
+
+const EMAIL_REGEX =
+  /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
 
 export const LANGUAGE_TO_LOCALE: Record<NewsletterLanguage, NewsletterLocale> = {
   pt: 'pt-BR',
@@ -79,14 +107,20 @@ export const LANGUAGE_TO_LOCALE: Record<NewsletterLanguage, NewsletterLocale> = 
   en: 'en-US',
 };
 
-const LOCALIZED_MESSAGES: Record<
+/**
+ * Exact uniform public messages (Missão 26-C) — identical across new, existing,
+ * other-list, unsubscribed, suppressed, duplicate, and DOI-pending states so
+ * contact status can never be enumerated.
+ */
+export const UNIFORM_RECEIVED_MESSAGES: Record<NewsletterLanguage, string> = {
+  pt: 'Solicitação recebida. Caso necessário, você receberá instruções por e-mail.',
+  es: 'Solicitud recibida. Si es necesario, recibirás instrucciones por correo electrónico.',
+  en: 'Request received. If necessary, you will receive further instructions by email.',
+};
+
+const LOCALIZED_ERROR_MESSAGES: Record<
   NewsletterLanguage,
   {
-    subscribed: string;
-    pendingConfirmation: string;
-    alreadySubscribed: string;
-    unsubscribed: string;
-    suppressed: string;
     invalidEmail: string;
     consentRequired: string;
     rateLimited: string;
@@ -96,19 +130,12 @@ const LOCALIZED_MESSAGES: Record<
     invalidJson: string;
     methodNotAllowed: string;
     forbiddenOrigin: string;
+    confirmUnavailable: string;
+    confirmSuccess: string;
+    confirmNeutralInvalid: string;
   }
 > = {
   pt: {
-    subscribed:
-      'Inscrição confirmada na newsletter do Embarque. Você passará a receber nossas edições editoriais selecionadas.',
-    pendingConfirmation:
-      'Quase lá! Enviamos um e-mail de confirmação para sua caixa de entrada. Clique no link recebido para concluir sua inscrição.',
-    alreadySubscribed:
-      'Este e-mail já está inscrito na newsletter do Embarque. Nenhuma ação adicional é necessária.',
-    unsubscribed:
-      'Este e-mail optou anteriormente por sair da newsletter. Por respeito à sua privacidade, não realizamos reativação automática; caso deseje voltar a receber, escreva para contato@embarqueviagem.com.',
-    suppressed:
-      'Este endereço de e-mail está temporariamente impedido de receber envios automáticos. Caso precise de suporte, fale com contato@embarqueviagem.com.',
     invalidEmail: 'Informe um endereço de e-mail válido.',
     consentRequired: 'É necessário confirmar o consentimento para receber a newsletter por e-mail.',
     rateLimited: 'Muitas tentativas em sequência. Aguarde alguns minutos antes de tentar novamente.',
@@ -119,18 +146,12 @@ const LOCALIZED_MESSAGES: Record<
     invalidJson: 'Formato de requisição inválido.',
     methodNotAllowed: 'Método não permitido. Utilize POST.',
     forbiddenOrigin: 'Origem da requisição não autorizada.',
+    confirmUnavailable: 'A confirmação de newsletter não está disponível no momento.',
+    confirmSuccess: 'Inscrição confirmada na newsletter do Embarque.',
+    confirmNeutralInvalid:
+      'Não foi possível validar este link de confirmação. Ele pode ter expirado ou já ter sido utilizado.',
   },
   es: {
-    subscribed:
-      'Suscripción confirmada en la newsletter de Embarque. Recibirás nuestras ediciones editoriales seleccionadas.',
-    pendingConfirmation:
-      '¡Casi listo! Enviamos un correo de confirmación a tu bandeja de entrada. Haz clic en el enlace para completar tu suscripción.',
-    alreadySubscribed:
-      'Este correo electrónico ya está suscrito a la newsletter de Embarque. No hace falta realizar otra acción.',
-    unsubscribed:
-      'Este correo solicitó anteriormente darse de baja. Por respeto a tu privacidad, no reactivamos suscripciones automáticamente; si deseas volver a recibirla, escríbenos a contato@embarqueviagem.com.',
-    suppressed:
-      'Esta dirección de correo no puede recibir envíos automáticos en este momento. Si necesitas ayuda, escribe a contato@embarqueviagem.com.',
     invalidEmail: 'Ingresa una dirección de correo electrónico válida.',
     consentRequired: 'Es obligatorio confirmar el consentimiento para recibir la newsletter por correo.',
     rateLimited: 'Demasiados intentos seguidos. Espera unos minutos antes de volver a intentarlo.',
@@ -141,18 +162,12 @@ const LOCALIZED_MESSAGES: Record<
     invalidJson: 'Formato de solicitud no válido.',
     methodNotAllowed: 'Método no permitido. Utiliza POST.',
     forbiddenOrigin: 'Origen de la solicitud no autorizado.',
+    confirmUnavailable: 'La confirmación de la newsletter no está disponible en este momento.',
+    confirmSuccess: 'Suscripción confirmada en la newsletter de Embarque.',
+    confirmNeutralInvalid:
+      'No fue posible validar este enlace de confirmación. Puede haber expirado o ya haber sido utilizado.',
   },
   en: {
-    subscribed:
-      'Your subscription to the Embarque newsletter is confirmed. You will receive our curated editorial dispatches.',
-    pendingConfirmation:
-      'Almost there! We sent a confirmation email to your inbox. Click the link inside to complete your subscription.',
-    alreadySubscribed:
-      'This email address is already subscribed to the Embarque newsletter. No further action is needed.',
-    unsubscribed:
-      'This email address previously unsubscribed from our newsletter. To respect your privacy, we do not automatically re-subscribe it; contact contato@embarqueviagem.com if you wish to opt back in.',
-    suppressed:
-      'This email address cannot receive automated newsletter deliveries at the moment. Please reach out to contato@embarqueviagem.com if you need assistance.',
     invalidEmail: 'Please enter a valid email address.',
     consentRequired: 'Explicit consent is required to subscribe to the email newsletter.',
     rateLimited: 'Too many attempts in a short period. Please wait a few minutes before trying again.',
@@ -163,6 +178,10 @@ const LOCALIZED_MESSAGES: Record<
     invalidJson: 'Invalid request format.',
     methodNotAllowed: 'Method not allowed. Use POST.',
     forbiddenOrigin: 'Request origin is not authorized.',
+    confirmUnavailable: 'Newsletter confirmation is currently unavailable.',
+    confirmSuccess: 'Your subscription to the Embarque newsletter is confirmed.',
+    confirmNeutralInvalid:
+      'We could not validate this confirmation link. It may have expired or already been used.',
   },
 };
 
@@ -180,6 +199,47 @@ function apiJson(
       ...extraHeaders,
     },
   });
+}
+
+/**
+ * Returns the exact uniform public 202 Accepted response for every valid
+ * contact-state outcome (new, existing, other list, unsubscribed, suppressed,
+ * duplicate race, or DOI pending). Identical HTTP code, JSON keys, byte length,
+ * message, and headers prevent contact enumeration.
+ */
+function uniformAcceptedResponse(lang: NewsletterLanguage): Response {
+  return apiJson(
+    {
+      success: true,
+      status: 'received' satisfies NewsletterPublicStatus,
+      message: UNIFORM_RECEIVED_MESSAGES[lang],
+    },
+    202
+  );
+}
+
+function getCryptoJitterMs(maxJitterMs: number): number {
+  if (maxJitterMs <= 0) return 0;
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    return buf[0] % (maxJitterMs + 1);
+  }
+  return Math.floor(Math.random() * (maxJitterMs + 1));
+}
+
+async function enforceUniformResponseDelay(
+  startedAt: number,
+  minResponseMs: number,
+  maxJitterMs: number
+): Promise<void> {
+  if (minResponseMs <= 0 && maxJitterMs <= 0) return;
+  const targetMs = Math.max(0, minResponseMs) + getCryptoJitterMs(Math.max(0, maxJitterMs));
+  const elapsed = Date.now() - startedAt;
+  const remaining = targetMs - elapsed;
+  if (remaining > 0) {
+    await new Promise<void>((resolve) => setTimeout(resolve, remaining));
+  }
 }
 
 export function sanitizeSingleLine(input: unknown, maxLen: number): string {
@@ -227,7 +287,7 @@ export function isValidEmailAddress(email: string): boolean {
   return EMAIL_REGEX.test(email);
 }
 
-function getRuntimeVar(env: NewsletterApiEnv | undefined, key: keyof NewsletterApiEnv): string {
+export function getRuntimeVar(env: NewsletterApiEnv | undefined, key: keyof NewsletterApiEnv): string {
   if (env && Object.prototype.hasOwnProperty.call(env, key)) {
     const fromEnv = env[key];
     return typeof fromEnv === 'string' ? fromEnv.trim() : '';
@@ -268,8 +328,6 @@ function isAllowedNewsletterOrigin(
   }
 
   if (!origin) {
-    // Allow requests without Origin header (same-origin non-CORS or server checks),
-    // unless Referer explicitly indicates a foreign origin in production.
     const referer = request.headers.get('referer');
     if (!referer || isLocalReq) return true;
     try {
@@ -300,7 +358,7 @@ function isAllowedNewsletterOrigin(
   }
 }
 
-function validateDoiRedirectUrl(rawUrl: string, env: NewsletterApiEnv): string | null {
+export function validateDoiRedirectUrl(rawUrl: string, env: NewsletterApiEnv): string | null {
   if (!rawUrl) return null;
   try {
     const parsed = new URL(rawUrl);
@@ -316,11 +374,11 @@ function validateDoiRedirectUrl(rawUrl: string, env: NewsletterApiEnv): string |
 
 /**
  * Privacy-safe structured observability logger.
- * Never logs email, name, IP address, request body, or API keys.
+ * Internal logs track operational state without ever logging email, name, IP,
+ * raw request body, tokens, or API keys.
  */
 function logNewsletterEvent(event: {
-  outcome: string;
-  code: NewsletterResponseCode;
+  outcome: NewsletterInternalOutcome;
   locale: NewsletterLocale;
   source?: string;
   httpStatus: number;
@@ -380,16 +438,17 @@ export async function processNewsletterSubscription(
   const fetchImpl = options.fetchImpl ?? fetch;
   const timeoutMs = options.timeoutMs ?? DEFAULT_BREVO_TIMEOUT_MS;
   const now = options.now ?? (() => new Date());
+  const minResponseMs = options.minResponseMs ?? DEFAULT_MIN_RESPONSE_MS;
+  const maxJitterMs = options.maxJitterMs ?? DEFAULT_MAX_JITTER_MS;
 
   // 1. Strict HTTP method enforcement
   if (request.method !== 'POST') {
     return apiJson(
       {
         success: false,
-        status: 'validation_error' satisfies NewsletterStatus,
-        code: 'METHOD_NOT_ALLOWED' satisfies NewsletterResponseCode,
-        isNewSubscription: false,
-        message: LOCALIZED_MESSAGES.pt.methodNotAllowed,
+        status: 'validation_error' satisfies NewsletterPublicStatus,
+        code: 'METHOD_NOT_ALLOWED' satisfies NewsletterErrorCode,
+        message: LOCALIZED_ERROR_MESSAGES.pt.methodNotAllowed,
       },
       405,
       { Allow: 'POST' }
@@ -401,10 +460,9 @@ export async function processNewsletterSubscription(
     return apiJson(
       {
         success: false,
-        status: 'validation_error' satisfies NewsletterStatus,
-        code: 'FORBIDDEN_ORIGIN' satisfies NewsletterResponseCode,
-        isNewSubscription: false,
-        message: LOCALIZED_MESSAGES.pt.forbiddenOrigin,
+        status: 'validation_error' satisfies NewsletterPublicStatus,
+        code: 'FORBIDDEN_ORIGIN' satisfies NewsletterErrorCode,
+        message: LOCALIZED_ERROR_MESSAGES.pt.forbiddenOrigin,
       },
       403
     );
@@ -418,10 +476,9 @@ export async function processNewsletterSubscription(
       return apiJson(
         {
           success: false,
-          status: 'validation_error' satisfies NewsletterStatus,
-          code: 'PAYLOAD_TOO_LARGE' satisfies NewsletterResponseCode,
-          isNewSubscription: false,
-          message: LOCALIZED_MESSAGES.pt.payloadTooLarge,
+          status: 'validation_error' satisfies NewsletterPublicStatus,
+          code: 'PAYLOAD_TOO_LARGE' satisfies NewsletterErrorCode,
+          message: LOCALIZED_ERROR_MESSAGES.pt.payloadTooLarge,
         },
         413
       );
@@ -435,10 +492,9 @@ export async function processNewsletterSubscription(
     return apiJson(
       {
         success: false,
-        status: 'validation_error' satisfies NewsletterStatus,
-        code: 'INVALID_JSON' satisfies NewsletterResponseCode,
-        isNewSubscription: false,
-        message: LOCALIZED_MESSAGES.pt.invalidJson,
+        status: 'validation_error' satisfies NewsletterPublicStatus,
+        code: 'INVALID_JSON' satisfies NewsletterErrorCode,
+        message: LOCALIZED_ERROR_MESSAGES.pt.invalidJson,
       },
       400
     );
@@ -449,10 +505,9 @@ export async function processNewsletterSubscription(
     return apiJson(
       {
         success: false,
-        status: 'validation_error' satisfies NewsletterStatus,
-        code: 'PAYLOAD_TOO_LARGE' satisfies NewsletterResponseCode,
-        isNewSubscription: false,
-        message: LOCALIZED_MESSAGES.pt.payloadTooLarge,
+        status: 'validation_error' satisfies NewsletterPublicStatus,
+        code: 'PAYLOAD_TOO_LARGE' satisfies NewsletterErrorCode,
+        message: LOCALIZED_ERROR_MESSAGES.pt.payloadTooLarge,
       },
       413
     );
@@ -462,10 +517,9 @@ export async function processNewsletterSubscription(
     return apiJson(
       {
         success: false,
-        status: 'validation_error' satisfies NewsletterStatus,
-        code: 'EMPTY_PAYLOAD' satisfies NewsletterResponseCode,
-        isNewSubscription: false,
-        message: LOCALIZED_MESSAGES.pt.invalidJson,
+        status: 'validation_error' satisfies NewsletterPublicStatus,
+        code: 'EMPTY_PAYLOAD' satisfies NewsletterErrorCode,
+        message: LOCALIZED_ERROR_MESSAGES.pt.invalidJson,
       },
       400
     );
@@ -478,10 +532,9 @@ export async function processNewsletterSubscription(
     return apiJson(
       {
         success: false,
-        status: 'validation_error' satisfies NewsletterStatus,
-        code: 'INVALID_JSON' satisfies NewsletterResponseCode,
-        isNewSubscription: false,
-        message: LOCALIZED_MESSAGES.pt.invalidJson,
+        status: 'validation_error' satisfies NewsletterPublicStatus,
+        code: 'INVALID_JSON' satisfies NewsletterErrorCode,
+        message: LOCALIZED_ERROR_MESSAGES.pt.invalidJson,
       },
       400
     );
@@ -491,10 +544,9 @@ export async function processNewsletterSubscription(
     return apiJson(
       {
         success: false,
-        status: 'validation_error' satisfies NewsletterStatus,
-        code: 'INVALID_PAYLOAD' satisfies NewsletterResponseCode,
-        isNewSubscription: false,
-        message: LOCALIZED_MESSAGES.pt.invalidJson,
+        status: 'validation_error' satisfies NewsletterPublicStatus,
+        code: 'INVALID_PAYLOAD' satisfies NewsletterErrorCode,
+        message: LOCALIZED_ERROR_MESSAGES.pt.invalidJson,
       },
       400
     );
@@ -503,17 +555,16 @@ export async function processNewsletterSubscription(
   const body = parsed as Record<string, unknown>;
   const lang = normalizeNewsletterLanguage(body.language);
   const locale = LANGUAGE_TO_LOCALE[lang];
-  const msg = LOCALIZED_MESSAGES[lang];
+  const errMsg = LOCALIZED_ERROR_MESSAGES[lang];
   const source = sanitizeSignupSource(body.source);
 
-  // 4. Honeypot anti-bot verification (preserved & checked before any downstream work)
+  // 4. Honeypot anti-bot verification (independent of contact state)
   if (
     (typeof body.website === 'string' && body.website.trim().length > 0) ||
     (typeof body.company === 'string' && body.company.trim().length > 0)
   ) {
     logNewsletterEvent({
       outcome: 'honeypot_rejected',
-      code: 'INVALID_SUBMISSION',
       locale,
       source,
       httpStatus: 400,
@@ -522,25 +573,23 @@ export async function processNewsletterSubscription(
     return apiJson(
       {
         success: false,
-        status: 'validation_error' satisfies NewsletterStatus,
-        code: 'INVALID_SUBMISSION' satisfies NewsletterResponseCode,
-        isNewSubscription: false,
-        message: msg.invalidSubmission,
+        status: 'validation_error' satisfies NewsletterPublicStatus,
+        code: 'INVALID_SUBMISSION' satisfies NewsletterErrorCode,
+        message: errMsg.invalidSubmission,
       },
       400
     );
   }
 
-  // 5. Email format validation
+  // 5. Email format validation (independent of contact state)
   const email = sanitizeSingleLine(body.email, 254).toLowerCase();
   if (!isValidEmailAddress(email)) {
     return apiJson(
       {
         success: false,
-        status: 'validation_error' satisfies NewsletterStatus,
-        code: 'INVALID_EMAIL' satisfies NewsletterResponseCode,
-        isNewSubscription: false,
-        message: msg.invalidEmail,
+        status: 'validation_error' satisfies NewsletterPublicStatus,
+        code: 'INVALID_EMAIL' satisfies NewsletterErrorCode,
+        message: errMsg.invalidEmail,
       },
       422
     );
@@ -551,16 +600,15 @@ export async function processNewsletterSubscription(
     return apiJson(
       {
         success: false,
-        status: 'validation_error' satisfies NewsletterStatus,
-        code: 'CONSENT_REQUIRED' satisfies NewsletterResponseCode,
-        isNewSubscription: false,
-        message: msg.consentRequired,
+        status: 'validation_error' satisfies NewsletterPublicStatus,
+        code: 'CONSENT_REQUIRED' satisfies NewsletterErrorCode,
+        message: errMsg.consentRequired,
       },
       422
     );
   }
 
-  // 7. Distributed rate limiting (hashed IP + hashed email, zero PII stored)
+  // 7. Rate limiting (hashed IP + hashed email, zero PII stored)
   const clientIp = extractClientIp(request);
   const ipRate = await enforceNewsletterRateLimit(
     env,
@@ -571,7 +619,6 @@ export async function processNewsletterSubscription(
   if (!ipRate.allowed) {
     logNewsletterEvent({
       outcome: 'rate_limited_ip',
-      code: 'RATE_LIMITED',
       locale,
       source,
       httpStatus: 429,
@@ -581,10 +628,9 @@ export async function processNewsletterSubscription(
     return apiJson(
       {
         success: false,
-        status: 'rate_limited' satisfies NewsletterStatus,
-        code: 'RATE_LIMITED' satisfies NewsletterResponseCode,
-        isNewSubscription: false,
-        message: msg.rateLimited,
+        status: 'rate_limited' satisfies NewsletterPublicStatus,
+        code: 'RATE_LIMITED' satisfies NewsletterErrorCode,
+        message: errMsg.rateLimited,
       },
       429,
       { 'Retry-After': String(ipRate.retryAfterSeconds) }
@@ -600,7 +646,6 @@ export async function processNewsletterSubscription(
   if (!emailRate.allowed) {
     logNewsletterEvent({
       outcome: 'rate_limited_email',
-      code: 'RATE_LIMITED',
       locale,
       source,
       httpStatus: 429,
@@ -610,10 +655,9 @@ export async function processNewsletterSubscription(
     return apiJson(
       {
         success: false,
-        status: 'rate_limited' satisfies NewsletterStatus,
-        code: 'RATE_LIMITED' satisfies NewsletterResponseCode,
-        isNewSubscription: false,
-        message: msg.rateLimited,
+        status: 'rate_limited' satisfies NewsletterPublicStatus,
+        code: 'RATE_LIMITED' satisfies NewsletterErrorCode,
+        message: errMsg.rateLimited,
       },
       429,
       { 'Retry-After': String(emailRate.retryAfterSeconds) }
@@ -625,7 +669,6 @@ export async function processNewsletterSubscription(
   if (!apiKey) {
     logNewsletterEvent({
       outcome: 'missing_api_key',
-      code: 'NEWSLETTER_NOT_CONFIGURED',
       locale,
       source,
       httpStatus: 503,
@@ -634,42 +677,19 @@ export async function processNewsletterSubscription(
     return apiJson(
       {
         success: false,
-        status: 'service_unavailable' satisfies NewsletterStatus,
-        code: 'NEWSLETTER_NOT_CONFIGURED' satisfies NewsletterResponseCode,
-        isNewSubscription: false,
-        message: msg.serviceUnavailable,
+        status: 'service_unavailable' satisfies NewsletterPublicStatus,
+        code: 'SERVICE_UNAVAILABLE' satisfies NewsletterErrorCode,
+        message: errMsg.serviceUnavailable,
       },
       503
     );
   }
 
   const rawListId = getRuntimeVar(env, 'BREVO_LIST_ID');
-  if (!rawListId) {
-    logNewsletterEvent({
-      outcome: 'missing_list_id',
-      code: 'NEWSLETTER_NOT_CONFIGURED',
-      locale,
-      source,
-      httpStatus: 503,
-      durationMs: Date.now() - startedAt,
-    });
-    return apiJson(
-      {
-        success: false,
-        status: 'service_unavailable' satisfies NewsletterStatus,
-        code: 'NEWSLETTER_NOT_CONFIGURED' satisfies NewsletterResponseCode,
-        isNewSubscription: false,
-        message: msg.serviceUnavailable,
-      },
-      503
-    );
-  }
-
   const listId = parsePositiveInteger(rawListId);
-  if (listId === null) {
+  if (!rawListId || listId === null) {
     logNewsletterEvent({
-      outcome: 'invalid_list_id',
-      code: 'NEWSLETTER_INVALID_LIST_ID',
+      outcome: rawListId ? 'invalid_list_id' : 'missing_list_id',
       locale,
       source,
       httpStatus: 503,
@@ -678,27 +698,30 @@ export async function processNewsletterSubscription(
     return apiJson(
       {
         success: false,
-        status: 'service_unavailable' satisfies NewsletterStatus,
-        code: 'NEWSLETTER_INVALID_LIST_ID' satisfies NewsletterResponseCode,
-        isNewSubscription: false,
-        message: msg.serviceUnavailable,
+        status: 'service_unavailable' satisfies NewsletterPublicStatus,
+        code: 'SERVICE_UNAVAILABLE' satisfies NewsletterErrorCode,
+        message: errMsg.serviceUnavailable,
       },
       503
     );
   }
 
-  // Optional Double Opt-In configuration (strictly validated when enabled)
+  // Optional Double Opt-In configuration (requires template, canonical HTTPS redirect,
+  // HMAC secret >= 32 chars, and KV binding for verifiable single-use confirmation)
   const doubleOptInEnabled = getRuntimeVar(env, 'BREVO_DOUBLE_OPT_IN').toLowerCase() === 'true';
   let doiTemplateId: number | null = null;
-  let doiRedirectUrl: string | null = null;
+  let doiRedirectBaseUrl: string | null = null;
 
   if (doubleOptInEnabled) {
     doiTemplateId = parsePositiveInteger(getRuntimeVar(env, 'BREVO_DOI_TEMPLATE_ID'));
-    doiRedirectUrl = validateDoiRedirectUrl(getRuntimeVar(env, 'BREVO_DOI_REDIRECT_URL'), env);
-    if (doiTemplateId === null || !doiRedirectUrl) {
+    doiRedirectBaseUrl = validateDoiRedirectUrl(getRuntimeVar(env, 'BREVO_DOI_REDIRECT_URL'), env);
+    const hasTokenInfra = isDoiConfirmationConfigured({
+      ...env,
+      NEWSLETTER_CONFIRM_SECRET: getRuntimeVar(env, 'NEWSLETTER_CONFIRM_SECRET'),
+    });
+    if (doiTemplateId === null || !doiRedirectBaseUrl || !hasTokenInfra) {
       logNewsletterEvent({
         outcome: 'doi_not_configured',
-        code: 'NEWSLETTER_DOI_NOT_CONFIGURED',
         locale,
         source,
         httpStatus: 503,
@@ -707,17 +730,16 @@ export async function processNewsletterSubscription(
       return apiJson(
         {
           success: false,
-          status: 'service_unavailable' satisfies NewsletterStatus,
-          code: 'NEWSLETTER_DOI_NOT_CONFIGURED' satisfies NewsletterResponseCode,
-          isNewSubscription: false,
-          message: msg.serviceUnavailable,
+          status: 'service_unavailable' satisfies NewsletterPublicStatus,
+          code: 'SERVICE_UNAVAILABLE' satisfies NewsletterErrorCode,
+          message: errMsg.serviceUnavailable,
         },
         503
       );
     }
   }
 
-  // 9. Prepare sanitized contact attributes (server-authoritative consent date & version)
+  // 9. Prepare sanitized attributes (NOME only sent when non-empty; external schema never modified)
   const name = sanitizeSingleLine(body.name, 120);
   const consentDateIso = now().toISOString();
   const attributes: Record<string, string | boolean> = {
@@ -738,6 +760,71 @@ export async function processNewsletterSubscription(
   };
 
   const encodedEmail = encodeURIComponent(email);
+
+  const sendDoubleOptIn = async (outcomeLabel: 'doi_pending_new_contact' | 'doi_pending_existing_contact') => {
+    const minted = await mintDoiConfirmationToken(
+      {
+        ...env,
+        NEWSLETTER_CONFIRM_SECRET: getRuntimeVar(env, 'NEWSLETTER_CONFIRM_SECRET'),
+      },
+      { email, language: lang, source },
+      now
+    );
+
+    if (!minted || doiTemplateId === null || !doiRedirectBaseUrl) {
+      logNewsletterEvent({
+        outcome: 'doi_not_configured',
+        locale,
+        source,
+        httpStatus: 503,
+        durationMs: Date.now() - startedAt,
+      });
+      return apiJson(
+        {
+          success: false,
+          status: 'service_unavailable' satisfies NewsletterPublicStatus,
+          code: 'SERVICE_UNAVAILABLE' satisfies NewsletterErrorCode,
+          message: errMsg.serviceUnavailable,
+        },
+        503
+      );
+    }
+
+    const redirectWithToken = new URL(doiRedirectBaseUrl);
+    redirectWithToken.searchParams.set('token', minted.token);
+
+    const doiRes = await fetchWithTimeout(
+      fetchImpl,
+      `${BREVO_API_BASE_URL}/contacts/doubleOptinConfirmation`,
+      {
+        method: 'POST',
+        headers: brevoHeaders,
+        body: JSON.stringify({
+          email,
+          attributes,
+          includeListIds: [listId],
+          templateId: doiTemplateId,
+          redirectionUrl: redirectWithToken.toString(),
+        }),
+      },
+      timeoutMs
+    );
+
+    if (doiRes.status === 201 || doiRes.status === 204 || doiRes.ok) {
+      await enforceUniformResponseDelay(startedAt, minResponseMs, maxJitterMs);
+      logNewsletterEvent({
+        outcome: outcomeLabel,
+        locale,
+        source,
+        httpStatus: 202,
+        upstreamStatus: doiRes.status,
+        durationMs: Date.now() - startedAt,
+      });
+      return uniformAcceptedResponse(lang);
+    }
+
+    return handleBrevoErrorResponse(doiRes, lang, locale, source, startedAt, minResponseMs, maxJitterMs);
+  };
 
   try {
     // 10. Pre-check existing contact state so suppressed/unsubscribed contacts are NEVER auto-reactivated
@@ -761,122 +848,54 @@ export async function processNewsletterSubscription(
         ? existing.listUnsubscribed
         : [];
 
-      // 10a. Suppressed / globally blacklisted contact — NEVER auto-reactivate
+      // 10a. Suppressed / globally blacklisted contact — NEVER auto-reactivate; return uniform 202
       if (existing.emailBlacklisted === true) {
+        await enforceUniformResponseDelay(startedAt, minResponseMs, maxJitterMs);
         logNewsletterEvent({
           outcome: 'contact_suppressed',
-          code: 'CONTACT_SUPPRESSED',
           locale,
           source,
-          httpStatus: 409,
+          httpStatus: 202,
           upstreamStatus: 200,
           durationMs: Date.now() - startedAt,
         });
-        return apiJson(
-          {
-            success: false,
-            status: 'suppressed' satisfies NewsletterStatus,
-            code: 'CONTACT_SUPPRESSED' satisfies NewsletterResponseCode,
-            isNewSubscription: false,
-            message: msg.suppressed,
-          },
-          409
-        );
+        return uniformAcceptedResponse(lang);
       }
 
-      // 10b. Previously unsubscribed from the exclusive newsletter list — NEVER auto-reactivate
+      // 10b. Previously unsubscribed from exclusive list 9 — NEVER auto-reactivate; return uniform 202
       if (unsubscribedLists.includes(listId)) {
+        await enforceUniformResponseDelay(startedAt, minResponseMs, maxJitterMs);
         logNewsletterEvent({
           outcome: 'contact_unsubscribed',
-          code: 'CONTACT_UNSUBSCRIBED',
           locale,
           source,
-          httpStatus: 409,
+          httpStatus: 202,
           upstreamStatus: 200,
           durationMs: Date.now() - startedAt,
         });
-        return apiJson(
-          {
-            success: false,
-            status: 'unsubscribed' satisfies NewsletterStatus,
-            code: 'CONTACT_UNSUBSCRIBED' satisfies NewsletterResponseCode,
-            isNewSubscription: false,
-            message: msg.unsubscribed,
-          },
-          409
-        );
+        return uniformAcceptedResponse(lang);
       }
 
-      // 10c. Already subscribed to the exclusive newsletter list — do not report as new signup
+      // 10c. Already subscribed to exclusive list 9 — zero writes; return uniform 202
       if (existingLists.includes(listId)) {
+        await enforceUniformResponseDelay(startedAt, minResponseMs, maxJitterMs);
         logNewsletterEvent({
           outcome: 'already_subscribed',
-          code: 'ALREADY_SUBSCRIBED',
           locale,
           source,
-          httpStatus: 409,
+          httpStatus: 202,
           upstreamStatus: 200,
           durationMs: Date.now() - startedAt,
         });
-        return apiJson(
-          {
-            success: false,
-            status: 'already_subscribed' satisfies NewsletterStatus,
-            code: 'ALREADY_SUBSCRIBED' satisfies NewsletterResponseCode,
-            isNewSubscription: false,
-            message: msg.alreadySubscribed,
-          },
-          409
-        );
+        return uniformAcceptedResponse(lang);
       }
 
-      // 10d. Contact exists in another preserved Brevo list (not suppressed, not unsubscribed from listId)
-      if (doubleOptInEnabled && doiTemplateId !== null && doiRedirectUrl) {
-        const doiRes = await fetchWithTimeout(
-          fetchImpl,
-          `${BREVO_API_BASE_URL}/contacts/doubleOptinConfirmation`,
-          {
-            method: 'POST',
-            headers: brevoHeaders,
-            body: JSON.stringify({
-              email,
-              attributes,
-              includeListIds: [listId],
-              templateId: doiTemplateId,
-              redirectionUrl: doiRedirectUrl,
-            }),
-          },
-          timeoutMs
-        );
-
-        if (doiRes.status === 201 || doiRes.status === 204 || doiRes.ok) {
-          logNewsletterEvent({
-            outcome: 'doi_pending_existing_contact',
-            code: 'CONFIRMATION_PENDING',
-            locale,
-            source,
-            httpStatus: 202,
-            upstreamStatus: doiRes.status,
-            durationMs: Date.now() - startedAt,
-          });
-          return apiJson(
-            {
-              success: true,
-              status: 'pending_confirmation' satisfies NewsletterStatus,
-              code: 'CONFIRMATION_PENDING' satisfies NewsletterResponseCode,
-              isNewSubscription: false,
-              locale,
-              source,
-              message: msg.pendingConfirmation,
-            },
-            202
-          );
-        }
-
-        return handleBrevoErrorResponse(doiRes, lang, locale, source, startedAt);
+      // 10d. Existing contact in another preserved Brevo list (not suppressed, not unsubscribed from list 9)
+      if (doubleOptInEnabled) {
+        return sendDoubleOptIn('doi_pending_existing_contact');
       }
 
-      // Associate contact exclusively with listId via PUT without touching emailBlacklisted or other lists
+      // Attach exclusive list 9 via PUT without touching emailBlacklisted or removing other lists
       const attachRes = await fetchWithTimeout(
         fetchImpl,
         `${BREVO_API_BASE_URL}/contacts/${encodedEmail}`,
@@ -892,80 +911,28 @@ export async function processNewsletterSubscription(
       );
 
       if (attachRes.status === 204 || attachRes.ok) {
+        await enforceUniformResponseDelay(startedAt, minResponseMs, maxJitterMs);
         logNewsletterEvent({
           outcome: 'subscribed_attached_list',
-          code: 'SUBSCRIBED',
-          locale,
-          source,
-          httpStatus: 201,
-          upstreamStatus: attachRes.status,
-          durationMs: Date.now() - startedAt,
-        });
-        return apiJson(
-          {
-            success: true,
-            status: 'subscribed' satisfies NewsletterStatus,
-            code: 'SUBSCRIBED' satisfies NewsletterResponseCode,
-            isNewSubscription: true,
-            locale,
-            source,
-            message: msg.subscribed,
-          },
-          201
-        );
-      }
-
-      return handleBrevoErrorResponse(attachRes, lang, locale, source, startedAt);
-    }
-
-    if (lookupRes.status !== 404) {
-      return handleBrevoErrorResponse(lookupRes, lang, locale, source, startedAt);
-    }
-
-    // 11. Genuinely new contact (GET returned 404)
-    if (doubleOptInEnabled && doiTemplateId !== null && doiRedirectUrl) {
-      const doiRes = await fetchWithTimeout(
-        fetchImpl,
-        `${BREVO_API_BASE_URL}/contacts/doubleOptinConfirmation`,
-        {
-          method: 'POST',
-          headers: brevoHeaders,
-          body: JSON.stringify({
-            email,
-            attributes,
-            includeListIds: [listId],
-            templateId: doiTemplateId,
-            redirectionUrl: doiRedirectUrl,
-          }),
-        },
-        timeoutMs
-      );
-
-      if (doiRes.status === 201 || doiRes.status === 204 || doiRes.ok) {
-        logNewsletterEvent({
-          outcome: 'doi_pending_new_contact',
-          code: 'CONFIRMATION_PENDING',
           locale,
           source,
           httpStatus: 202,
-          upstreamStatus: doiRes.status,
+          upstreamStatus: attachRes.status,
           durationMs: Date.now() - startedAt,
         });
-        return apiJson(
-          {
-            success: true,
-            status: 'pending_confirmation' satisfies NewsletterStatus,
-            code: 'CONFIRMATION_PENDING' satisfies NewsletterResponseCode,
-            isNewSubscription: false,
-            locale,
-            source,
-            message: msg.pendingConfirmation,
-          },
-          202
-        );
+        return uniformAcceptedResponse(lang);
       }
 
-      return handleBrevoErrorResponse(doiRes, lang, locale, source, startedAt);
+      return handleBrevoErrorResponse(attachRes, lang, locale, source, startedAt, minResponseMs, maxJitterMs);
+    }
+
+    if (lookupRes.status !== 404) {
+      return handleBrevoErrorResponse(lookupRes, lang, locale, source, startedAt, minResponseMs, maxJitterMs);
+    }
+
+    // 11. Genuinely new contact (GET returned 404)
+    if (doubleOptInEnabled) {
+      return sendDoubleOptIn('doi_pending_new_contact');
     }
 
     // Direct opt-in: explicitly pass listIds: [listId] and updateEnabled: false
@@ -986,60 +953,38 @@ export async function processNewsletterSubscription(
     );
 
     if (createRes.status === 201 || createRes.status === 204 || createRes.ok) {
+      await enforceUniformResponseDelay(startedAt, minResponseMs, maxJitterMs);
       logNewsletterEvent({
         outcome: 'subscribed_new',
-        code: 'SUBSCRIBED',
         locale,
         source,
-        httpStatus: 201,
+        httpStatus: 202,
         upstreamStatus: createRes.status,
         durationMs: Date.now() - startedAt,
       });
-      return apiJson(
-        {
-          success: true,
-          status: 'subscribed' satisfies NewsletterStatus,
-          code: 'SUBSCRIBED' satisfies NewsletterResponseCode,
-          isNewSubscription: true,
-          locale,
-          source,
-          message: msg.subscribed,
-        },
-        201
-      );
+      return uniformAcceptedResponse(lang);
     }
 
-    // Never treat duplicate_parameter as confirmed subscription
+    // Never treat duplicate_parameter as a confirmed new subscription; return uniform 202 to prevent enumeration
     const errPayload = (await createRes.json().catch(() => ({}))) as BrevoErrorPayload;
     if (errPayload.code === 'duplicate_parameter') {
+      await enforceUniformResponseDelay(startedAt, minResponseMs, maxJitterMs);
       logNewsletterEvent({
         outcome: 'duplicate_race',
-        code: 'DUPLICATE_CONTACT',
         locale,
         source,
-        httpStatus: 409,
+        httpStatus: 202,
         upstreamStatus: createRes.status,
         durationMs: Date.now() - startedAt,
       });
-      return apiJson(
-        {
-          success: false,
-          status: 'duplicate' satisfies NewsletterStatus,
-          code: 'DUPLICATE_CONTACT' satisfies NewsletterResponseCode,
-          isNewSubscription: false,
-          message: msg.alreadySubscribed,
-        },
-        409
-      );
+      return uniformAcceptedResponse(lang);
     }
 
     return handleBrevoErrorStatus(createRes.status, lang, locale, source, startedAt);
   } catch (err: unknown) {
     const isTimeout = err instanceof Error && err.name === 'AbortError';
-    const code: NewsletterResponseCode = isTimeout ? 'PROVIDER_TIMEOUT' : 'PROVIDER_UNAVAILABLE';
     logNewsletterEvent({
       outcome: isTimeout ? 'provider_timeout' : 'provider_network_error',
-      code,
       locale,
       source,
       httpStatus: 503,
@@ -1048,10 +993,9 @@ export async function processNewsletterSubscription(
     return apiJson(
       {
         success: false,
-        status: 'provider_error' satisfies NewsletterStatus,
-        code,
-        isNewSubscription: false,
-        message: msg.serviceUnavailable,
+        status: 'service_unavailable' satisfies NewsletterPublicStatus,
+        code: 'SERVICE_UNAVAILABLE' satisfies NewsletterErrorCode,
+        message: errMsg.serviceUnavailable,
       },
       503
     );
@@ -1063,30 +1007,22 @@ async function handleBrevoErrorResponse(
   lang: NewsletterLanguage,
   locale: NewsletterLocale,
   source: string,
-  startedAt: number
+  startedAt: number,
+  minResponseMs: number,
+  maxJitterMs: number
 ): Promise<Response> {
-  // Drain/discard body safely without exposing raw provider error messages
   const errPayload = (await res.json().catch(() => ({}))) as BrevoErrorPayload;
   if (errPayload.code === 'duplicate_parameter') {
+    await enforceUniformResponseDelay(startedAt, minResponseMs, maxJitterMs);
     logNewsletterEvent({
-      outcome: 'duplicate_parameter',
-      code: 'DUPLICATE_CONTACT',
+      outcome: 'duplicate_race',
       locale,
       source,
-      httpStatus: 409,
+      httpStatus: 202,
       upstreamStatus: res.status,
       durationMs: Date.now() - startedAt,
     });
-    return apiJson(
-      {
-        success: false,
-        status: 'duplicate' satisfies NewsletterStatus,
-        code: 'DUPLICATE_CONTACT' satisfies NewsletterResponseCode,
-        isNewSubscription: false,
-        message: LOCALIZED_MESSAGES[lang].alreadySubscribed,
-      },
-      409
-    );
+    return uniformAcceptedResponse(lang);
   }
   return handleBrevoErrorStatus(res.status, lang, locale, source, startedAt);
 }
@@ -1098,12 +1034,11 @@ function handleBrevoErrorStatus(
   source: string,
   startedAt: number
 ): Response {
-  const msg = LOCALIZED_MESSAGES[lang];
+  const errMsg = LOCALIZED_ERROR_MESSAGES[lang];
 
   if (upstreamStatus === 429) {
     logNewsletterEvent({
       outcome: 'provider_rate_limited',
-      code: 'RATE_LIMITED',
       locale,
       source,
       httpStatus: 429,
@@ -1113,10 +1048,9 @@ function handleBrevoErrorStatus(
     return apiJson(
       {
         success: false,
-        status: 'rate_limited' satisfies NewsletterStatus,
-        code: 'RATE_LIMITED' satisfies NewsletterResponseCode,
-        isNewSubscription: false,
-        message: msg.rateLimited,
+        status: 'rate_limited' satisfies NewsletterPublicStatus,
+        code: 'RATE_LIMITED' satisfies NewsletterErrorCode,
+        message: errMsg.rateLimited,
       },
       429
     );
@@ -1124,7 +1058,6 @@ function handleBrevoErrorStatus(
 
   logNewsletterEvent({
     outcome: 'provider_upstream_error',
-    code: 'PROVIDER_UNAVAILABLE',
     locale,
     source,
     httpStatus: 503,
@@ -1135,11 +1068,162 @@ function handleBrevoErrorStatus(
   return apiJson(
     {
       success: false,
-      status: 'provider_error' satisfies NewsletterStatus,
-      code: 'PROVIDER_UNAVAILABLE' satisfies NewsletterResponseCode,
-      isNewSubscription: false,
-      message: msg.serviceUnavailable,
+      status: 'service_unavailable' satisfies NewsletterPublicStatus,
+      code: 'SERVICE_UNAVAILABLE' satisfies NewsletterErrorCode,
+      message: errMsg.serviceUnavailable,
     },
     503
+  );
+}
+
+/**
+ * Verifiable Double Opt-In confirmation endpoint (`POST /api/newsletter/confirm`).
+ * Disabled by default until BREVO_DOUBLE_OPT_IN="true" + NEWSLETTER_CONFIRM_SECRET + NEWSLETTER_KV
+ * are configured and homologated. Never reveals prior contact state on invalid/expired/reused tokens.
+ */
+export async function processNewsletterConfirmation(
+  request: Request,
+  env: NewsletterApiEnv,
+  options: NewsletterHandlerOptions = {}
+): Promise<Response> {
+  const isDevLocal = Boolean(options.isDevLocal);
+
+  if (request.method !== 'POST') {
+    return apiJson(
+      {
+        confirmed: false,
+        conversionEligible: false,
+        message: LOCALIZED_ERROR_MESSAGES.pt.methodNotAllowed,
+      },
+      405,
+      { Allow: 'POST' }
+    );
+  }
+
+  if (!isAllowedNewsletterOrigin(request, env, isDevLocal)) {
+    return apiJson(
+      {
+        confirmed: false,
+        conversionEligible: false,
+        message: LOCALIZED_ERROR_MESSAGES.pt.forbiddenOrigin,
+      },
+      403
+    );
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    const raw = await request.text();
+    if (new TextEncoder().encode(raw).byteLength > 2048) {
+      return apiJson(
+        {
+          confirmed: false,
+          conversionEligible: false,
+          message: LOCALIZED_ERROR_MESSAGES.pt.payloadTooLarge,
+        },
+        413
+      );
+    }
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('Invalid object');
+    }
+    body = parsed as Record<string, unknown>;
+  } catch {
+    return apiJson(
+      {
+        confirmed: false,
+        conversionEligible: false,
+        message: LOCALIZED_ERROR_MESSAGES.pt.invalidJson,
+      },
+      400
+    );
+  }
+
+  const lang = normalizeNewsletterLanguage(body.language);
+  const errMsg = LOCALIZED_ERROR_MESSAGES[lang];
+
+  const clientIp = extractClientIp(request);
+  const ipRate = await enforceNewsletterRateLimit(
+    env,
+    `confirm:ip:${clientIp}`,
+    { maxRequests: 10, windowSeconds: 600 },
+    options.rateLimiter
+  );
+  if (!ipRate.allowed) {
+    return apiJson(
+      {
+        confirmed: false,
+        conversionEligible: false,
+        message: errMsg.rateLimited,
+      },
+      429,
+      { 'Retry-After': String(ipRate.retryAfterSeconds) }
+    );
+  }
+
+  const doiEnabled = getRuntimeVar(env, 'BREVO_DOUBLE_OPT_IN').toLowerCase() === 'true';
+  const listId = parsePositiveInteger(getRuntimeVar(env, 'BREVO_LIST_ID'));
+  if (!doiEnabled || listId === null) {
+    return apiJson(
+      {
+        confirmed: false,
+        conversionEligible: false,
+        message: errMsg.confirmUnavailable,
+      },
+      503
+    );
+  }
+
+  const token = typeof body.token === 'string' ? body.token.trim() : '';
+  const result = await verifyDoiConfirmationToken(
+    token,
+    {
+      ...env,
+      BREVO_API_KEY: getRuntimeVar(env, 'BREVO_API_KEY'),
+      BREVO_DOUBLE_OPT_IN: getRuntimeVar(env, 'BREVO_DOUBLE_OPT_IN'),
+      NEWSLETTER_CONFIRM_SECRET: getRuntimeVar(env, 'NEWSLETTER_CONFIRM_SECRET'),
+    },
+    listId,
+    {
+      fetchImpl: options.fetchImpl,
+      timeoutMs: options.timeoutMs,
+      now: options.now,
+    }
+  );
+
+  if (result.confirmed && result.conversionEligible && result.conversionToken) {
+    return apiJson(
+      {
+        confirmed: true,
+        conversionEligible: true,
+        conversionToken: result.conversionToken,
+        language: result.language,
+        source: result.source || 'newsletter',
+        message: LOCALIZED_ERROR_MESSAGES[result.language].confirmSuccess,
+      },
+      200
+    );
+  }
+
+  if (result.reason === 'not_configured' || result.reason === 'provider_error') {
+    return apiJson(
+      {
+        confirmed: false,
+        conversionEligible: false,
+        message: errMsg.confirmUnavailable,
+      },
+      503
+    );
+  }
+
+  // Uniform neutral response on invalid, expired, reused, or unconfirmed token (never reveals prior state)
+  return apiJson(
+    {
+      confirmed: false,
+      conversionEligible: false,
+      message: errMsg.confirmNeutralInvalid,
+    },
+    400
   );
 }

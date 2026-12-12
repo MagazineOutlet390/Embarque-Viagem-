@@ -10,7 +10,12 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 
-import { handleHealthGet, handleNewsletterPost, handleRoutePost } from './src/api/handlers';
+import {
+  handleHealthGet,
+  handleNewsletterConfirmPost,
+  handleNewsletterPost,
+  handleRoutePost,
+} from './src/api/handlers';
 
 dotenv.config();
 
@@ -60,14 +65,23 @@ async function startServer() {
     return sendWebResponse(res, webRes);
   });
 
+  app.all('/api/newsletter/confirm', async (req, res) => {
+    const webReq = await toWebRequest(req);
+    const webRes = await handleNewsletterConfirmPost(webReq, process.env, {
+      isDevLocal: process.env.NODE_ENV !== 'production',
+    });
+    return sendWebResponse(res, webRes);
+  });
+
   app.all('/api/route', async (req, res) => {
     const webReq = await toWebRequest(req);
     const webRes = await handleRoutePost(webReq, process.env);
     return sendWebResponse(res, webRes);
   });
 
-  app.get('/api/health', async (_req, res) => {
-    const webRes = handleHealthGet(process.env);
+  app.get('/api/health', async (req, res) => {
+    const webReq = await toWebRequest(req);
+    const webRes = await handleHealthGet(process.env, webReq);
     return sendWebResponse(res, webRes);
   });
 

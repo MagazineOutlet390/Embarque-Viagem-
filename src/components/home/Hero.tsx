@@ -3,8 +3,17 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useRef } from 'react';
-import { Search, Compass, Calculator, ArrowRight, Navigation, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  Search,
+  Compass,
+  Calculator,
+  Navigation,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+} from 'lucide-react';
 import { HeroPhotoConfig, Language } from '../../types';
 import { translations } from '../../i18n/translations';
 import { getPathForRoute } from '../../lib/seo';
@@ -25,19 +34,32 @@ interface HeroSlide {
   locationSubtitle: string;
 }
 
+export const HERO_SLIDE_INTERVAL_MS = 3000;
+export const HERO_CROSSFADE_MS = 900;
+
 export const Hero: React.FC<HeroProps> = ({
   currentLang,
   onNavigate,
   onSearch,
 }) => {
   const [searchVal, setSearchVal] = useState('');
-  const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const timerRef = useRef<number | null>(null);
+  const [slideState, setSlideState] = useState<{
+    current: number;
+    previous: number | null;
+    cycles: [number, number, number];
+  }>({
+    current: 0,
+    previous: null,
+    cycles: [1, 0, 0],
+  });
+  const [isHydrated, setIsHydrated] = useState(false);
+  const [isUserPaused, setIsUserPaused] = useState(false);
+  const [isTabHidden, setIsTabHidden] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   const t = translations[currentLang];
 
-  // 3 Distinct Editorial Slides (localized captions)
+  // 3 Official Editorial Hero Slides (preserved imagery, localized captions)
   const slides: HeroSlide[] = [
     {
       id: 'sc-coast',
@@ -105,32 +127,106 @@ export const Hero: React.FC<HeroProps> = ({
     },
   ];
 
-  // Slideshow auto-rotation: 6-second interval, pauses on hover or interaction
+  const totalSlides = slides.length;
+  const currentSlideIndex = slideState.current;
+  const previousSlideIndex = slideState.previous;
+
+  const transitionToSlide = useCallback(
+    (getNextIndex: (prev: number) => number) => {
+      setSlideState((prev) => {
+        const nextIdx = ((getNextIndex(prev.current) % totalSlides) + totalSlides) % totalSlides;
+        if (nextIdx === prev.current) return prev;
+        const nextCycles: [number, number, number] = [...prev.cycles] as [number, number, number];
+        nextCycles[nextIdx] += 1;
+        return {
+          current: nextIdx,
+          previous: prev.current,
+          cycles: nextCycles,
+        };
+      });
+    },
+    [totalSlides]
+  );
+
+  // Post-hydration initialization: prefers-reduced-motion, tab visibility, and controlled image preload
   useEffect(() => {
-    if (isPaused) {
-      if (timerRef.current) clearInterval(timerRef.current);
-      return;
+    setIsHydrated(true);
+
+    if (typeof window === 'undefined') return;
+
+    // 1. Respect prefers-reduced-motion
+    const mediaQuery =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    if (mediaQuery) {
+      setPrefersReducedMotion(mediaQuery.matches);
+      const handleMotionChange = (ev: MediaQueryListEvent) => {
+        setPrefersReducedMotion(ev.matches);
+      };
+      if (typeof mediaQuery.addEventListener === 'function') {
+        mediaQuery.addEventListener('change', handleMotionChange);
+      }
+      // 2. Pause when browser tab is inactive
+      const handleVisibilityChange = () => {
+        setIsTabHidden(document.visibilityState === 'hidden');
+      };
+      handleVisibilityChange();
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+
+      // 3. Controlled background preloading of slides 2 & 3 after initial LCP paint
+      const preloadTimer = window.setTimeout(() => {
+        ['/images/gramado_canela.jpg', '/images/cruzeiro.jpg'].forEach((src) => {
+          const img = new window.Image();
+          img.decoding = 'async';
+          img.src = src;
+          if (typeof img.decode === 'function') {
+            img.decode().catch(() => {
+              // Ignore decode rejections on slow connections
+            });
+          }
+        });
+      }, 180);
+
+      return () => {
+        if (typeof mediaQuery.removeEventListener === 'function') {
+          mediaQuery.removeEventListener('change', handleMotionChange);
+        }
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+        window.clearTimeout(preloadTimer);
+      };
     }
 
-    timerRef.current = window.setInterval(() => {
-      setCurrentSlideIndex((prev) => (prev + 1) % slides.length);
-    }, 6000);
+    return undefined;
+  }, []);
+
+  const isAutoplayPaused = isUserPaused || isTabHidden || prefersReducedMotion;
+
+  // Deterministic 3,000ms auto-rotation timer (Strict Mode safe with guaranteed cleanup)
+  useEffect(() => {
+    if (!isHydrated || isAutoplayPaused) {
+      return undefined;
+    }
+
+    const intervalId = window.setInterval(() => {
+      transitionToSlide((prev) => prev + 1);
+    }, HERO_SLIDE_INTERVAL_MS);
 
     return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
+      window.clearInterval(intervalId);
     };
-  }, [isPaused, slides.length]);
+  }, [isHydrated, isAutoplayPaused, transitionToSlide]);
 
   const goToSlide = (idx: number) => {
-    setCurrentSlideIndex(idx);
+    transitionToSlide(() => idx);
   };
 
   const nextSlide = () => {
-    setCurrentSlideIndex((prev) => (prev + 1) % slides.length);
+    transitionToSlide((prev) => prev + 1);
   };
 
   const prevSlide = () => {
-    setCurrentSlideIndex((prev) => (prev - 1 + slides.length) % slides.length);
+    transitionToSlide((prev) => prev - 1);
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -166,52 +262,89 @@ export const Hero: React.FC<HeroProps> = ({
     onNavigate(view, slug);
   };
 
+  const controlLabels =
+    currentLang === 'es'
+      ? {
+          region: 'Presentación editorial de destinos de Embarque',
+          prev: 'Fotografía anterior',
+          next: 'Siguiente fotografía',
+          pause: 'Pausar animación automática del fondo',
+          play: 'Reanudar animación automática del fondo',
+          slideOf: (i: number, title: string) => `Ver imagen ${i} de 3: ${title}`,
+        }
+      : currentLang === 'en'
+        ? {
+            region: 'Editorial destination showcase by Embarque',
+            prev: 'Previous photograph',
+            next: 'Next photograph',
+            pause: 'Pause background slideshow animation',
+            play: 'Resume background slideshow animation',
+            slideOf: (i: number, title: string) => `View slide ${i} of 3: ${title}`,
+          }
+        : {
+            region: 'Apresentação editorial de destinos do Embarque',
+            prev: 'Fotografia anterior',
+            next: 'Próxima fotografia',
+            pause: 'Pausar animação automática do fundo',
+            play: 'Retomar animação automática do fundo',
+            slideOf: (i: number, title: string) => `Ver imagem ${i} de 3: ${title}`,
+          };
+
   return (
     <section
-      className="relative min-h-[640px] lg:min-h-[740px] flex items-center justify-center overflow-hidden border-b border-[#1C2230]/10"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
-      aria-label="Apresentação editorial de destinos do Embarque"
+      className="relative min-h-[640px] lg:min-h-[740px] flex items-center justify-center overflow-hidden border-b border-[#1C2230]/10 bg-[#16283F]"
+      aria-label={controlLabels.region}
     >
-      {/* Background Photography Slideshow Layer */}
-      <div className="absolute inset-0 z-0">
+      {/* Background Photography Slideshow Layer (900ms GPU crossfade + continuous Ken Burns) */}
+      <div className="absolute inset-0 z-0 bg-[#16283F]" aria-hidden="true">
         {slides.map((slide, index) => {
           const isActive = index === currentSlideIndex;
+          const isPrevious = index === previousSlideIndex && previousSlideIndex !== currentSlideIndex;
+          const isVisibleLayer = isActive || isPrevious;
+          const zLayerClass = isActive ? 'z-[2] opacity-100' : isPrevious ? 'z-[1] opacity-100' : 'z-0 opacity-0 pointer-events-none';
+          const cycleKey = slideState.cycles[index];
+
           return (
             <div
               key={slide.id}
-              className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-                isActive ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none'
-              }`}
-              style={{
-                transitionProperty: 'opacity, transform',
-                transitionDuration: '1000ms',
-              }}
+              data-hero-slide={slide.id}
+              data-active={isActive ? 'true' : 'false'}
+              className={`hero-slide-layer absolute inset-0 overflow-hidden ${zLayerClass}`}
             >
-              <img
-                src={slide.image}
-                alt={slide.alt}
-                className="w-full h-full object-cover object-center"
-                referrerPolicy="no-referrer"
-                onError={(e) => {
-                  const el = e.currentTarget;
-                  if (!el.src.endsWith('/images/hero_coast.jpg')) {
-                    el.src = '/images/hero_coast.jpg';
-                  }
-                }}
-              />
+              <div
+                key={`${slide.id}-kb-${cycleKey}`}
+                className={`w-full h-full ${
+                  isHydrated && isVisibleLayer && !prefersReducedMotion
+                    ? 'hero-ken-burns-active'
+                    : ''
+                } ${isAutoplayPaused ? 'hero-ken-burns-paused' : ''}`}
+              >
+                <img
+                  src={slide.image}
+                  alt={slide.alt}
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : 'low'}
+                  decoding="async"
+                  className="w-full h-full object-cover object-center select-none"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    const el = e.currentTarget;
+                    if (!el.src.endsWith('/images/hero_coast.jpg')) {
+                      el.src = '/images/hero_coast.jpg';
+                    }
+                  }}
+                />
+              </div>
             </div>
           );
         })}
 
         {/* Measured dark gradient scrim for WCAG AA readability across all 3 slide themes */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#16283F]/92 via-[#16283F]/70 to-[#16283F]/45" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#16283F]/95 via-transparent to-black/30 pointer-events-none" />
+        <div className="absolute inset-0 z-[3] bg-gradient-to-r from-[#16283F]/92 via-[#16283F]/70 to-[#16283F]/45 pointer-events-none" />
+        <div className="absolute inset-0 z-[3] bg-gradient-to-t from-[#16283F]/95 via-transparent to-black/30 pointer-events-none" />
       </div>
 
-      {/* Hero Content Container */}
+      {/* Hero Content Container — completely static across background transitions */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-24 sm:py-24 lg:py-28 w-full">
         <div className="max-w-2xl text-white">
           <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-[#B8923B] font-semibold mb-4">
@@ -308,25 +441,40 @@ export const Hero: React.FC<HeroProps> = ({
         </div>
       </div>
 
-      {/* Discrete Slideshow Controls (Bottom Right) */}
-      <div className="absolute bottom-4 right-4 sm:bottom-6 sm:right-12 z-20 flex items-center gap-3">
+      {/* Discrete Slideshow Controls (Bottom Right): Pause/Play, Prev/Next, and 3 Indicators */}
+      <div className="absolute bottom-4 right-4 sm:bottom-6 sm:right-12 z-20 flex items-center gap-2.5 sm:gap-3">
+        {/* Accessible Pause / Play Toggle */}
+        <button
+          type="button"
+          onClick={() => setIsUserPaused((prev) => !prev)}
+          aria-pressed={isUserPaused}
+          aria-label={isUserPaused ? controlLabels.play : controlLabels.pause}
+          className="p-2 bg-black/40 backdrop-blur-md text-white/85 hover:text-white hover:bg-black/55 rounded-lg border border-white/15 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8923B]"
+        >
+          {isUserPaused ? (
+            <Play className="w-3.5 h-3.5" aria-hidden="true" />
+          ) : (
+            <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+          )}
+        </button>
+
         {/* Previous / Next Arrow buttons */}
         <div className="flex items-center gap-1 bg-black/40 backdrop-blur-md rounded-lg p-1 border border-white/15">
           <button
             type="button"
             onClick={prevSlide}
-            aria-label="Fotografia anterior"
-            className="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded-md transition-colors cursor-pointer"
+            aria-label={controlLabels.prev}
+            className="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8923B]"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={nextSlide}
-            aria-label="Próxima fotografia"
-            className="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded-md transition-colors cursor-pointer"
+            aria-label={controlLabels.next}
+            className="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8923B]"
           >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -339,8 +487,9 @@ export const Hero: React.FC<HeroProps> = ({
                 key={slide.id}
                 type="button"
                 onClick={() => goToSlide(idx)}
-                aria-label={`Ver imagem ${idx + 1} de 3: ${slide.locationTitle}`}
-                className={`transition-all duration-300 rounded-full cursor-pointer ${
+                aria-label={controlLabels.slideOf(idx + 1, slide.locationTitle)}
+                aria-current={isActive ? 'true' : undefined}
+                className={`transition-all duration-300 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8923B] ${
                   isActive
                     ? 'w-6 h-2 bg-[#B8923B]'
                     : 'w-2 h-2 bg-white/50 hover:bg-white/80'

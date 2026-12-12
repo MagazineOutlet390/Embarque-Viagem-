@@ -45,6 +45,41 @@ body {
   background: #B8923B;
 }
 
+/* Cinematic Hero crossfade & GPU-only Ken Burns motion */
+@keyframes hero-ken-burns {
+  0% {
+    transform: scale3d(1, 1, 1);
+  }
+  100% {
+    transform: scale3d(1.075, 1.075, 1);
+  }
+}
+
+.hero-slide-layer {
+  transition: opacity 900ms cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity;
+}
+
+.hero-ken-burns-active {
+  animation: hero-ken-burns 4200ms cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+  will-change: transform;
+}
+
+.hero-ken-burns-paused {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide-layer {
+    transition-duration: 200ms;
+  }
+
+  .hero-ken-burns-active {
+    animation: none !important;
+    transform: scale3d(1, 1, 1);
+  }
+}
+
 /* Clean print / Save as PDF layout */
 @media print {
   header,
