@@ -361,13 +361,18 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
           <span className="text-[#16283F] font-medium line-clamp-1">{articleTitle}</span>
         </nav>
 
-        <button
-          onClick={onBack}
+        <a
+          href={blogPath}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            onBack();
+          }}
           className="mb-8 inline-flex items-center gap-1.5 text-xs text-[#1C2230]/60 hover:text-[#16283F] uppercase tracking-widest font-semibold transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-[#B8923B]" />
           <span>{ui.backToArticles}</span>
-        </button>
+        </a>
 
         {article.editorialStatus === 'draft' && (
           <div
@@ -1040,10 +1045,10 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
         {transparencyNote && (
           <aside className="p-5 rounded-xl bg-white border border-[#1C2230]/10 flex items-start gap-3 text-xs text-[#1C2230]/75 leading-relaxed">
             <ShieldCheck className="w-5 h-5 text-[#B8923B] shrink-0 mt-0.5" />
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <p>{transparencyNote}</p>
-              {authorSlug && (
-                <p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                {authorSlug && (
                   <a
                     href={authorPath}
                     onClick={handleAuthorClick}
@@ -1051,8 +1056,19 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
                   >
                     {ui.viewAuthorProfile} {article.author.name} →
                   </a>
-                </p>
-              )}
+                )}
+                <a
+                  href={getPathForRoute('about', undefined, currentLang)}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onNavigate?.('about');
+                  }}
+                  className="font-semibold text-[#16283F] hover:text-[#B8923B] underline underline-offset-4"
+                >
+                  {t.nav.about} →
+                </a>
+              </div>
             </div>
           </aside>
         )}

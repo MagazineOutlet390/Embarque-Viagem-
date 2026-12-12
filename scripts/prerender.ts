@@ -79,6 +79,8 @@ function buildHtmlDocument(routePath: string, isNotFound = false): string {
     article: selectedArticle,
     author: selectedAuthor,
     destination: selectedDestination,
+    articles: articlesData,
+    destinations: destinationsData,
   });
 
   const AppComponent = App as React.ComponentType<{ initialPathname?: string }>;

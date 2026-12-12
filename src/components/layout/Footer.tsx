@@ -7,6 +7,7 @@ import React from 'react';
 import { Compass, ShieldCheck, Heart } from 'lucide-react';
 import { Language } from '../../types';
 import { translations } from '../../i18n/translations';
+import { getPathForRoute } from '../../lib/seo';
 
 interface FooterProps {
   currentLang: Language;
@@ -27,10 +28,26 @@ export const Footer: React.FC<FooterProps> = ({
         ? 'Cookie Preferences'
         : 'Preferências de Cookies';
 
-  const handleLink = (view: string, slug?: string) => {
+  const handleAnchorLink = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    view: string,
+    slug?: string
+  ) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
     onNavigate(view, slug);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const footerDestinations = [
+    { slug: 'bombinhas', label: 'Bombinhas (SC)' },
+    { slug: 'florianopolis', label: 'Florianópolis (SC)' },
+    { slug: 'itapema', label: 'Itapema (SC)' },
+    { slug: 'porto-belo', label: 'Porto Belo (SC)' },
+    { slug: 'balneario-camboriu', label: 'Balneário Camboriú (SC)' },
+    { slug: 'buzios', label: 'Armação dos Búzios (RJ)' },
+    { slug: 'angra-dos-reis', label: 'Angra dos Reis & Ilha Grande' },
+  ];
 
   return (
     <footer className="bg-[#16283F] text-white border-t border-[#1C2230]/20 pt-16 pb-12">
@@ -38,9 +55,13 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-12 border-b border-white/10">
           {/* Brand Manifesto (5 cols) */}
           <div className="lg:col-span-5 space-y-4">
-            <span className="font-editorial text-3xl tracking-tight text-white block">
+            <a
+              href={getPathForRoute('home', undefined, currentLang)}
+              onClick={(e) => handleAnchorLink(e, 'home')}
+              className="font-editorial text-3xl tracking-tight text-white hover:text-[#B8923B] transition-colors inline-block"
+            >
               Embarque
-            </span>
+            </a>
             <p className="text-xs sm:text-sm text-white/70 max-w-sm leading-relaxed">
               {t.footer.editorialMission}
             </p>
@@ -59,44 +80,58 @@ export const Footer: React.FC<FooterProps> = ({
             </span>
             <ul className="space-y-2 text-xs text-white/75">
               <li>
-                <button
-                  onClick={() => handleLink('destinations')}
-                  className="hover:text-white transition-colors cursor-pointer"
+                <a
+                  href={getPathForRoute('destinations', undefined, currentLang)}
+                  onClick={(e) => handleAnchorLink(e, 'destinations')}
+                  className="hover:text-white transition-colors"
                 >
                   {t.nav.destinations}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => handleLink('articles')}
-                  className="hover:text-white transition-colors cursor-pointer"
+                <a
+                  href={getPathForRoute('articles', undefined, currentLang)}
+                  onClick={(e) => handleAnchorLink(e, 'articles')}
+                  className="hover:text-white transition-colors"
                 >
                   {t.nav.guides}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => handleLink('calculator')}
-                  className="hover:text-white transition-colors cursor-pointer text-[#B8923B]"
+                <a
+                  href={getPathForRoute('calculator', undefined, currentLang)}
+                  onClick={(e) => handleAnchorLink(e, 'calculator')}
+                  className="hover:text-white transition-colors text-[#B8923B]"
                 >
                   {t.nav.calculator}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => handleLink('comparator')}
-                  className="hover:text-white transition-colors cursor-pointer"
+                <a
+                  href={getPathForRoute('route-calculator', undefined, currentLang)}
+                  onClick={(e) => handleAnchorLink(e, 'route-calculator')}
+                  className="hover:text-white transition-colors"
+                >
+                  {t.nav.routeCalculator}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={getPathForRoute('comparator', undefined, currentLang)}
+                  onClick={(e) => handleAnchorLink(e, 'comparator')}
+                  className="hover:text-white transition-colors"
                 >
                   {t.nav.comparator}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => handleLink('profiles')}
-                  className="hover:text-white transition-colors cursor-pointer"
+                <a
+                  href={getPathForRoute('profiles', undefined, currentLang)}
+                  onClick={(e) => handleAnchorLink(e, 'profiles')}
+                  className="hover:text-white transition-colors"
                 >
                   {t.nav.profiles}
-                </button>
+                </a>
               </li>
             </ul>
           </div>
@@ -107,46 +142,17 @@ export const Footer: React.FC<FooterProps> = ({
               {t.homeUi.footerDestinationsTitle}
             </span>
             <ul className="space-y-2 text-xs text-white/75">
-              <li>
-                <button
-                  onClick={() => handleLink('destination', 'bombinhas')}
-                  className="hover:text-white transition-colors cursor-pointer"
-                >
-                  Bombinhas (SC)
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => handleLink('destination', 'florianopolis')}
-                  className="hover:text-white transition-colors cursor-pointer"
-                >
-                  Florianópolis (SC)
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => handleLink('destination', 'buzios')}
-                  className="hover:text-white transition-colors cursor-pointer"
-                >
-                  Armação dos Búzios (RJ)
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => handleLink('destination', 'angra-dos-reis')}
-                  className="hover:text-white transition-colors cursor-pointer"
-                >
-                  Angra dos Reis & Ilha Grande
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => handleLink('destination', 'balneario-camboriu')}
-                  className="hover:text-white transition-colors cursor-pointer"
-                >
-                  Balneário Camboriú (SC)
-                </button>
-              </li>
+              {footerDestinations.map((dest) => (
+                <li key={dest.slug}>
+                  <a
+                    href={getPathForRoute('destination', dest.slug, currentLang)}
+                    onClick={(e) => handleAnchorLink(e, 'destination', dest.slug)}
+                    className="hover:text-white transition-colors"
+                  >
+                    {dest.label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -157,28 +163,31 @@ export const Footer: React.FC<FooterProps> = ({
             </span>
             <ul className="space-y-2 text-xs text-white/75">
               <li>
-                <button
-                  onClick={() => handleLink('about')}
-                  className="hover:text-white transition-colors cursor-pointer"
+                <a
+                  href={getPathForRoute('about', undefined, currentLang)}
+                  onClick={(e) => handleAnchorLink(e, 'about')}
+                  className="hover:text-white transition-colors"
                 >
                   {t.nav.about}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => handleLink('contact')}
-                  className="hover:text-white transition-colors cursor-pointer"
+                <a
+                  href={getPathForRoute('contact', undefined, currentLang)}
+                  onClick={(e) => handleAnchorLink(e, 'contact')}
+                  className="hover:text-white transition-colors"
                 >
                   {t.nav.contact}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => handleLink('privacy')}
-                  className="hover:text-white transition-colors cursor-pointer"
+                <a
+                  href={getPathForRoute('privacy', undefined, currentLang)}
+                  onClick={(e) => handleAnchorLink(e, 'privacy')}
+                  className="hover:text-white transition-colors"
                 >
                   {t.footer.privacy}
-                </button>
+                </a>
               </li>
               {onOpenCookiePreferences && (
                 <li>
@@ -192,20 +201,22 @@ export const Footer: React.FC<FooterProps> = ({
                 </li>
               )}
               <li>
-                <button
-                  onClick={() => handleLink('terms')}
-                  className="hover:text-white transition-colors cursor-pointer"
+                <a
+                  href={getPathForRoute('terms', undefined, currentLang)}
+                  onClick={(e) => handleAnchorLink(e, 'terms')}
+                  className="hover:text-white transition-colors"
                 >
                   {t.footer.terms}
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => handleLink('affiliates')}
-                  className="hover:text-white transition-colors cursor-pointer text-[#B8923B]"
+                <a
+                  href={getPathForRoute('affiliates', undefined, currentLang)}
+                  onClick={(e) => handleAnchorLink(e, 'affiliates')}
+                  className="hover:text-white transition-colors text-[#B8923B]"
                 >
                   {t.footer.affiliateDisclosure}
-                </button>
+                </a>
               </li>
             </ul>
           </div>

@@ -12,6 +12,7 @@ import {
   saveConsentPreference,
   subscribeConsent,
 } from '../../lib/consent';
+import { getPathForRoute } from '../../lib/seo';
 
 interface CookieConsentManagerProps {
   currentLang: Language;
@@ -160,7 +161,7 @@ export const CookieConsentManager: React.FC<CookieConsentManagerProps> = ({
       {showBanner && (
         <aside
           aria-label={copy.bannerTitle}
-          className="fixed bottom-4 left-4 right-4 z-50 max-w-4xl mx-auto bg-[#FAF8F3] border border-[#16283F]/20 rounded-xl shadow-xl p-4 sm:p-5 text-[#1C2230]"
+          className="fixed bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 z-50 max-w-4xl max-h-[85vh] overflow-y-auto mx-auto bg-[#FAF8F3] border border-[#16283F]/20 rounded-xl shadow-xl p-4 sm:p-5 text-[#1C2230]"
         >
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-1.5 max-w-2xl">
@@ -170,13 +171,17 @@ export const CookieConsentManager: React.FC<CookieConsentManagerProps> = ({
               </div>
               <p className="text-xs sm:text-sm text-[#1C2230]/80 leading-relaxed">
                 {copy.bannerDesc}{' '}
-                <button
-                  type="button"
-                  onClick={onOpenPrivacyPolicy}
+                <a
+                  href={getPathForRoute('privacy', undefined, currentLang)}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onOpenPrivacyPolicy();
+                  }}
                   className="underline text-[#16283F] hover:text-[#B8923B] font-medium cursor-pointer"
                 >
                   {copy.privacyLink}
-                </button>
+                </a>
                 .
               </p>
             </div>
@@ -216,7 +221,7 @@ export const CookieConsentManager: React.FC<CookieConsentManagerProps> = ({
           aria-labelledby="embarque-cookie-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#16283F]/50 backdrop-blur-xs"
         >
-          <div className="w-full max-w-lg bg-[#FAF8F3] border border-[#1C2230]/20 rounded-xl shadow-2xl overflow-hidden text-[#1C2230]">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#FAF8F3] border border-[#1C2230]/20 rounded-xl shadow-2xl text-[#1C2230]">
             <div className="flex items-start justify-between gap-4 p-5 border-b border-[#1C2230]/10 bg-white">
               <div className="space-y-1">
                 <div className="flex items-center gap-2 text-[#16283F]">

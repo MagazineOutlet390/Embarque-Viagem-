@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { Language } from '../../types';
 import { translations } from '../../i18n/translations';
+import { getPathForRoute } from '../../lib/seo';
 import {
   RouteCalculationResult,
   calculateTrip,
@@ -667,7 +668,7 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
 
         {/* Cross-Link Banner to Budget Calculator */}
         {onNavigateToBudget && (
-          <div className="mt-16 p-8 bg-gradient-to-r from-[#FAF8F3] via-white to-[#FAF8F3] rounded-2xl border border-[#B8923B]/30 shadow-xs flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="mt-16 p-5 sm:p-8 bg-gradient-to-r from-[#FAF8F3] via-white to-[#FAF8F3] rounded-2xl border border-[#B8923B]/30 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-1">
               <span className="text-xs uppercase tracking-wider text-[#B8923B] font-semibold flex items-center gap-1.5">
                 <Calculator className="w-3.5 h-3.5" />
@@ -680,14 +681,18 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
                 {ui.budgetCtaDesc}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={onNavigateToBudget}
-              className="px-6 py-3 bg-[#16283F] text-white text-xs font-semibold rounded-lg hover:bg-[#16283F]/90 transition-colors shadow-xs shrink-0 cursor-pointer flex items-center gap-2"
+            <a
+              href={getPathForRoute('calculator', undefined, currentLang)}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigateToBudget();
+              }}
+              className="w-full md:w-auto px-6 py-3 bg-[#16283F] text-white text-xs font-semibold rounded-lg hover:bg-[#16283F]/90 transition-colors shadow-xs shrink-0 cursor-pointer flex items-center justify-center gap-2 text-center"
             >
               <span>{ui.openBudgetCalcBtn}</span>
-              <ArrowRight className="w-4 h-4 text-[#B8923B]" />
-            </button>
+              <ArrowRight className="w-4 h-4 text-[#B8923B] shrink-0" />
+            </a>
           </div>
         )}
       </div>

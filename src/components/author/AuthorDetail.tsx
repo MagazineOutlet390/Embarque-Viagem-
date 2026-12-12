@@ -15,6 +15,7 @@ interface AuthorDetailProps {
   currentLang: Language;
   onBack: () => void;
   onSelectArticle: (slug: string) => void;
+  onNavigate?: (view: string, slug?: string) => void;
 }
 
 export const AuthorDetail: React.FC<AuthorDetailProps> = ({
@@ -23,6 +24,7 @@ export const AuthorDetail: React.FC<AuthorDetailProps> = ({
   currentLang,
   onBack,
   onSelectArticle,
+  onNavigate,
 }) => {
   const t = translations[currentLang];
   const aui = t.authorUi;
@@ -38,15 +40,17 @@ export const AuthorDetail: React.FC<AuthorDetailProps> = ({
 
   const hasSocialLinks = Boolean(author.socialLinks?.linkedin || author.socialLinks?.instagram);
   const homePath = getPathForRoute('home', undefined, currentLang);
+  const aboutPath = getPathForRoute('about', undefined, currentLang);
 
   return (
     <section className="min-h-screen pb-24">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-16">
         {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-xs text-[#1C2230]/60">
+        <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[#1C2230]/60">
           <a
             href={homePath}
             onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
               e.preventDefault();
               onBack();
             }}
@@ -55,18 +59,34 @@ export const AuthorDetail: React.FC<AuthorDetailProps> = ({
             {eui.homeBreadcrumb}
           </a>
           <span>›</span>
-          <span>{aui.breadcrumbLabel}</span>
+          <a
+            href={aboutPath}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              if (onNavigate) onNavigate('about');
+              else onBack();
+            }}
+            className="hover:text-[#16283F] transition-colors"
+          >
+            {t.nav.about}
+          </a>
           <span>›</span>
           <span className="text-[#16283F] font-medium">{author.name}</span>
         </nav>
 
-        <button
-          onClick={onBack}
+        <a
+          href={homePath}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            onBack();
+          }}
           className="mb-8 inline-flex items-center gap-1.5 text-xs text-[#1C2230]/60 hover:text-[#16283F] uppercase tracking-widest font-semibold transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-[#B8923B]" />
           <span>{eui.backToPortal}</span>
-        </button>
+        </a>
 
         {/* Author Editorial Header Card */}
         <header className="bg-white rounded-xl p-6 sm:p-10 border border-[#1C2230]/10 shadow-xs mb-12">

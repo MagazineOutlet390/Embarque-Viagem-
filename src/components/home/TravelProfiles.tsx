@@ -7,6 +7,7 @@ import React from 'react';
 import { Users, Heart, Compass, Waves, ArrowRight } from 'lucide-react';
 import { Language, TravellerProfile } from '../../types';
 import { translations } from '../../i18n/translations';
+import { getPathForRoute } from '../../lib/seo';
 
 interface TravelProfilesProps {
   profiles: TravellerProfile[];
@@ -83,13 +84,18 @@ export const TravelProfiles: React.FC<TravelProfilesProps> = ({
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {prof.recommendedDestinations.map((slug) => (
-                  <button
+                  <a
                     key={slug}
-                    onClick={() => onSelectDestination(slug)}
+                    href={getPathForRoute('destination', slug, currentLang)}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                      e.preventDefault();
+                      onSelectDestination(slug);
+                    }}
                     className="text-xs px-2.5 py-1 bg-[#FAF8F3] hover:bg-[#16283F] hover:text-white rounded border border-[#1C2230]/10 transition-colors capitalize font-medium"
                   >
-                    {slug.replace('-', ' ')}
-                  </button>
+                    {slug.replace(/-/g, ' ')}
+                  </a>
                 ))}
               </div>
             </div>

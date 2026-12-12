@@ -7,6 +7,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Search, Compass, Calculator, ArrowRight, Navigation, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { HeroPhotoConfig, Language } from '../../types';
 import { translations } from '../../i18n/translations';
+import { getPathForRoute } from '../../lib/seo';
 
 interface HeroProps {
   currentLang: Language;
@@ -140,13 +141,30 @@ export const Hero: React.FC<HeroProps> = ({
     }
   };
 
-  const popularDestinations = [
-    { label: 'Bombinhas', slug: 'bombinhas' },
-    { label: 'Florianópolis', slug: 'florianopolis' },
-    { label: 'Gramado', slug: 'gramado' },
-    { label: 'Búzios', slug: 'buzios' },
-    { label: 'Angra dos Reis', slug: 'angra-dos-reis' },
+  const gramadoSlugByLang: Record<Language, string> = {
+    pt: 'o-que-fazer-em-gramado',
+    es: 'que-hacer-en-gramado',
+    en: 'things-to-do-in-gramado',
+  };
+
+  const popularLinks: { label: string; view: 'destination' | 'article'; slug: string }[] = [
+    { label: 'Bombinhas', view: 'destination', slug: 'bombinhas' },
+    { label: 'Florianópolis', view: 'destination', slug: 'florianopolis' },
+    { label: 'Porto Belo', view: 'destination', slug: 'porto-belo' },
+    { label: 'Gramado', view: 'article', slug: gramadoSlugByLang[currentLang] },
+    { label: 'Búzios', view: 'destination', slug: 'buzios' },
+    { label: 'Angra dos Reis', view: 'destination', slug: 'angra-dos-reis' },
   ];
+
+  const handleAnchor = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    view: string,
+    slug?: string
+  ) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    onNavigate(view, slug);
+  };
 
   return (
     <section
@@ -223,7 +241,7 @@ export const Hero: React.FC<HeroProps> = ({
                 type="submit"
                 className="absolute right-2 px-4 py-1.5 bg-[#B8923B] text-[#16283F] font-semibold text-xs rounded-md hover:bg-[#B8923B]/90 transition-colors cursor-pointer"
               >
-                Buscar
+                {currentLang === 'en' ? 'Search' : 'Buscar'}
               </button>
             </div>
           </form>
@@ -231,44 +249,48 @@ export const Hero: React.FC<HeroProps> = ({
           {/* Popular destination text tags */}
           <div className="flex flex-wrap items-center gap-2 text-xs text-white/80 mb-8">
             <span className="font-semibold text-[#B8923B]">{t.hero.popularSearches}</span>
-            {popularDestinations.map((dest, i) => (
-              <React.Fragment key={dest.slug}>
-                <button
-                  onClick={() => onNavigate('destination', dest.slug)}
+            {popularLinks.map((item, i) => (
+              <React.Fragment key={`${item.view}-${item.slug}`}>
+                <a
+                  href={getPathForRoute(item.view, item.slug, currentLang)}
+                  onClick={(e) => handleAnchor(e, item.view, item.slug)}
                   className="hover:text-[#B8923B] underline underline-offset-4 cursor-pointer text-white/90"
                 >
-                  {dest.label}
-                </button>
-                {i < popularDestinations.length - 1 && <span className="text-white/40">·</span>}
+                  {item.label}
+                </a>
+                {i < popularLinks.length - 1 && <span className="text-white/40">·</span>}
               </React.Fragment>
             ))}
           </div>
 
           {/* Action CTAs: Destinations, Budget Calculator, and Route Calculator */}
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-            <button
-              onClick={() => onNavigate('destinations')}
+            <a
+              href={getPathForRoute('destinations', undefined, currentLang)}
+              onClick={(e) => handleAnchor(e, 'destinations')}
               className="px-6 py-3.5 bg-[#B8923B] text-[#16283F] text-sm font-semibold rounded-lg hover:bg-[#B8923B]/90 transition-colors shadow-md flex items-center gap-2 cursor-pointer"
             >
               <Compass className="w-4 h-4 text-[#16283F]" />
               <span>{t.hero.exploreCTA}</span>
-            </button>
+            </a>
 
-            <button
-              onClick={() => onNavigate('calculator')}
+            <a
+              href={getPathForRoute('calculator', undefined, currentLang)}
+              onClick={(e) => handleAnchor(e, 'calculator')}
               className="px-5 py-3.5 bg-white/10 hover:bg-white/20 text-white text-sm font-medium rounded-lg backdrop-blur-xs border border-white/25 transition-colors flex items-center gap-2 cursor-pointer"
             >
               <Calculator className="w-4 h-4 text-[#B8923B]" />
               <span>{t.hero.budgetCTA}</span>
-            </button>
+            </a>
 
-            <button
-              onClick={() => onNavigate('route-calculator')}
+            <a
+              href={getPathForRoute('route-calculator', undefined, currentLang)}
+              onClick={(e) => handleAnchor(e, 'route-calculator')}
               className="px-5 py-3.5 bg-white/10 hover:bg-white/20 text-white text-sm font-medium rounded-lg backdrop-blur-xs border border-white/25 transition-colors flex items-center gap-2 cursor-pointer"
             >
               <Navigation className="w-4 h-4 text-[#B8923B]" />
               <span>{t.hero.routeCTA || 'Calcular Rota & Combustível'}</span>
-            </button>
+            </a>
           </div>
         </div>
       </div>

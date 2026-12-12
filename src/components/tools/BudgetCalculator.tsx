@@ -7,6 +7,7 @@ import React, { useState, useMemo } from 'react';
 import { Calculator, Users, Calendar, Hotel, Utensils, Compass, DollarSign, RefreshCw, AlertCircle, Sparkles } from 'lucide-react';
 import { Destination, Language } from '../../types';
 import { translations } from '../../i18n/translations';
+import { getPathForRoute } from '../../lib/seo';
 
 interface BudgetCalculatorProps {
   destinations: Destination[];
@@ -136,7 +137,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
             <select
               value={selectedSlug}
               onChange={(e) => setSelectedSlug(e.target.value)}
-              className="w-full px-4 py-3 bg-[#FAF8F3] border border-[#1C2230]/20 rounded-lg text-sm text-[#16283F] font-medium focus:border-[#B8923B] focus:outline-none cursor-pointer"
+              className="w-full min-w-0 max-w-full px-3.5 sm:px-4 py-3 bg-[#FAF8F3] border border-[#1C2230]/20 rounded-lg text-sm text-[#16283F] font-medium focus:border-[#B8923B] focus:outline-none cursor-pointer"
             >
               {destinations.map((d) => (
                 <option key={d.slug} value={d.slug}>
@@ -310,7 +311,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
 
           <div className="mb-6 pb-6 border-b border-white/15">
             <span className="text-xs text-white/70 block mb-1">{t.totalCost}</span>
-            <div className="font-editorial text-4xl sm:text-5xl font-medium tracking-tight text-white mb-2">
+            <div className="font-editorial text-3xl sm:text-5xl font-medium tracking-tight text-white mb-2 tabular-nums break-words">
               R$ {budget.grandTotal.toLocaleString(locale)}
             </div>
 
@@ -365,42 +366,42 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
 
             {/* List breakdown */}
             <div className="space-y-2 text-xs">
-              <div className="flex justify-between items-center text-white/90">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#B8923B]" />
-                  {t.lodging} ({budget.percentages.lodging}%)
+              <div className="flex justify-between items-center gap-2 text-white/90">
+                <span className="flex items-center gap-1.5 min-w-0">
+                  <span className="w-2 h-2 rounded-full bg-[#B8923B] shrink-0" />
+                  <span className="truncate">{t.lodging} ({budget.percentages.lodging}%)</span>
                 </span>
-                <span className="font-mono tabular-nums">R$ {budget.totalLodging.toLocaleString(locale)}</span>
+                <span className="font-mono tabular-nums shrink-0">R$ {budget.totalLodging.toLocaleString(locale)}</span>
               </div>
-              <div className="flex justify-between items-center text-white/90">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  {t.dining} ({budget.percentages.dining}%)
+              <div className="flex justify-between items-center gap-2 text-white/90">
+                <span className="flex items-center gap-1.5 min-w-0">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                  <span className="truncate">{t.dining} ({budget.percentages.dining}%)</span>
                 </span>
-                <span className="font-mono tabular-nums">R$ {budget.totalDining.toLocaleString(locale)}</span>
+                <span className="font-mono tabular-nums shrink-0">R$ {budget.totalDining.toLocaleString(locale)}</span>
               </div>
-              <div className="flex justify-between items-center text-white/90">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-sky-400" />
-                  {t.transport} ({budget.percentages.transport}%)
+              <div className="flex justify-between items-center gap-2 text-white/90">
+                <span className="flex items-center gap-1.5 min-w-0">
+                  <span className="w-2 h-2 rounded-full bg-sky-400 shrink-0" />
+                  <span className="truncate">{t.transport} ({budget.percentages.transport}%)</span>
                 </span>
-                <span className="font-mono tabular-nums">R$ {budget.totalTransport.toLocaleString(locale)}</span>
+                <span className="font-mono tabular-nums shrink-0">R$ {budget.totalTransport.toLocaleString(locale)}</span>
               </div>
               {includeTours && (
-                <div className="flex justify-between items-center text-white/90">
-                  <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-amber-400" />
-                    {t.tours} ({budget.percentages.tours}%)
+                <div className="flex justify-between items-center gap-2 text-white/90">
+                  <span className="flex items-center gap-1.5 min-w-0">
+                    <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+                    <span className="truncate">{t.tours} ({budget.percentages.tours}%)</span>
                   </span>
-                  <span className="font-mono tabular-nums">R$ {budget.totalTours.toLocaleString(locale)}</span>
+                  <span className="font-mono tabular-nums shrink-0">R$ {budget.totalTours.toLocaleString(locale)}</span>
                 </div>
               )}
-              <div className="flex justify-between items-center text-white/90">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-purple-400" />
-                  {t.extras} ({budget.percentages.extras}%)
+              <div className="flex justify-between items-center gap-2 text-white/90">
+                <span className="flex items-center gap-1.5 min-w-0">
+                  <span className="w-2 h-2 rounded-full bg-purple-400 shrink-0" />
+                  <span className="truncate">{t.extras} ({budget.percentages.extras}%)</span>
                 </span>
-                <span className="font-mono tabular-nums">R$ {budget.totalExtras.toLocaleString(locale)}</span>
+                <span className="font-mono tabular-nums shrink-0">R$ {budget.totalExtras.toLocaleString(locale)}</span>
               </div>
             </div>
           </div>
@@ -428,13 +429,17 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
                 {ui.routeCtaDesc}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={onNavigateToRoute}
-              className="px-6 py-3 bg-[#16283F] text-white text-xs font-semibold rounded-lg hover:bg-[#16283F]/90 transition-colors shadow-xs shrink-0 cursor-pointer"
+            <a
+              href={getPathForRoute('route-calculator', undefined, currentLang)}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigateToRoute();
+              }}
+              className="w-full sm:w-auto px-6 py-3 bg-[#16283F] text-white text-xs font-semibold rounded-lg hover:bg-[#16283F]/90 transition-colors shadow-xs shrink-0 cursor-pointer inline-flex items-center justify-center text-center"
             >
               {ui.openRouteCalcBtn}
-            </button>
+            </a>
           </div>
         </div>
       )}

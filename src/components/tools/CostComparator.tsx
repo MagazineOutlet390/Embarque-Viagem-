@@ -7,6 +7,7 @@ import React, { useState } from 'react';
 import { Scale, Check, ArrowRight, Info, TrendingUp, Sparkles, MapPin } from 'lucide-react';
 import { Destination, Language } from '../../types';
 import { translations } from '../../i18n/translations';
+import { getPathForRoute } from '../../lib/seo';
 
 interface CostComparatorProps {
   destinations: Destination[];
@@ -115,7 +116,7 @@ export const CostComparator: React.FC<CostComparatorProps> = ({
                 </div>
               </div>
 
-              <div className="p-6">
+              <div className="p-5 sm:p-6">
                 <h3 className="font-editorial text-2xl text-[#16283F] mb-1">{dest.name}</h3>
                 <p className="text-xs text-[#1C2230]/70 line-clamp-2 mb-4">
                   {dest.tagline[currentLang]}
@@ -126,7 +127,7 @@ export const CostComparator: React.FC<CostComparatorProps> = ({
                   <span className="text-[11px] uppercase tracking-wider text-[#1C2230]/60 block mb-0.5">
                     {t.dailyPerPerson}
                   </span>
-                  <div className="font-editorial text-3xl font-medium text-[#16283F]">
+                  <div className="font-editorial text-3xl font-medium text-[#16283F] tabular-nums">
                     R$ {dest.costProfile.dailyAverageBRL}
                     <span className="text-xs font-normal text-[#1C2230]/60"> {ui.perDaySuffix}</span>
                   </div>
@@ -135,28 +136,28 @@ export const CostComparator: React.FC<CostComparatorProps> = ({
                 {/* Detailed Metrics Table */}
                 <div className="space-y-3.5 text-xs">
                   <div className="flex justify-between items-center gap-3 pb-2 border-b border-[#1C2230]/10">
-                    <span className="text-[#1C2230]/70">{t.lodgingAverage}</span>
+                    <span className="text-[#1C2230]/70 min-w-0">{t.lodgingAverage}</span>
                     <span className="font-mono tabular-nums font-medium text-[#16283F] shrink-0">
                       R$ {dest.costProfile.lodgingRangeBRL[0]} – {dest.costProfile.lodgingRangeBRL[1]}
                     </span>
                   </div>
 
                   <div className="flex justify-between items-center gap-3 pb-2 border-b border-[#1C2230]/10">
-                    <span className="text-[#1C2230]/70">{t.diningDaily}</span>
+                    <span className="text-[#1C2230]/70 min-w-0">{t.diningDaily}</span>
                     <span className="font-mono tabular-nums font-medium text-[#16283F] shrink-0">
                       R$ {dest.costProfile.diningRangeBRL[0]} – {dest.costProfile.diningRangeBRL[1]}
                     </span>
                   </div>
 
                   <div className="flex justify-between items-center gap-3 pb-2 border-b border-[#1C2230]/10">
-                    <span className="text-[#1C2230]/70">{t.transportLocal}</span>
+                    <span className="text-[#1C2230]/70 min-w-0">{t.transportLocal}</span>
                     <span className="font-mono tabular-nums font-medium text-[#16283F] shrink-0">
                       ~R$ {dest.costProfile.transportDailyBRL}{ui.perDaySuffix}
                     </span>
                   </div>
 
                   <div className="flex justify-between items-center gap-3 pb-2 border-b border-[#1C2230]/10">
-                    <span className="text-[#1C2230]/70">{t.toursAverage}</span>
+                    <span className="text-[#1C2230]/70 min-w-0">{t.toursAverage}</span>
                     <span className="font-mono tabular-nums font-medium text-[#16283F] shrink-0">
                       ~R$ {dest.costProfile.toursDailyBRL}{ui.perDaySuffix}
                     </span>
@@ -175,14 +176,19 @@ export const CostComparator: React.FC<CostComparatorProps> = ({
             </div>
 
             {/* View Full Guide CTA */}
-            <div className="p-6 pt-0">
-              <button
-                onClick={() => onSelectDestination(dest.slug)}
-                className="w-full py-2.5 px-4 bg-[#16283F] text-white text-xs font-semibold rounded-lg hover:bg-[#16283F]/90 transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+            <div className="p-5 sm:p-6 pt-0">
+              <a
+                href={getPathForRoute('destination', dest.slug, currentLang)}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onSelectDestination(dest.slug);
+                }}
+                className="w-full py-2.5 px-4 bg-[#16283F] text-white text-xs font-semibold rounded-lg hover:bg-[#16283F]/90 transition-colors flex items-center justify-center gap-1.5 text-center cursor-pointer shadow-xs"
               >
                 <span>{ui.viewFullGuidePrefix} {dest.name}</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#B8923B]" />
-              </button>
+                <ArrowRight className="w-3.5 h-3.5 text-[#B8923B] shrink-0" />
+              </a>
             </div>
           </div>
         ))}

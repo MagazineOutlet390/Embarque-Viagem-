@@ -14,6 +14,7 @@ interface EditorialArticlesProps {
   currentLang: Language;
   onSelectArticle: (slug: string) => void;
   showAll?: boolean;
+  onViewAll?: () => void;
 }
 
 export const EditorialArticles: React.FC<EditorialArticlesProps> = ({
@@ -21,6 +22,7 @@ export const EditorialArticles: React.FC<EditorialArticlesProps> = ({
   currentLang,
   onSelectArticle,
   showAll = false,
+  onViewAll,
 }) => {
   const t = translations[currentLang];
 
@@ -63,6 +65,28 @@ export const EditorialArticles: React.FC<EditorialArticlesProps> = ({
               {t.sections.editorialSubtitle}
             </p>
           </div>
+          {!showAll && (
+            <a
+              href={getPathForRoute('articles', undefined, currentLang)}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                if (onViewAll) {
+                  e.preventDefault();
+                  onViewAll();
+                }
+              }}
+              className="text-xs font-semibold text-[#16283F] hover:text-[#B8923B] transition-colors inline-flex items-center gap-1.5 shrink-0 self-start md:self-auto"
+            >
+              <span>
+                {currentLang === 'es'
+                  ? 'Ver todas las guías editoriales'
+                  : currentLang === 'en'
+                    ? 'View all travel guides'
+                    : 'Ver todos os guias e roteiros'}
+              </span>
+              <span aria-hidden="true">→</span>
+            </a>
+          )}
         </div>
 
         {/* Tier 1 Showcase: Lead Story (7 cols) + 3 Featured Secondary Stories (5 cols), top-aligned without stretch voids */}
@@ -73,6 +97,7 @@ export const EditorialArticles: React.FC<EditorialArticlesProps> = ({
               <a
                 href={leadHref}
                 onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                   e.preventDefault();
                   onSelectArticle(leadSlug);
                 }}
@@ -159,6 +184,7 @@ export const EditorialArticles: React.FC<EditorialArticlesProps> = ({
                   <a
                     href={artHref}
                     onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                       e.preventDefault();
                       onSelectArticle(artSlug);
                     }}
@@ -222,6 +248,7 @@ export const EditorialArticles: React.FC<EditorialArticlesProps> = ({
                     <a
                       href={artHref}
                       onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                         e.preventDefault();
                         onSelectArticle(artSlug);
                       }}

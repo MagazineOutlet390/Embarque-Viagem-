@@ -7,6 +7,7 @@ import React, { useState } from 'react';
 import { Menu, X, Globe } from 'lucide-react';
 import { translations } from '../../i18n/translations';
 import { Language } from '../../types';
+import { getPathForRoute } from '../../lib/seo';
 
 interface HeaderProps {
   currentLang: Language;
@@ -32,82 +33,116 @@ export const Header: React.FC<HeaderProps> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleAnchorNav = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    view: string,
+    slug?: string
+  ) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    handleNav(view, slug);
+  };
+
   const languages: { code: Language; label: string; flag: string }[] = [
     { code: 'pt', label: 'Português (BR)', flag: '🇧🇷' },
     { code: 'es', label: 'Español (América)', flag: '🇦🇷' },
     { code: 'en', label: 'English (US)', flag: '🇺🇸' },
   ];
 
+  const homeHref = getPathForRoute('home', undefined, currentLang);
+  const destinationsHref = getPathForRoute('destinations', undefined, currentLang);
+  const articlesHref = getPathForRoute('articles', undefined, currentLang);
+  const calculatorHref = getPathForRoute('calculator', undefined, currentLang);
+  const routeCalcHref = getPathForRoute('route-calculator', undefined, currentLang);
+  const comparatorHref = getPathForRoute('comparator', undefined, currentLang);
+  const profilesHref = getPathForRoute('profiles', undefined, currentLang);
+  const partnersHref = getPathForRoute('partners', undefined, currentLang);
+
   return (
     <header className="sticky top-0 z-50 bg-[#FAF8F3]/95 backdrop-blur-md border-b border-[#1C2230]/10 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4 sm:gap-6">
         {/* Zone 1: Single text element wordmark */}
-        <button
-          onClick={() => handleNav('home')}
+        <a
+          href={homeHref}
+          onClick={(e) => handleAnchorNav(e, 'home')}
           className="text-left group cursor-pointer shrink-0 focus-visible:outline-none"
         >
           <span className="font-editorial text-2xl sm:text-3xl tracking-tight text-[#16283F] group-hover:text-[#B8923B] transition-colors whitespace-nowrap">
             Embarque
           </span>
-        </button>
+        </a>
 
         {/* Zone 2: Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-4 xl:gap-7 text-xs xl:text-sm font-medium text-[#1C2230]/80">
-          <button
-            onClick={() => handleNav('destinations')}
+        <nav
+          aria-label={t.homeUi.openMenuAria}
+          className="hidden lg:flex items-center gap-4 xl:gap-7 text-xs xl:text-sm font-medium text-[#1C2230]/80"
+        >
+          <a
+            href={destinationsHref}
+            onClick={(e) => handleAnchorNav(e, 'destinations')}
             className={`cursor-pointer hover:text-[#16283F] transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-              activeView === 'destinations' ? 'border-[#B8923B] text-[#16283F] font-semibold' : 'border-transparent'
+              activeView === 'destinations' || activeView === 'destination'
+                ? 'border-[#B8923B] text-[#16283F] font-semibold'
+                : 'border-transparent'
             }`}
           >
             {t.nav.destinations}
-          </button>
-          <button
-            onClick={() => handleNav('articles')}
+          </a>
+          <a
+            href={articlesHref}
+            onClick={(e) => handleAnchorNav(e, 'articles')}
             className={`cursor-pointer hover:text-[#16283F] transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
-              activeView === 'articles' ? 'border-[#B8923B] text-[#16283F] font-semibold' : 'border-transparent'
+              activeView === 'articles' || activeView === 'article'
+                ? 'border-[#B8923B] text-[#16283F] font-semibold'
+                : 'border-transparent'
             }`}
           >
             {t.nav.guides}
-          </button>
-          <button
-            onClick={() => handleNav('calculator')}
+          </a>
+          <a
+            href={calculatorHref}
+            onClick={(e) => handleAnchorNav(e, 'calculator')}
             className={`cursor-pointer hover:text-[#16283F] transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
               activeView === 'calculator' ? 'border-[#B8923B] text-[#16283F] font-semibold' : 'border-transparent'
             }`}
           >
             {t.nav.calculator}
-          </button>
-          <button
-            onClick={() => handleNav('route-calculator')}
+          </a>
+          <a
+            href={routeCalcHref}
+            onClick={(e) => handleAnchorNav(e, 'route-calculator')}
             className={`cursor-pointer hover:text-[#16283F] transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
               activeView === 'route-calculator' ? 'border-[#B8923B] text-[#16283F] font-semibold' : 'border-transparent'
             }`}
           >
             {t.nav.routeCalculator || 'Calculadora de Rota'}
-          </button>
-          <button
-            onClick={() => handleNav('comparator')}
+          </a>
+          <a
+            href={comparatorHref}
+            onClick={(e) => handleAnchorNav(e, 'comparator')}
             className={`cursor-pointer hover:text-[#16283F] transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
               activeView === 'comparator' ? 'border-[#B8923B] text-[#16283F] font-semibold' : 'border-transparent'
             }`}
           >
             {t.nav.comparator}
-          </button>
-          <button
-            onClick={() => handleNav('profiles')}
+          </a>
+          <a
+            href={profilesHref}
+            onClick={(e) => handleAnchorNav(e, 'profiles')}
             className={`cursor-pointer hover:text-[#16283F] transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
               activeView === 'profiles' ? 'border-[#B8923B] text-[#16283F] font-semibold' : 'border-transparent'
             }`}
           >
             {t.nav.profiles}
-          </button>
+          </a>
         </nav>
 
         {/* Zone 3: Language Picker and Primary CTA */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {/* Language Picker Dropdown */}
           <div className="relative">
             <button
+              type="button"
               onClick={() => setLangDropdownOpen(!langDropdownOpen)}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#16283F] bg-white border border-[#1C2230]/15 rounded-md hover:border-[#B8923B] transition-colors focus-visible:outline-none whitespace-nowrap cursor-pointer shadow-xs"
               aria-label={t.homeUi.selectLangAria}
@@ -127,6 +162,7 @@ export const Header: React.FC<HeaderProps> = ({
                 {languages.map((l) => (
                   <button
                     key={l.code}
+                    type="button"
                     onClick={() => {
                       onSelectLang(l.code);
                       setLangDropdownOpen(false);
@@ -143,16 +179,18 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </div>
 
-          {/* Primary CTA Button */}
-          <button
-            onClick={() => handleNav('calculator')}
+          {/* Primary CTA Link */}
+          <a
+            href={calculatorHref}
+            onClick={(e) => handleAnchorNav(e, 'calculator')}
             className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs font-semibold text-white bg-[#16283F] hover:bg-[#16283F]/90 rounded-md transition-colors shadow-xs whitespace-nowrap cursor-pointer"
           >
             {t.hero.budgetCTA}
-          </button>
+          </a>
 
           {/* Mobile hamburger */}
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="lg:hidden p-2 text-[#16283F] hover:bg-black/5 rounded-md transition-colors"
             aria-label={t.homeUi.openMenuAria}
@@ -164,50 +202,64 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Menu Sheet */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#FAF8F3] border-b border-[#1C2230]/15 px-4 pt-3 pb-6 space-y-3">
+        <div className="lg:hidden bg-[#FAF8F3] border-b border-[#1C2230]/15 px-4 pt-3 pb-6 space-y-3 max-h-[calc(100vh-5rem)] overflow-y-auto">
           <nav className="flex flex-col space-y-2 text-base font-medium text-[#1C2230]">
-            <button
-              onClick={() => handleNav('destinations')}
+            <a
+              href={destinationsHref}
+              onClick={(e) => handleAnchorNav(e, 'destinations')}
               className="text-left py-2 px-2 hover:bg-white rounded-md transition-colors"
             >
               {t.nav.destinations}
-            </button>
-            <button
-              onClick={() => handleNav('articles')}
+            </a>
+            <a
+              href={articlesHref}
+              onClick={(e) => handleAnchorNav(e, 'articles')}
               className="text-left py-2 px-2 hover:bg-white rounded-md transition-colors"
             >
               {t.nav.guides}
-            </button>
-            <button
-              onClick={() => handleNav('calculator')}
+            </a>
+            <a
+              href={calculatorHref}
+              onClick={(e) => handleAnchorNav(e, 'calculator')}
               className="text-left py-2 px-2 hover:bg-white rounded-md transition-colors font-semibold text-[#16283F]"
             >
               {t.nav.calculator}
-            </button>
-            <button
-              onClick={() => handleNav('route-calculator')}
+            </a>
+            <a
+              href={routeCalcHref}
+              onClick={(e) => handleAnchorNav(e, 'route-calculator')}
               className="text-left py-2 px-2 hover:bg-white rounded-md transition-colors font-semibold text-[#16283F]"
             >
               {t.nav.routeCalculator || 'Calculadora de Rota'}
-            </button>
-            <button
-              onClick={() => handleNav('comparator')}
+            </a>
+            <a
+              href={comparatorHref}
+              onClick={(e) => handleAnchorNav(e, 'comparator')}
               className="text-left py-2 px-2 hover:bg-white rounded-md transition-colors"
             >
               {t.nav.comparator}
-            </button>
-            <button
-              onClick={() => handleNav('profiles')}
+            </a>
+            <a
+              href={profilesHref}
+              onClick={(e) => handleAnchorNav(e, 'profiles')}
               className="text-left py-2 px-2 hover:bg-white rounded-md transition-colors"
             >
               {t.nav.profiles}
-            </button>
-            <button
-              onClick={() => handleNav('partners')}
+            </a>
+            <a
+              href={getPathForRoute('about', undefined, currentLang)}
+              onClick={(e) => handleAnchorNav(e, 'about')}
+              className="text-left py-2 px-2 hover:bg-white rounded-md transition-colors text-sm text-[#1C2230]/80"
+            >
+              {t.nav.about}
+            </a>
+            <a
+              href={partnersHref}
+              onClick={(e) => handleAnchorNav(e, 'partners')}
               className="text-left py-2 px-2 hover:bg-white rounded-md transition-colors text-sm text-[#1C2230]/70"
             >
               {t.nav.partners}
-            </button>
+            </a>
           </nav>
 
           <div className="pt-3 border-t border-[#1C2230]/10 flex items-center justify-between">

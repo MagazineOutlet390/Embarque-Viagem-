@@ -19,32 +19,82 @@ import {
 } from 'lucide-react';
 import { Article, Destination, Language, PartnerOffer } from '../../types';
 import { translations } from '../../i18n/translations';
+import { getArticleSlugForLang, getPathForRoute } from '../../lib/seo';
 
 interface DestinationDetailProps {
   destination: Destination;
+  allDestinations?: Destination[];
   currentLang: Language;
   relatedArticles: Article[];
   offers: PartnerOffer[];
   onBack: () => void;
   onSelectArticle: (slug: string) => void;
   onOpenCalculator: (slug: string) => void;
+  onSelectDestination?: (slug: string) => void;
+  onNavigate?: (view: string, slug?: string) => void;
 }
 
 export const DestinationDetail: React.FC<DestinationDetailProps> = ({
   destination,
+  allDestinations = [],
   currentLang,
   relatedArticles,
   offers,
   onBack,
   onSelectArticle,
   onOpenCalculator,
+  onSelectDestination,
+  onNavigate,
 }) => {
   const t = translations[currentLang].destination;
   const ui = translations[currentLang].homeUi;
+  const eui = translations[currentLang].editorialUi;
+  const nav = translations[currentLang].nav;
+
+  const homeHref = getPathForRoute('home', undefined, currentLang);
+  const destinationsHref = getPathForRoute('destinations', undefined, currentLang);
+  const calculatorHref = getPathForRoute('calculator', undefined, currentLang);
+  const routeCalcHref = getPathForRoute('route-calculator', undefined, currentLang);
+  const comparatorHref = getPathForRoute('comparator', undefined, currentLang);
 
   const destOffers = offers.filter(
     (o) => !o.destinationSlug || o.destinationSlug === destination.slug
   );
+
+  // Contextual regional cluster: sibling destinations in the same state/region first, then complementary coastal hubs
+  const regionalDestinations = [
+    ...allDestinations.filter(
+      (d) => d.slug !== destination.slug && d.priorityRegion === destination.priorityRegion
+    ),
+    ...allDestinations.filter(
+      (d) => d.slug !== destination.slug && d.priorityRegion !== destination.priorityRegion
+    ),
+  ].slice(0, 4);
+
+  const clusterLabels =
+    currentLang === 'es'
+      ? {
+          kicker: 'Explora la región',
+          heading: 'Destinos cercanos y planificación',
+          compareCta: 'Comparar costos entre destinos',
+          routeCta: 'Calcular ruta y combustible',
+          allDestCta: 'Ver todos los destinos',
+        }
+      : currentLang === 'en'
+        ? {
+            kicker: 'Explore the region',
+            heading: 'Nearby destinations & trip planning',
+            compareCta: 'Compare destination costs',
+            routeCta: 'Calculate route & fuel',
+            allDestCta: 'View all destinations',
+          }
+        : {
+            kicker: 'Explore a região',
+            heading: 'Destinos próximos e planejamento',
+            compareCta: 'Comparar custos entre destinos',
+            routeCta: 'Calcular rota e combustível',
+            allDestCta: 'Ver todos os destinos',
+          };
 
   return (
     <article className="min-h-screen pb-24">
@@ -65,13 +115,50 @@ export const DestinationDetail: React.FC<DestinationDetailProps> = ({
         <div className="absolute inset-0 bg-gradient-to-t from-[#16283F] via-[#16283F]/60 to-transparent" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 w-full text-white">
-          <button
-            onClick={onBack}
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-4 flex flex-wrap items-center gap-2 text-xs text-white/75"
+          >
+            <a
+              href={homeHref}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                if (onNavigate) onNavigate('home');
+                else onBack();
+              }}
+              className="hover:text-[#B8923B] transition-colors"
+            >
+              {eui.homeBreadcrumb}
+            </a>
+            <span aria-hidden="true">›</span>
+            <a
+              href={destinationsHref}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onBack();
+              }}
+              className="hover:text-[#B8923B] transition-colors"
+            >
+              {nav.destinations}
+            </a>
+            <span aria-hidden="true">›</span>
+            <span className="text-white font-medium">{destination.name}</span>
+          </nav>
+
+          <a
+            href={destinationsHref}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              onBack();
+            }}
             className="mb-6 inline-flex items-center gap-1.5 text-xs text-white/80 hover:text-white uppercase tracking-widest font-semibold transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-[#B8923B]" />
             <span>{t.backToDestinations}</span>
-          </button>
+          </a>
 
           <div className="text-xs uppercase tracking-widest text-[#B8923B] font-semibold mb-2">
             {destination.country} · {destination.state} · {destination.region}
@@ -159,37 +246,127 @@ export const DestinationDetail: React.FC<DestinationDetailProps> = ({
                   {t.relatedArticles}
                 </h2>
                 <div className="space-y-4">
-                  {relatedArticles.map((art) => (
-                    <div
-                      key={art.id}
-                      onClick={() => onSelectArticle(art.slug)}
-                      className="bg-white rounded-xl p-4 sm:p-5 border border-[#1C2230]/10 hover:border-[#B8923B]/60 transition-all flex flex-col sm:flex-row gap-4 items-center cursor-pointer group shadow-xs"
-                    >
-                      <img
-                        src={art.coverImage}
-                        alt={art.title[currentLang]}
-                        className="w-full sm:w-32 h-24 object-cover rounded-lg shrink-0"
-                        referrerPolicy="no-referrer"
-                        onError={(e) => {
-                          const el = e.currentTarget;
-                          if (!el.src.endsWith('/images/hero_coast.jpg')) {
-                            el.src = '/images/hero_coast.jpg';
-                          }
+                  {relatedArticles.map((art) => {
+                    const artSlug = getArticleSlugForLang(art, currentLang);
+                    const artHref = getPathForRoute('article', artSlug, currentLang, art);
+                    return (
+                      <a
+                        key={art.id}
+                        href={artHref}
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                          e.preventDefault();
+                          onSelectArticle(artSlug);
                         }}
-                      />
-                      <div className="flex-1">
-                        <span className="text-[11px] uppercase tracking-wider text-[#B8923B] font-semibold">
-                          {art.category} · {art.readTimeMinutes} min
-                        </span>
-                        <h4 className="font-editorial text-lg text-[#16283F] group-hover:text-[#B8923B] transition-colors leading-snug mb-1">
-                          {art.title[currentLang]}
-                        </h4>
-                        <p className="text-xs text-[#1C2230]/70 line-clamp-2">
-                          {art.excerpt[currentLang]}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
+                        className="bg-white rounded-xl p-4 sm:p-5 border border-[#1C2230]/10 hover:border-[#B8923B]/60 transition-all flex flex-col sm:flex-row gap-4 items-center cursor-pointer group shadow-xs"
+                      >
+                        <img
+                          src={art.coverImage}
+                          alt={art.title[currentLang]}
+                          className="w-full sm:w-32 h-24 object-cover rounded-lg shrink-0"
+                          referrerPolicy="no-referrer"
+                          onError={(e) => {
+                            const el = e.currentTarget;
+                            if (!el.src.endsWith('/images/hero_coast.jpg')) {
+                              el.src = '/images/hero_coast.jpg';
+                            }
+                          }}
+                        />
+                        <div className="flex-1 min-w-0">
+                          <span className="text-[11px] uppercase tracking-wider text-[#B8923B] font-semibold">
+                            {art.category} · {art.readTimeMinutes} min
+                          </span>
+                          <h3 className="font-editorial text-lg text-[#16283F] group-hover:text-[#B8923B] transition-colors leading-snug mb-1">
+                            {art.title[currentLang]}
+                          </h3>
+                          <p className="text-xs text-[#1C2230]/70 line-clamp-2">
+                            {art.excerpt[currentLang]}
+                          </p>
+                        </div>
+                      </a>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
+            {/* Regional Destination Hub & Planning Cluster */}
+            {regionalDestinations.length > 0 && (
+              <section className="pt-8 border-t border-[#1C2230]/10 space-y-6">
+                <div>
+                  <span className="text-xs uppercase tracking-widest text-[#B8923B] font-semibold block mb-1">
+                    {clusterLabels.kicker}
+                  </span>
+                  <h2 className="font-editorial text-2xl sm:text-3xl text-[#16283F]">
+                    {clusterLabels.heading}
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {regionalDestinations.map((sib) => {
+                    const sibHref = getPathForRoute('destination', sib.slug, currentLang);
+                    return (
+                      <a
+                        key={sib.slug}
+                        href={sibHref}
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                          e.preventDefault();
+                          if (onSelectDestination) onSelectDestination(sib.slug);
+                          else if (onNavigate) onNavigate('destination', sib.slug);
+                        }}
+                        className="p-4 bg-white rounded-xl border border-[#1C2230]/10 hover:border-[#B8923B]/60 transition-colors shadow-xs group flex flex-col justify-between gap-2"
+                      >
+                        <div>
+                          <span className="text-[11px] uppercase tracking-wider text-[#B8923B] font-semibold block mb-0.5">
+                            {sib.state} · {sib.region}
+                          </span>
+                          <h3 className="font-editorial text-lg text-[#16283F] group-hover:text-[#B8923B] transition-colors">
+                            {sib.name}
+                          </h3>
+                          <p className="text-xs text-[#1C2230]/70 line-clamp-2 mt-1">
+                            {sib.tagline[currentLang]}
+                          </p>
+                        </div>
+                      </a>
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1 text-xs font-semibold">
+                  <a
+                    href={comparatorHref}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                      e.preventDefault();
+                      onNavigate?.('comparator');
+                    }}
+                    className="px-3.5 py-2 rounded-lg bg-white border border-[#1C2230]/15 text-[#16283F] hover:border-[#B8923B] transition-colors"
+                  >
+                    {clusterLabels.compareCta} →
+                  </a>
+                  <a
+                    href={routeCalcHref}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                      e.preventDefault();
+                      onNavigate?.('route-calculator');
+                    }}
+                    className="px-3.5 py-2 rounded-lg bg-white border border-[#1C2230]/15 text-[#16283F] hover:border-[#B8923B] transition-colors"
+                  >
+                    {clusterLabels.routeCta} →
+                  </a>
+                  <a
+                    href={destinationsHref}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                      e.preventDefault();
+                      onBack();
+                    }}
+                    className="px-3.5 py-2 rounded-lg bg-[#FAF8F3] border border-[#1C2230]/15 text-[#16283F] hover:border-[#B8923B] transition-colors"
+                  >
+                    {clusterLabels.allDestCta} →
+                  </a>
                 </div>
               </section>
             )}
@@ -202,7 +379,7 @@ export const DestinationDetail: React.FC<DestinationDetailProps> = ({
               <span className="text-xs uppercase tracking-widest text-[#B8923B] font-semibold block mb-1">
                 {t.costsOverview}
               </span>
-              <div className="font-editorial text-4xl font-medium text-white mb-1">
+              <div className="font-editorial text-4xl font-medium text-white mb-1 tabular-nums">
                 R$ {destination.costProfile.dailyAverageBRL}
                 <span className="text-xs font-normal text-white/60"> {ui.perDayPerson}</span>
               </div>
@@ -211,32 +388,37 @@ export const DestinationDetail: React.FC<DestinationDetailProps> = ({
               </p>
 
               <div className="space-y-3 text-xs border-t border-white/10 pt-4 mb-6">
-                <div className="flex justify-between items-center text-white/90">
+                <div className="flex justify-between items-center gap-2 text-white/90">
                   <span className="flex items-center gap-1.5 text-white/70">
-                    <Hotel className="w-3.5 h-3.5 text-[#B8923B]" />
+                    <Hotel className="w-3.5 h-3.5 text-[#B8923B] shrink-0" />
                     {t.lodgingRange}:
                   </span>
-                  <span className="font-mono font-medium">
+                  <span className="font-mono tabular-nums font-medium shrink-0">
                     R$ {destination.costProfile.lodgingRangeBRL[0]} - {destination.costProfile.lodgingRangeBRL[1]}
                   </span>
                 </div>
-                <div className="flex justify-between items-center text-white/90">
+                <div className="flex justify-between items-center gap-2 text-white/90">
                   <span className="flex items-center gap-1.5 text-white/70">
-                    <Utensils className="w-3.5 h-3.5 text-[#B8923B]" />
+                    <Utensils className="w-3.5 h-3.5 text-[#B8923B] shrink-0" />
                     {t.diningRange}:
                   </span>
-                  <span className="font-mono font-medium">
+                  <span className="font-mono tabular-nums font-medium shrink-0">
                     R$ {destination.costProfile.diningRangeBRL[0]} - {destination.costProfile.diningRangeBRL[1]}
                   </span>
                 </div>
               </div>
 
-              <button
-                onClick={() => onOpenCalculator(destination.slug)}
-                className="w-full py-3 bg-[#B8923B] hover:bg-[#B8923B]/90 text-[#16283F] font-semibold text-xs rounded-lg transition-colors cursor-pointer shadow-xs"
+              <a
+                href={calculatorHref}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onOpenCalculator(destination.slug);
+                }}
+                className="w-full py-3 bg-[#B8923B] hover:bg-[#B8923B]/90 text-[#16283F] font-semibold text-xs rounded-lg transition-colors cursor-pointer shadow-xs block text-center"
               >
                 {ui.simulateCityBtn}
-              </button>
+              </a>
             </div>
 
             {/* Verified Partner Offers */}

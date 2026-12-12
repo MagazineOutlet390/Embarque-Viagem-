@@ -79,6 +79,7 @@ export const InstitutionalView: React.FC<InstitutionalViewProps> = ({
             <a
               href={getPathForRoute('author', 'wesley-vieira', currentLang)}
               onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                 e.preventDefault();
                 onNavigate('author', 'wesley-vieira');
               }}
@@ -86,6 +87,38 @@ export const InstitutionalView: React.FC<InstitutionalViewProps> = ({
             >
               {t.authorUi.viewProfileBtn} →
             </a>
+          </div>
+
+          <div className="p-6 bg-[#F5F0E8] rounded-xl border border-[#1C2230]/10 space-y-4">
+            <span className="text-xs uppercase tracking-widest text-[#B8923B] font-semibold block">
+              {currentLang === 'es'
+                ? 'Explora el portal'
+                : currentLang === 'en'
+                  ? 'Explore the portal'
+                  : 'Explore o portal'}
+            </span>
+            <div className="flex flex-wrap gap-3 text-xs font-semibold">
+              {[
+                { view: 'destinations', label: t.nav.destinations },
+                { view: 'articles', label: t.nav.guides },
+                { view: 'calculator', label: t.nav.calculator },
+                { view: 'route-calculator', label: t.nav.routeCalculator },
+                { view: 'comparator', label: t.nav.comparator },
+              ].map((item) => (
+                <a
+                  key={item.view}
+                  href={getPathForRoute(item.view, undefined, currentLang)}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onNavigate(item.view);
+                  }}
+                  className="px-3.5 py-2 bg-white border border-[#1C2230]/15 rounded-md text-[#16283F] hover:border-[#B8923B] transition-colors"
+                >
+                  {item.label} →
+                </a>
+              ))}
+            </div>
           </div>
         </article>
       )}

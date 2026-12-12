@@ -193,9 +193,11 @@ export default function App({ initialPathname }: AppProps = {}) {
       article: selectedArticle,
       author: selectedAuthor,
       destination: selectedDestination,
+      articles,
+      destinations,
     });
     trackPageView({ language: currentLang });
-  }, [currentLang, activeView, activeSlug, selectedArticle, selectedAuthor, selectedDestination]);
+  }, [currentLang, activeView, activeSlug, selectedArticle, selectedAuthor, selectedDestination, articles, destinations]);
 
   const handleConsentUpdated = (granted: boolean) => {
     if (granted) {
@@ -245,6 +247,7 @@ export default function App({ initialPathname }: AppProps = {}) {
               articles={articles}
               currentLang={currentLang}
               onSelectArticle={(slug) => handleNavigate('article', slug)}
+              onViewAll={() => handleNavigate('articles')}
             />
 
             {/* 4. Traveller Profiles */}
@@ -283,12 +286,17 @@ export default function App({ initialPathname }: AppProps = {}) {
                         {translations[currentLang].sections.budgetToolDesc}
                       </p>
                     </div>
-                    <button
-                      onClick={() => handleNavigate('calculator')}
-                      className="w-full py-3 bg-[#16283F] text-white font-semibold text-xs rounded-lg hover:bg-[#16283F]/90 transition-colors shadow-xs cursor-pointer"
+                    <a
+                      href={getPathForRoute('calculator', undefined, currentLang)}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                        e.preventDefault();
+                        handleNavigate('calculator');
+                      }}
+                      className="w-full py-3 bg-[#16283F] text-white font-semibold text-xs rounded-lg hover:bg-[#16283F]/90 transition-colors shadow-xs cursor-pointer block text-center"
                     >
                       {translations[currentLang].sections.openCalculator} →
-                    </button>
+                    </a>
                   </div>
 
                   {/* Route & Fuel Calculator Teaser */}
@@ -304,12 +312,17 @@ export default function App({ initialPathname }: AppProps = {}) {
                         {translations[currentLang].routeCalculator.subtitle}
                       </p>
                     </div>
-                    <button
-                      onClick={() => handleNavigate('route-calculator')}
-                      className="w-full py-3 bg-[#16283F] text-white font-semibold text-xs rounded-lg hover:bg-[#16283F]/90 transition-colors shadow-xs cursor-pointer"
+                    <a
+                      href={getPathForRoute('route-calculator', undefined, currentLang)}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                        e.preventDefault();
+                        handleNavigate('route-calculator');
+                      }}
+                      className="w-full py-3 bg-[#16283F] text-white font-semibold text-xs rounded-lg hover:bg-[#16283F]/90 transition-colors shadow-xs cursor-pointer block text-center"
                     >
                       {translations[currentLang].homeUi.routeToolBtn} →
-                    </button>
+                    </a>
                   </div>
 
                   {/* Destination Comparator Teaser */}
@@ -325,12 +338,17 @@ export default function App({ initialPathname }: AppProps = {}) {
                         {translations[currentLang].sections.comparatorToolDesc}
                       </p>
                     </div>
-                    <button
-                      onClick={() => handleNavigate('comparator')}
-                      className="w-full py-3 bg-white border border-[#1C2230]/20 text-[#16283F] font-semibold text-xs rounded-lg hover:border-[#B8923B] transition-colors shadow-xs cursor-pointer"
+                    <a
+                      href={getPathForRoute('comparator', undefined, currentLang)}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                        e.preventDefault();
+                        handleNavigate('comparator');
+                      }}
+                      className="w-full py-3 bg-white border border-[#1C2230]/20 text-[#16283F] font-semibold text-xs rounded-lg hover:border-[#B8923B] transition-colors shadow-xs cursor-pointer block text-center"
                     >
                       {translations[currentLang].sections.openComparator} →
-                    </button>
+                    </a>
                   </div>
                 </div>
               </div>
@@ -362,22 +380,45 @@ export default function App({ initialPathname }: AppProps = {}) {
         )}
 
         {/* SINGLE DESTINATION GUIDE VIEW */}
-        {activeView === 'destination' && selectedDestination && (
-          <DestinationDetail
-            destination={selectedDestination}
-            currentLang={currentLang}
-            relatedArticles={articles.filter(
-              (a) =>
-                a.destinationSlug === selectedDestination.slug &&
-                a.editorialStatus !== 'legacy_review' &&
-                a.editorialStatus !== 'draft'
-            )}
-            offers={offers}
-            onBack={() => handleNavigate('destinations')}
-            onSelectArticle={(slug) => handleNavigate('article', slug)}
-            onOpenCalculator={(slug) => handleNavigate('calculator', slug)}
-          />
-        )}
+        {activeView === 'destination' && selectedDestination && (() => {
+          const directDestArticles = articles.filter(
+            (a) =>
+              a.destinationSlug === selectedDestination.slug &&
+              a.editorialStatus !== 'legacy_review' &&
+              a.editorialStatus !== 'draft'
+          );
+          const regionalDestSlugs = new Set(
+            destinations
+              .filter((d) => d.priorityRegion === selectedDestination.priorityRegion)
+              .map((d) => d.slug)
+          );
+          const destinationArticles =
+            directDestArticles.length > 0
+              ? directDestArticles
+              : articles
+                  .filter(
+                    (a) =>
+                      Boolean(a.destinationSlug) &&
+                      regionalDestSlugs.has(a.destinationSlug!) &&
+                      a.editorialStatus !== 'legacy_review' &&
+                      a.editorialStatus !== 'draft'
+                  )
+                  .slice(0, 3);
+          return (
+            <DestinationDetail
+              destination={selectedDestination}
+              allDestinations={destinations}
+              currentLang={currentLang}
+              relatedArticles={destinationArticles}
+              offers={offers}
+              onBack={() => handleNavigate('destinations')}
+              onSelectArticle={(slug) => handleNavigate('article', slug)}
+              onOpenCalculator={(slug) => handleNavigate('calculator', slug)}
+              onSelectDestination={(slug) => handleNavigate('destination', slug)}
+              onNavigate={handleNavigate}
+            />
+          );
+        })()}
 
         {/* ARTICLES ARCHIVE VIEW */}
         {activeView === 'articles' && (
@@ -426,6 +467,7 @@ export default function App({ initialPathname }: AppProps = {}) {
             currentLang={currentLang}
             onBack={() => handleNavigate('home')}
             onSelectArticle={(slug) => handleNavigate('article', slug)}
+            onNavigate={handleNavigate}
           />
         )}
 

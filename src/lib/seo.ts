@@ -14,7 +14,47 @@ interface SeoContext {
   article?: Article;
   author?: Author;
   destination?: Destination;
+  articles?: Article[];
+  destinations?: Destination[];
 }
+
+const DESTINATION_SEO_TITLES: Record<string, Record<Language, string>> = {
+  bombinhas: {
+    pt: 'Bombinhas (SC): Praias, Mergulho e Guia de Viagem | Embarque',
+    es: 'Bombinhas, Brasil: Playas, Buceo y Guía de Viaje | Embarque',
+    en: 'Bombinhas, Brazil: Beaches, Diving & Travel Guide | Embarque',
+  },
+  florianopolis: {
+    pt: 'Florianópolis (SC): Praias, Roteiros e Turismo | Embarque',
+    es: 'Florianópolis, Brasil: Playas y Guía de Viaje | Embarque',
+    en: 'Florianópolis, Brazil: Beaches & Travel Guide | Embarque',
+  },
+  itapema: {
+    pt: 'Itapema (SC): Praias, Meia Praia e Guia de Viagem | Embarque',
+    es: 'Itapema, Brasil: Playas y Guía de Turismo | Embarque',
+    en: 'Itapema, Brazil: Beaches & Coastal Travel Guide | Embarque',
+  },
+  'porto-belo': {
+    pt: 'Porto Belo (SC): Ilha, Praias e Guia de Viagem | Embarque',
+    es: 'Porto Belo, Brasil: Isla, Playas y Guía de Viaje | Embarque',
+    en: 'Porto Belo, Brazil: Island, Bays & Travel Guide | Embarque',
+  },
+  'balneario-camboriu': {
+    pt: 'Balneário Camboriú (SC): Praias e Guia de Viagem | Embarque',
+    es: 'Balneário Camboriú: Playas y Guía de Viaje | Embarque',
+    en: 'Balneário Camboriú: Beaches & Travel Guide | Embarque',
+  },
+  buzios: {
+    pt: 'Armação dos Búzios (RJ): Praias e Guia de Viagem | Embarque',
+    es: 'Armação dos Búzios: Playas y Guía de Viaje | Embarque',
+    en: 'Armação dos Búzios: Beaches & Travel Guide | Embarque',
+  },
+  'angra-dos-reis': {
+    pt: 'Angra dos Reis e Ilha Grande: Guia e Praias | Embarque',
+    es: 'Angra dos Reis e Ilha Grande: Guía de Viaje | Embarque',
+    en: 'Angra dos Reis & Ilha Grande: Travel Guide | Embarque',
+  },
+};
 
 const HOME_TITLES: Record<Language, string> = {
   pt: 'Embarque | Destinos, Roteiros e Dicas de Viagem',
@@ -28,10 +68,10 @@ const HOME_DESCRIPTIONS: Record<Language, string> = {
   en: 'Discover destinations across Brazil and beyond with editorial guides, itineraries, beaches, and travel planning tools.',
 };
 
-const BREADCRUMB_LABELS: Record<Language, { home: string; blog: string; author: string; destinations: string }> = {
-  pt: { home: 'Início', blog: 'Blog', author: 'Autoria Editorial', destinations: 'Destinos' },
-  es: { home: 'Inicio', blog: 'Blog', author: 'Autoría Editorial', destinations: 'Destinos' },
-  en: { home: 'Home', blog: 'Blog', author: 'Editorial Author', destinations: 'Destinations' },
+const BREADCRUMB_LABELS: Record<Language, { home: string; blog: string; author: string; destinations: string; about: string }> = {
+  pt: { home: 'Início', blog: 'Blog', author: 'Autoria Editorial', destinations: 'Destinos', about: 'Sobre' },
+  es: { home: 'Inicio', blog: 'Blog', author: 'Autoría Editorial', destinations: 'Destinos', about: 'Nosotros' },
+  en: { home: 'Home', blog: 'Blog', author: 'Editorial Author', destinations: 'Destinations', about: 'About' },
 };
 
 const INSTITUTIONAL_OG_IMAGE_ALT: Record<Language, string> = {
@@ -347,9 +387,10 @@ const NOT_FOUND_TITLES: Record<Language, string> = {
 };
 
 export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
-  const { activeView, activeSlug, currentLang, article, author, destination } = ctx;
+  const { activeView, activeSlug, currentLang, article, author, destination, articles = [], destinations = [] } = ctx;
   const t = translations[currentLang];
   const labels = BREADCRUMB_LABELS[currentLang];
+  const base = resolveActiveBaseUrl();
 
   const isMissingEntity =
     activeView === 'not-found' ||
@@ -394,12 +435,39 @@ export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
       : resolveCanonicalUrl(relativePath);
   const homeUrl = resolveCanonicalUrl(getPathForRoute('home', undefined, currentLang));
   const blogUrl = resolveCanonicalUrl(getPathForRoute('articles', undefined, currentLang));
+  const destinationsUrl = resolveCanonicalUrl(getPathForRoute('destinations', undefined, currentLang));
+  const aboutUrl = resolveCanonicalUrl(getPathForRoute('about', undefined, currentLang));
 
-  const publisherOrg: Record<string, any> = {
+  const orgId = base ? `${base}/#organization` : undefined;
+  const websiteId = base ? `${base}/#website` : undefined;
+  const orgLogoUrl = resolveOgImageUrl('/og-image.jpg');
+
+  const organizationEntity: Record<string, any> = {
     '@type': 'Organization',
+    ...(orgId ? { '@id': orgId } : {}),
     name: SITE_CONFIG.brandName,
-    ...(homeUrl ? { url: homeUrl } : {}),
+    ...(base || homeUrl ? { url: base || homeUrl } : {}),
+    ...(orgLogoUrl
+      ? {
+          logo: {
+            '@type': 'ImageObject',
+            url: orgLogoUrl,
+            width: 1200,
+            height: 630,
+          },
+        }
+      : {}),
   };
+
+  const publisherRef: Record<string, any> = orgId
+    ? { '@id': orgId }
+    : {
+        '@type': 'Organization',
+        name: SITE_CONFIG.brandName,
+        ...(homeUrl ? { url: homeUrl } : {}),
+      };
+
+  const websiteRef = websiteId ? { '@id': websiteId } : undefined;
 
   if (isMissingEntity) {
     title = NOT_FOUND_TITLES[currentLang];
@@ -465,6 +533,7 @@ export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
 
       const blogPosting: Record<string, any> = {
         '@type': 'BlogPosting',
+        ...(canonicalUrl ? { '@id': `${canonicalUrl}#article` } : {}),
         headline: article.title[currentLang],
         description: seoDesc,
         datePublished: article.publishedAt,
@@ -473,7 +542,8 @@ export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
         ...(jsonLdImage ? { image: [jsonLdImage] } : {}),
         author: authorPerson,
         ...(reviewerPerson ? { reviewedBy: reviewerPerson } : {}),
-        publisher: publisherOrg,
+        publisher: publisherRef,
+        ...(websiteRef ? { isPartOf: websiteRef } : {}),
         ...(canonicalUrl
           ? { mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl }, url: canonicalUrl }
           : {}),
@@ -505,7 +575,7 @@ export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
 
       structuredData = {
         '@context': 'https://schema.org',
-        '@graph': [blogPosting, breadcrumbList],
+        '@graph': [organizationEntity, blogPosting, breadcrumbList],
       };
     }
   } else if (activeView === 'author' && author) {
@@ -520,11 +590,12 @@ export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
     const authorSameAs = [author.socialLinks?.linkedin, author.socialLinks?.instagram].filter(Boolean) as string[];
     const personEntity: Record<string, any> = {
       '@type': 'Person',
+      ...(canonicalUrl ? { '@id': `${canonicalUrl}#person` } : {}),
       name: author.name,
       jobTitle: author.role[currentLang] || author.role.pt,
       description,
       image: authorAvatarUrl,
-      worksFor: publisherOrg,
+      worksFor: publisherRef,
       ...(canonicalUrl ? { url: canonicalUrl } : {}),
       ...(authorSameAs.length > 0 ? { sameAs: authorSameAs } : {}),
     };
@@ -532,65 +603,246 @@ export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
     structuredData = {
       '@context': 'https://schema.org',
       '@graph': [
+        organizationEntity,
         {
           '@type': 'ProfilePage',
+          ...(canonicalUrl ? { '@id': `${canonicalUrl}#webpage`, url: canonicalUrl } : {}),
+          ...(websiteRef ? { isPartOf: websiteRef } : {}),
           mainEntity: personEntity,
           inLanguage: SITE_CONFIG.supportedLocales[currentLang],
-          ...(canonicalUrl ? { url: canonicalUrl } : {}),
         },
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
             { '@type': 'ListItem', position: 1, name: labels.home, ...(homeUrl ? { item: homeUrl } : {}) },
-            { '@type': 'ListItem', position: 2, name: author.name, ...(canonicalUrl ? { item: canonicalUrl } : {}) },
+            { '@type': 'ListItem', position: 2, name: labels.about, ...(aboutUrl ? { item: aboutUrl } : {}) },
+            { '@type': 'ListItem', position: 3, name: author.name, ...(canonicalUrl ? { item: canonicalUrl } : {}) },
           ],
         },
       ],
     };
   } else if (activeView === 'destination' && destination) {
-    title = `${destination.name} (${destination.state}) | Embarque`;
+    title =
+      DESTINATION_SEO_TITLES[destination.slug]?.[currentLang] ||
+      `${destination.name} (${destination.state}) | Embarque`;
     description = destination.tagline[currentLang];
     ogImage = resolveOgImageUrl(`/og/destinations/${destination.slug}.jpg`);
     ogImageAlt = `${destination.name} (${destination.state}) — ${destination.tagline[currentLang]}`;
     const destJsonLdImage = resolveMediaUrl(destination.heroImage);
     structuredData = {
       '@context': 'https://schema.org',
-      '@type': 'TouristDestination',
-      name: destination.name,
-      description: destination.description[currentLang],
-      image: destJsonLdImage,
-      inLanguage: SITE_CONFIG.supportedLocales[currentLang],
-      ...(canonicalUrl ? { url: canonicalUrl } : {}),
+      '@graph': [
+        organizationEntity,
+        {
+          '@type': 'TouristDestination',
+          ...(canonicalUrl ? { '@id': `${canonicalUrl}#destination`, url: canonicalUrl } : {}),
+          name: destination.name,
+          description: destination.description[currentLang],
+          image: destJsonLdImage,
+          inLanguage: SITE_CONFIG.supportedLocales[currentLang],
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: labels.home, ...(homeUrl ? { item: homeUrl } : {}) },
+            { '@type': 'ListItem', position: 2, name: labels.destinations, ...(destinationsUrl ? { item: destinationsUrl } : {}) },
+            { '@type': 'ListItem', position: 3, name: destination.name, ...(canonicalUrl ? { item: canonicalUrl } : {}) },
+          ],
+        },
+      ],
     };
-  } else if (activeView === 'calculator') {
-    title = `${t.calculator.title} | Embarque`;
-    description = t.calculator.subtitle;
-    ogImageAlt = `${t.calculator.title} — Embarque Viagem`;
-  } else if (activeView === 'route-calculator') {
-    title = `${t.routeCalculator.title} | Embarque`;
-    description = t.routeCalculator.subtitle;
-    ogImageAlt = `${t.routeCalculator.title} — Embarque Viagem`;
-  } else if (activeView === 'comparator') {
-    title = `${t.comparator.title} | Embarque`;
-    description = t.comparator.subtitle;
-    ogImageAlt = `${t.comparator.title} — Embarque Viagem`;
+  } else if (activeView === 'calculator' || activeView === 'route-calculator' || activeView === 'comparator') {
+    const toolName =
+      activeView === 'calculator'
+        ? t.calculator.title
+        : activeView === 'route-calculator'
+          ? t.routeCalculator.title
+          : t.comparator.title;
+    const toolDesc =
+      activeView === 'calculator'
+        ? t.calculator.subtitle
+        : activeView === 'route-calculator'
+          ? t.routeCalculator.subtitle
+          : t.comparator.subtitle;
+    title = `${toolName} | Embarque`;
+    description = toolDesc;
+    ogImageAlt = `${toolName} — Embarque Viagem`;
+    structuredData = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        organizationEntity,
+        {
+          '@type': 'WebApplication',
+          ...(canonicalUrl ? { '@id': `${canonicalUrl}#webapp`, url: canonicalUrl } : {}),
+          name: toolName,
+          description: toolDesc,
+          inLanguage: SITE_CONFIG.supportedLocales[currentLang],
+          applicationCategory: 'TravelApplication',
+          operatingSystem: 'Any',
+          browserRequirements: 'Requires JavaScript',
+          isAccessibleForFree: true,
+          publisher: publisherRef,
+          ...(websiteRef ? { isPartOf: websiteRef } : {}),
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: labels.home, ...(homeUrl ? { item: homeUrl } : {}) },
+            { '@type': 'ListItem', position: 2, name: toolName, ...(canonicalUrl ? { item: canonicalUrl } : {}) },
+          ],
+        },
+      ],
+    };
   } else if (activeView === 'articles') {
     title = `${t.sections.editorialArticles} | Embarque`;
     description = t.sections.editorialSubtitle;
     ogImageAlt = `${t.sections.editorialArticles} — Embarque Viagem`;
+
+    const eligibleArticles = articles.filter(
+      (a) =>
+        a.editorialStatus !== 'draft' &&
+        a.editorialStatus !== 'legacy_review' &&
+        (!a.availableLanguages?.length || a.availableLanguages.includes(currentLang))
+    );
+
+    const itemListId = canonicalUrl ? `${canonicalUrl}#itemlist` : undefined;
+    const itemListEntity: Record<string, any> = {
+      '@type': 'ItemList',
+      ...(itemListId ? { '@id': itemListId } : {}),
+      name: t.sections.editorialArticles,
+      numberOfItems: eligibleArticles.length,
+      itemListElement: eligibleArticles.map((item, idx) => {
+        const itemUrl = resolveCanonicalUrl(
+          getPathForRoute('article', getArticleSlugForLang(item, currentLang), currentLang, item)
+        );
+        return {
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: item.title[currentLang],
+          ...(itemUrl ? { url: itemUrl } : {}),
+        };
+      }),
+    };
+
+    structuredData = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        organizationEntity,
+        {
+          '@type': 'CollectionPage',
+          ...(canonicalUrl ? { '@id': `${canonicalUrl}#webpage`, url: canonicalUrl } : {}),
+          name: title,
+          description,
+          inLanguage: SITE_CONFIG.supportedLocales[currentLang],
+          ...(websiteRef ? { isPartOf: websiteRef } : {}),
+          publisher: publisherRef,
+          ...(itemListId ? { mainEntity: { '@id': itemListId } } : { mainEntity: itemListEntity }),
+        },
+        ...(itemListId ? [itemListEntity] : []),
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: labels.home, ...(homeUrl ? { item: homeUrl } : {}) },
+            { '@type': 'ListItem', position: 2, name: labels.blog, ...(canonicalUrl ? { item: canonicalUrl } : {}) },
+          ],
+        },
+      ],
+    };
   } else if (activeView === 'destinations') {
     title = `${t.sections.curatedDestinations} | Embarque`;
     description = t.sections.curatedSubtitle;
     ogImageAlt = `${t.sections.curatedDestinations} — Embarque Viagem`;
+
+    const itemListId = canonicalUrl ? `${canonicalUrl}#itemlist` : undefined;
+    const itemListEntity: Record<string, any> = {
+      '@type': 'ItemList',
+      ...(itemListId ? { '@id': itemListId } : {}),
+      name: t.sections.curatedDestinations,
+      numberOfItems: destinations.length,
+      itemListElement: destinations.map((dest, idx) => {
+        const itemUrl = resolveCanonicalUrl(getPathForRoute('destination', dest.slug, currentLang));
+        return {
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `${dest.name} (${dest.state})`,
+          ...(itemUrl ? { url: itemUrl } : {}),
+        };
+      }),
+    };
+
+    structuredData = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        organizationEntity,
+        {
+          '@type': 'CollectionPage',
+          ...(canonicalUrl ? { '@id': `${canonicalUrl}#webpage`, url: canonicalUrl } : {}),
+          name: title,
+          description,
+          inLanguage: SITE_CONFIG.supportedLocales[currentLang],
+          ...(websiteRef ? { isPartOf: websiteRef } : {}),
+          publisher: publisherRef,
+          ...(itemListId ? { mainEntity: { '@id': itemListId } } : { mainEntity: itemListEntity }),
+        },
+        ...(itemListId ? [itemListEntity] : []),
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: labels.home, ...(homeUrl ? { item: homeUrl } : {}) },
+            { '@type': 'ListItem', position: 2, name: labels.destinations, ...(canonicalUrl ? { item: canonicalUrl } : {}) },
+          ],
+        },
+      ],
+    };
+  } else if (activeView === 'about') {
+    title = `${t.nav.about} | Embarque`;
+    description = EXTRA_VIEW_DESCRIPTIONS.about[currentLang];
+    ogImageAlt = `${t.nav.about} — Embarque Viagem`;
+
+    const richOrganization: Record<string, any> = {
+      ...organizationEntity,
+      description: HOME_DESCRIPTIONS[currentLang],
+      email: 'contato@embarqueviagem.com',
+    };
+
+    structuredData = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        richOrganization,
+        {
+          '@type': 'AboutPage',
+          ...(canonicalUrl ? { '@id': `${canonicalUrl}#webpage`, url: canonicalUrl } : {}),
+          name: title,
+          description,
+          inLanguage: SITE_CONFIG.supportedLocales[currentLang],
+          ...(websiteRef ? { isPartOf: websiteRef } : {}),
+          about: publisherRef,
+          mainEntity: publisherRef,
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: labels.home, ...(homeUrl ? { item: homeUrl } : {}) },
+            { '@type': 'ListItem', position: 2, name: labels.about, ...(canonicalUrl ? { item: canonicalUrl } : {}) },
+          ],
+        },
+      ],
+    };
   } else if (activeView === 'home') {
     structuredData = {
       '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      name: SITE_CONFIG.brandName,
-      description: HOME_DESCRIPTIONS[currentLang],
-      inLanguage: ['pt-BR', 'es-419', 'en-US'],
-      publisher: publisherOrg,
-      ...(homeUrl ? { url: homeUrl } : {}),
+      '@graph': [
+        organizationEntity,
+        {
+          '@type': 'WebSite',
+          ...(websiteId ? { '@id': websiteId } : {}),
+          name: SITE_CONFIG.brandName,
+          description: HOME_DESCRIPTIONS[currentLang],
+          inLanguage: ['pt-BR', 'es-419', 'en-US'],
+          publisher: publisherRef,
+          ...(homeUrl ? { url: homeUrl } : {}),
+        },
+      ],
     };
   } else {
     const viewTitles: Record<string, string> = {
@@ -613,7 +865,6 @@ export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
     }
   }
 
-  const base = resolveActiveBaseUrl();
   const alternates: SeoAlternateLink[] = [];
   if (
     base &&
