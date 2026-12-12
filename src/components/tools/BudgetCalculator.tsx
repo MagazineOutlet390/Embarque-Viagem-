@@ -110,7 +110,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
   }, [currentDest, numTravelers, numDays, lodgingTier, diningTier, customTransport, includeTours, extraBufferPercent]);
 
   return (
-    <section className="py-12 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Title & Editorial Deck */}
       <div className="max-w-3xl mb-10">
         <div className="flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-[#B8923B] mb-2">
@@ -263,11 +263,11 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
 
           {/* Transport Estimate per traveler */}
           <div>
-            <div className="flex justify-between items-center mb-2">
+            <div className="flex flex-wrap justify-between items-center gap-2 mb-2">
               <label className="text-xs font-semibold uppercase tracking-wider text-[#16283F]">
                 {t.transportLabel} {ui.transportHint}
               </label>
-              <span className="text-sm font-mono font-semibold text-[#16283F]">R$ {customTransport}</span>
+              <span className="text-sm font-mono font-semibold text-[#16283F] shrink-0">R$ {customTransport}</span>
             </div>
             <input
               type="range"
@@ -281,7 +281,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
           </div>
 
           {/* Tours toggle */}
-          <div className="pt-2 flex items-center justify-between border-t border-[#1C2230]/10">
+          <div className="pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-[#1C2230]/10">
             <div>
               <div className="text-xs font-semibold text-[#16283F] uppercase tracking-wider">
                 {t.toursLabel}
@@ -293,7 +293,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
             <button
               type="button"
               onClick={() => setIncludeTours(!includeTours)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+              className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors cursor-pointer shrink-0 ${
                 includeTours ? 'bg-[#16283F] text-white' : 'bg-[#1C2230]/10 text-[#1C2230]/60'
               }`}
             >
@@ -303,7 +303,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
         </div>
 
         {/* Right Summary Card (5 cols) */}
-        <div className="lg:col-span-5 bg-[#16283F] text-white rounded-xl p-6 sm:p-8 shadow-xl sticky top-28">
+        <div className="lg:col-span-5 bg-[#16283F] text-white rounded-xl p-6 sm:p-8 shadow-xl lg:sticky lg:top-24">
           <div className="text-xs uppercase tracking-widest text-[#B8923B] font-semibold mb-2">
             {t.summaryTitle}
           </div>
@@ -415,8 +415,8 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
 
       {/* Reciprocal Cross-link to Route Calculator */}
       {onNavigateToRoute && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
-          <div className="p-6 sm:p-8 bg-white rounded-2xl border border-[#1C2230]/10 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="mt-12">
+          <div className="p-6 sm:p-8 bg-white rounded-2xl border border-[#1C2230]/10 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div className="space-y-1">
               <span className="text-xs uppercase tracking-wider text-[#B8923B] font-semibold block">
                 {ui.routeCtaKicker}

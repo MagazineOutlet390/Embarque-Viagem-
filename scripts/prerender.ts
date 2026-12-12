@@ -93,6 +93,33 @@ function buildHtmlDocument(routePath: string, isNotFound = false): string {
     )
     .join('\n');
 
+  const alternateLocaleTags = seo.ogLocaleAlternates
+    .map(
+      (loc) =>
+        `    <meta property="og:locale:alternate" content="${escapeAttr(loc)}" />`
+    )
+    .join('\n');
+
+  const ogImageTags = seo.ogImage
+    ? [
+        `    <meta property="og:image" content="${escapeAttr(seo.ogImage)}" />`,
+        ...(seo.ogImageSecureUrl
+          ? [`    <meta property="og:image:secure_url" content="${escapeAttr(seo.ogImageSecureUrl)}" />`]
+          : []),
+        `    <meta property="og:image:type" content="${escapeAttr(seo.ogImageType)}" />`,
+        `    <meta property="og:image:width" content="${escapeAttr(seo.ogImageWidth)}" />`,
+        `    <meta property="og:image:height" content="${escapeAttr(seo.ogImageHeight)}" />`,
+        `    <meta property="og:image:alt" content="${escapeAttr(seo.ogImageAlt)}" />`,
+      ].join('\n')
+    : '';
+
+  const twitterImageTags = seo.ogImage
+    ? [
+        `    <meta name="twitter:image" content="${escapeAttr(seo.ogImage)}" />`,
+        `    <meta name="twitter:image:alt" content="${escapeAttr(seo.ogImageAlt)}" />`,
+      ].join('\n')
+    : '';
+
   const jsonLdTag = seo.structuredData
     ? `    <script id="embarque-structured-data" type="application/ld+json">${JSON.stringify(
         seo.structuredData
@@ -111,15 +138,15 @@ function buildHtmlDocument(routePath: string, isNotFound = false): string {
     <meta property="og:description" content="${escapeAttr(seo.description)}" />
     <meta property="og:type" content="${escapeAttr(seo.ogType)}" />
     <meta property="og:locale" content="${escapeAttr(seo.ogLocale)}" />
-    <meta property="og:site_name" content="${escapeAttr(SITE_CONFIG.brandName)}" />
-${seo.ogImage ? `    <meta property="og:image" content="${escapeAttr(seo.ogImage)}" />\n` : ''}${
+${alternateLocaleTags ? `${alternateLocaleTags}\n` : ''}    <meta property="og:site_name" content="${escapeAttr(SITE_CONFIG.brandName)}" />
+${ogImageTags ? `${ogImageTags}\n` : ''}${
     seo.canonicalUrl ? `    <link rel="canonical" href="${escapeAttr(seo.canonicalUrl)}" />\n` : ''
   }${
     seo.canonicalUrl ? `    <meta property="og:url" content="${escapeAttr(seo.canonicalUrl)}" />\n` : ''
   }    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeAttr(seo.title)}" />
     <meta name="twitter:description" content="${escapeAttr(seo.description)}" />
-${seo.ogImage ? `    <meta name="twitter:image" content="${escapeAttr(seo.ogImage)}" />\n` : ''}${
+${twitterImageTags ? `${twitterImageTags}\n` : ''}${
     alternateTags ? `${alternateTags}\n` : ''
   }    <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -222,6 +249,12 @@ const headersLines = [
   '# Cache imutável para bundles com hash do Vite',
   '/assets/*',
   '  Cache-Control: public, max-age=31536000, immutable',
+  '',
+  '# Cache público para imagens Open Graph (WhatsApp, Facebook, LinkedIn, Telegram, X)',
+  '/og-image.jpg',
+  '  Cache-Control: public, max-age=86400',
+  '/og/*',
+  '  Cache-Control: public, max-age=86400',
 ];
 
 if (!SITE_CONFIG.isIndexingEnabled) {

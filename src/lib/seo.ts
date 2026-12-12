@@ -34,6 +34,55 @@ const BREADCRUMB_LABELS: Record<Language, { home: string; blog: string; author: 
   en: { home: 'Home', blog: 'Blog', author: 'Editorial Author', destinations: 'Destinations' },
 };
 
+const INSTITUTIONAL_OG_IMAGE_ALT: Record<Language, string> = {
+  pt: 'Embarque Viagem — Costa brasileira, destinos, roteiros e planejamento real',
+  es: 'Embarque Viagem — Destinos, itinerarios y planificación de viaje por Brasil y Sudamérica',
+  en: 'Embarque Viagem — Curated travel guides, itineraries, and trip planning across Brazil',
+};
+
+const EXTRA_VIEW_DESCRIPTIONS: Record<string, Record<Language, string>> = {
+  profiles: {
+    pt: 'Descubra os melhores destinos do Brasil conforme seu estilo de viagem: famílias, casais, exploradores ou viajantes solo.',
+    es: 'Descubre los mejores destinos según tu estilo de viaje: familias, parejas, exploradores o viajeros solos.',
+    en: 'Find ideal Brazilian coastal and highland destinations tailored to families, couples, explorers, or solo travelers.',
+  },
+  partners: {
+    pt: 'Seleção editorial transparente de hospedagens, seguros de viagem, passeios e parceiros avaliados pelo Embarque.',
+    es: 'Selección editorial transparente de alojamientos, seguros de viaje, excursiones y socios verificados por Embarque.',
+    en: 'Transparent editorial selection of curated stays, travel insurance, tours, and verified Embarque partners.',
+  },
+  about: {
+    pt: 'Conheça o Embarque Viagem, nosso projeto editorial independente, critérios de curadoria e equipe de pesquisa e revisão.',
+    es: 'Conoce Embarque Viagem, nuestro proyecto editorial independiente, criterios de curaduría y equipo de investigación.',
+    en: 'Learn about Embarque Viagem, our independent editorial travel publication, research methodology, and review team.',
+  },
+  contact: {
+    pt: 'Entre em contato com a redação do Embarque Viagem para dúvidas, sugestões editoriais, correções ou parcerias.',
+    es: 'Contacta con la redacción de Embarque Viagem para consultas, sugerencias editoriales, correcciones o alianzas.',
+    en: 'Get in touch with the Embarque Viagem editorial desk for inquiries, corrections, tips, or partnership proposals.',
+  },
+  privacy: {
+    pt: 'Política de Privacidade, proteção de dados (LGPD) e gerenciamento de cookies e preferências do Embarque Viagem.',
+    es: 'Política de Privacidad, protección de datos y administración de cookies y preferencias en Embarque Viagem.',
+    en: 'Privacy Policy, data protection practices, and cookie preference management at Embarque Viagem.',
+  },
+  terms: {
+    pt: 'Termos de Uso, diretrizes editoriais e escopo informativo das ferramentas e guias publicados no Embarque Viagem.',
+    es: 'Términos de Uso, lineamientos editoriales y alcance informativo de las herramientas y guías de Embarque Viagem.',
+    en: 'Terms of Use, editorial standards, and informational scope of guides and calculators at Embarque Viagem.',
+  },
+  affiliates: {
+    pt: 'Aviso de transparência comercial e independência editorial sobre links de afiliados e recomendações no Embarque Viagem.',
+    es: 'Aviso de transparencia comercial e independencia editorial sobre enlaces de afiliados y recomendaciones en Embarque Viagem.',
+    en: 'Commercial transparency and editorial independence disclosure regarding affiliate links at Embarque Viagem.',
+  },
+};
+
+export function resolveOgImageUrl(relativePath: string): string {
+  const path = relativePath.startsWith('/') ? relativePath : `/${relativePath}`;
+  return resolveMediaUrl(path);
+}
+
 export function getArticleSlugForLang(article: Article, lang: Language): string {
   return article.slugs?.[lang] || article.slug;
 }
@@ -279,7 +328,13 @@ export interface SeoHeadData {
   robots: 'index, follow' | 'noindex, nofollow';
   ogType: string;
   ogLocale: string;
+  ogLocaleAlternates: string[];
   ogImage: string;
+  ogImageSecureUrl?: string;
+  ogImageType: string;
+  ogImageWidth: string;
+  ogImageHeight: string;
+  ogImageAlt: string;
   canonicalUrl?: string;
   alternates: SeoAlternateLink[];
   structuredData: Record<string, any> | null;
@@ -324,7 +379,8 @@ export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
   let title = HOME_TITLES[currentLang];
   let description = HOME_DESCRIPTIONS[currentLang];
   let ogType = 'website';
-  let ogImage = resolveMediaUrl('/images/hero_coast.jpg');
+  let ogImage = resolveOgImageUrl('/og-image.jpg');
+  let ogImageAlt = INSTITUTIONAL_OG_IMAGE_ALT[currentLang];
   let availableLanguages: Language[] = ['pt', 'es', 'en'];
   let structuredData: Record<string, any> | null = null;
 
@@ -352,6 +408,7 @@ export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
     structuredData = null;
   } else if (activeView === 'article' && article) {
     availableLanguages = article.availableLanguages || ['pt', 'es', 'en'];
+    const articleOgPath = `/og/articles/${article.slug}.jpg`;
 
     if (isArticleUnavailableInLang) {
       title =
@@ -363,14 +420,17 @@ export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
           ? 'Esta guía aún no cuenta con una versión publicada en español. Accede a la versión original en portugués.'
           : 'This guide does not yet have a published English edition. Read the original Portuguese version.';
       ogType = 'website';
-      ogImage = resolveMediaUrl(article.coverImage);
+      ogImage = resolveOgImageUrl(articleOgPath);
+      ogImageAlt = article.coverImageAlt?.[currentLang] || article.title.pt;
     } else {
       const seoTitle = article.seo?.title?.[currentLang] || `${article.title[currentLang]} | Embarque`;
       const seoDesc = article.seo?.description?.[currentLang] || article.excerpt[currentLang];
       title = seoTitle;
       description = seoDesc;
       ogType = 'article';
-      ogImage = resolveMediaUrl(article.coverImage);
+      ogImage = resolveOgImageUrl(articleOgPath);
+      ogImageAlt = article.coverImageAlt?.[currentLang] || article.title[currentLang];
+      const jsonLdImage = resolveMediaUrl(article.coverImage);
 
       const authorProfileUrl = article.author.slug
         ? resolveCanonicalUrl(getPathForRoute('author', article.author.slug, currentLang))
@@ -410,7 +470,7 @@ export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
         datePublished: article.publishedAt,
         dateModified: article.updatedAt,
         inLanguage: SITE_CONFIG.supportedLocales[currentLang],
-        ...(ogImage ? { image: [ogImage] } : {}),
+        ...(jsonLdImage ? { image: [jsonLdImage] } : {}),
         author: authorPerson,
         ...(reviewerPerson ? { reviewedBy: reviewerPerson } : {}),
         publisher: publisherOrg,
@@ -452,16 +512,18 @@ export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
     title = `${author.name} — ${labels.author} | Embarque`;
     description = author.bio[currentLang] || author.bio.pt;
     ogType = 'profile';
-    ogImage = resolveMediaUrl(author.avatar);
+    ogImage = resolveOgImageUrl('/og-image.jpg');
+    ogImageAlt = `${author.name} — ${labels.author} | Embarque`;
     availableLanguages = ['pt', 'es', 'en'];
 
+    const authorAvatarUrl = resolveMediaUrl(author.avatar);
     const authorSameAs = [author.socialLinks?.linkedin, author.socialLinks?.instagram].filter(Boolean) as string[];
     const personEntity: Record<string, any> = {
       '@type': 'Person',
       name: author.name,
       jobTitle: author.role[currentLang] || author.role.pt,
       description,
-      image: ogImage,
+      image: authorAvatarUrl,
       worksFor: publisherOrg,
       ...(canonicalUrl ? { url: canonicalUrl } : {}),
       ...(authorSameAs.length > 0 ? { sameAs: authorSameAs } : {}),
@@ -488,31 +550,38 @@ export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
   } else if (activeView === 'destination' && destination) {
     title = `${destination.name} (${destination.state}) | Embarque`;
     description = destination.tagline[currentLang];
-    ogImage = resolveMediaUrl(destination.heroImage);
+    ogImage = resolveOgImageUrl(`/og/destinations/${destination.slug}.jpg`);
+    ogImageAlt = `${destination.name} (${destination.state}) — ${destination.tagline[currentLang]}`;
+    const destJsonLdImage = resolveMediaUrl(destination.heroImage);
     structuredData = {
       '@context': 'https://schema.org',
       '@type': 'TouristDestination',
       name: destination.name,
       description: destination.description[currentLang],
-      image: ogImage,
+      image: destJsonLdImage,
       inLanguage: SITE_CONFIG.supportedLocales[currentLang],
       ...(canonicalUrl ? { url: canonicalUrl } : {}),
     };
   } else if (activeView === 'calculator') {
     title = `${t.calculator.title} | Embarque`;
     description = t.calculator.subtitle;
+    ogImageAlt = `${t.calculator.title} — Embarque Viagem`;
   } else if (activeView === 'route-calculator') {
     title = `${t.routeCalculator.title} | Embarque`;
     description = t.routeCalculator.subtitle;
+    ogImageAlt = `${t.routeCalculator.title} — Embarque Viagem`;
   } else if (activeView === 'comparator') {
     title = `${t.comparator.title} | Embarque`;
     description = t.comparator.subtitle;
+    ogImageAlt = `${t.comparator.title} — Embarque Viagem`;
   } else if (activeView === 'articles') {
     title = `${t.sections.editorialArticles} | Embarque`;
     description = t.sections.editorialSubtitle;
+    ogImageAlt = `${t.sections.editorialArticles} — Embarque Viagem`;
   } else if (activeView === 'destinations') {
     title = `${t.sections.curatedDestinations} | Embarque`;
     description = t.sections.curatedSubtitle;
+    ogImageAlt = `${t.sections.curatedDestinations} — Embarque Viagem`;
   } else if (activeView === 'home') {
     structuredData = {
       '@context': 'https://schema.org',
@@ -536,6 +605,11 @@ export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
     const subTitle = viewTitles[activeView];
     if (subTitle) {
       title = `${subTitle} | Embarque`;
+      ogImageAlt = `${subTitle} — Embarque Viagem`;
+    }
+    const extraDesc = EXTRA_VIEW_DESCRIPTIONS[activeView]?.[currentLang];
+    if (extraDesc) {
+      description = extraDesc;
     }
   }
 
@@ -566,6 +640,12 @@ export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
     }
   }
 
+  const ogLocaleAlternates = availableLanguages
+    .filter((lang) => lang !== currentLang)
+    .map((lang) => SITE_CONFIG.supportedLocales[lang].replace('-', '_'));
+
+  const ogImageSecureUrl = ogImage && ogImage.startsWith('https://') ? ogImage : undefined;
+
   return {
     htmlLang,
     title,
@@ -573,7 +653,13 @@ export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
     robots,
     ogType,
     ogLocale: htmlLang.replace('-', '_'),
+    ogLocaleAlternates,
     ogImage,
+    ogImageSecureUrl,
+    ogImageType: 'image/jpeg',
+    ogImageWidth: '1200',
+    ogImageHeight: '630',
+    ogImageAlt,
     canonicalUrl,
     alternates,
     structuredData: isMissingEntity || isNonIndexableEditorialStatus ? null : structuredData,
@@ -593,12 +679,46 @@ export function syncPageSeo(ctx: SeoContext) {
   upsertMeta('meta[property="og:type"]', { property: 'og:type' }, head.ogType);
   upsertMeta('meta[property="og:locale"]', { property: 'og:locale' }, head.ogLocale);
 
+  document.head
+    .querySelectorAll('meta[property="og:locale:alternate"]')
+    .forEach((node) => node.remove());
+  head.ogLocaleAlternates.forEach((loc) => {
+    const meta = document.createElement('meta');
+    meta.setAttribute('property', 'og:locale:alternate');
+    meta.setAttribute('content', loc);
+    document.head.appendChild(meta);
+  });
+
   if (head.ogImage) {
     upsertMeta('meta[property="og:image"]', { property: 'og:image' }, head.ogImage);
+    if (head.ogImageSecureUrl) {
+      upsertMeta(
+        'meta[property="og:image:secure_url"]',
+        { property: 'og:image:secure_url' },
+        head.ogImageSecureUrl
+      );
+    } else {
+      document.head.querySelector('meta[property="og:image:secure_url"]')?.remove();
+    }
+    upsertMeta('meta[property="og:image:type"]', { property: 'og:image:type' }, head.ogImageType);
+    upsertMeta('meta[property="og:image:width"]', { property: 'og:image:width' }, head.ogImageWidth);
+    upsertMeta(
+      'meta[property="og:image:height"]',
+      { property: 'og:image:height' },
+      head.ogImageHeight
+    );
+    upsertMeta('meta[property="og:image:alt"]', { property: 'og:image:alt' }, head.ogImageAlt);
     upsertMeta('meta[name="twitter:image"]', { name: 'twitter:image' }, head.ogImage);
+    upsertMeta('meta[name="twitter:image:alt"]', { name: 'twitter:image:alt' }, head.ogImageAlt);
   } else {
     document.head.querySelector('meta[property="og:image"]')?.remove();
+    document.head.querySelector('meta[property="og:image:secure_url"]')?.remove();
+    document.head.querySelector('meta[property="og:image:type"]')?.remove();
+    document.head.querySelector('meta[property="og:image:width"]')?.remove();
+    document.head.querySelector('meta[property="og:image:height"]')?.remove();
+    document.head.querySelector('meta[property="og:image:alt"]')?.remove();
     document.head.querySelector('meta[name="twitter:image"]')?.remove();
+    document.head.querySelector('meta[name="twitter:image:alt"]')?.remove();
   }
 
   if (head.canonicalUrl) {

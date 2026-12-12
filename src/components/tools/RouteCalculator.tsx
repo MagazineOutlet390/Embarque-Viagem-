@@ -140,10 +140,10 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
   };
 
   return (
-    <div className="py-10 lg:py-16 bg-[#FAF8F3]">
+    <div className="py-12 sm:py-16 bg-[#FAF8F3]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Title Section */}
-        <div className="max-w-3xl mb-12">
+        <div className="max-w-3xl mb-10">
           <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-[#B8923B] font-semibold mb-3">
             <Navigation className="w-4 h-4" />
             <span>{ui.routeKicker}</span>
@@ -161,8 +161,8 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
           {/* LEFT: Inputs & Parameters Column (7 Cols) */}
           <div className="lg:col-span-7 space-y-6">
             {/* Itinerary & Waypoints Card */}
-            <div className="p-6 sm:p-8 bg-white rounded-2xl border border-[#1C2230]/10 shadow-xs space-y-6">
-              <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+            <div className="p-5 sm:p-8 bg-white rounded-2xl border border-[#1C2230]/10 shadow-xs space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-100">
                 <h2 className="text-sm font-semibold uppercase tracking-wider text-[#16283F] flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-[#B8923B]" />
                   <span>{ui.routeStep1}</span>
@@ -267,7 +267,7 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
             </div>
 
             {/* Vehicle & Fuel Card */}
-            <div className="p-6 sm:p-8 bg-white rounded-2xl border border-[#1C2230]/10 shadow-xs space-y-6">
+            <div className="p-5 sm:p-8 bg-white rounded-2xl border border-[#1C2230]/10 shadow-xs space-y-6">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-[#16283F] pb-4 border-b border-gray-100 flex items-center gap-2">
                 <Fuel className="w-4 h-4 text-[#B8923B]" />
                 <span>{ui.routeStep2}</span>
@@ -278,7 +278,7 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[#1C2230]/70 mb-2">
                   {rc.fuelTypeLabel}
                 </label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {[
                     { id: 'gasoline', label: rc.fuelGasoline, defaultPrice: 6.19 },
                     { id: 'ethanol', label: rc.fuelEthanol, defaultPrice: 4.09 },
@@ -322,14 +322,14 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
 
                 {/* Consumption km/l */}
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#1C2230]/70">
                       {rc.consumptionLabel}
                     </label>
                     <button
                       type="button"
                       onClick={() => setIsDetailedConsumption(!isDetailedConsumption)}
-                      className="text-[11px] text-[#B8923B] hover:underline cursor-pointer"
+                      className="text-[11px] text-[#B8923B] hover:underline cursor-pointer shrink-0"
                     >
                       {isDetailedConsumption ? ui.useSingleAvg : ui.splitRoadCity}
                     </button>
@@ -400,7 +400,7 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
             </div>
 
             {/* Passengers & Tolls Card */}
-            <div className="p-6 sm:p-8 bg-white rounded-2xl border border-[#1C2230]/10 shadow-xs space-y-6">
+            <div className="p-5 sm:p-8 bg-white rounded-2xl border border-[#1C2230]/10 shadow-xs space-y-6">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-[#16283F] pb-4 border-b border-gray-100 flex items-center gap-2">
                 <Users className="w-4 h-4 text-[#B8923B]" />
                 <span>{ui.routeStep3}</span>
@@ -412,7 +412,7 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
                   <label className="block text-xs font-semibold uppercase tracking-wider text-[#1C2230]/70 mb-1.5">
                     {rc.passengersLabel}
                   </label>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     {[1, 2, 3, 4, 5].map((num) => (
                       <button
                         key={num}
@@ -435,14 +435,14 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
 
                 {/* Tolls Mode */}
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#1C2230]/70">
                       {rc.tollsLabel}
                     </label>
                     <button
                       type="button"
                       onClick={() => setUseManualToll(!useManualToll)}
-                      className="text-[11px] text-[#B8923B] hover:underline cursor-pointer"
+                      className="text-[11px] text-[#B8923B] hover:underline cursor-pointer shrink-0"
                     >
                       {useManualToll ? ui.useAutoToll : ui.enterFixedToll}
                     </button>
@@ -492,8 +492,8 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
           {/* RIGHT: Calculation Results & Breakdown Column (5 Cols) */}
           <div className="lg:col-span-5 space-y-6">
             {result ? (
-              <div className="p-6 sm:p-8 bg-white rounded-2xl border border-[#1C2230]/15 shadow-md space-y-6 sticky top-24">
-                <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+              <div className="p-5 sm:p-8 bg-white rounded-2xl border border-[#1C2230]/15 shadow-md space-y-6 lg:sticky lg:top-24">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-100">
                   <div>
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-[#B8923B] block">
                       {ui.consolidatedResult}
@@ -502,29 +502,29 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
                       {rc.resultsTitle}
                     </h3>
                   </div>
-                  <span className="text-xs px-2.5 py-1 bg-[#FAF8F3] text-[#16283F] font-semibold rounded-md border border-[#1C2230]/10">
+                  <span className="text-xs px-2.5 py-1 bg-[#FAF8F3] text-[#16283F] font-semibold rounded-md border border-[#1C2230]/10 shrink-0">
                     {result.isRoundTrip ? rc.roundTrip : rc.oneWay}
                   </span>
                 </div>
 
                 {/* Big Total Cost Highlight */}
-                <div className="p-6 bg-gradient-to-br from-[#16283F] to-[#1e3450] text-white rounded-xl shadow-inner space-y-3">
-                  <div className="flex items-baseline justify-between">
+                <div className="p-5 sm:p-6 bg-gradient-to-br from-[#16283F] to-[#1e3450] text-white rounded-xl shadow-inner space-y-3">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="text-xs uppercase tracking-wider text-white/70">
                       {rc.totalTripCost}
                     </span>
-                    <span className="font-editorial text-3xl sm:text-4xl text-[#B8923B] font-bold">
+                    <span className="font-editorial text-3xl sm:text-4xl text-[#B8923B] font-bold tabular-nums">
                       R$ {result.totalCost.toLocaleString(locale, { minimumFractionDigits: 2 })}
                     </span>
                   </div>
 
                   {passengers > 1 && (
-                    <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-white/90">
+                    <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-white/90">
                       <span className="flex items-center gap-1.5">
-                        <Users className="w-3.5 h-3.5 text-[#B8923B]" />
+                        <Users className="w-3.5 h-3.5 text-[#B8923B] shrink-0" />
                         <span>{rc.costPerPassenger} ({passengers} {ui.peopleUnit}):</span>
                       </span>
-                      <span className="font-semibold text-white text-sm">
+                      <span className="font-semibold text-white text-sm tabular-nums shrink-0">
                         R$ {result.costPerPassenger.toLocaleString(locale, { minimumFractionDigits: 2 })}
                       </span>
                     </div>
@@ -532,13 +532,13 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
                 </div>
 
                 {/* Key Metrics Grid */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="p-4 bg-[#FAF8F3] rounded-xl border border-[#1C2230]/10">
                     <div className="flex items-center gap-1.5 text-xs text-[#1C2230]/60 mb-1">
                       <Navigation className="w-3.5 h-3.5 text-[#B8923B]" />
                       <span>{rc.totalDistance}</span>
                     </div>
-                    <div className="text-xl font-bold text-[#16283F]">
+                    <div className="text-xl font-bold text-[#16283F] tabular-nums">
                       {result.distanceKm.toLocaleString(locale)} km
                     </div>
                   </div>
@@ -548,7 +548,7 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
                       <Clock className="w-3.5 h-3.5 text-[#B8923B]" />
                       <span>{rc.estimatedDuration}</span>
                     </div>
-                    <div className="text-xl font-bold text-[#16283F]">
+                    <div className="text-xl font-bold text-[#16283F] tabular-nums">
                       {result.durationFormatted}
                     </div>
                   </div>
@@ -560,19 +560,19 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
                     {ui.costBreakdown}
                   </h4>
 
-                  <div className="flex items-center justify-between text-sm py-1.5 border-b border-gray-50">
-                    <div className="flex items-center gap-2 text-[#1C2230]/80">
-                      <Fuel className="w-4 h-4 text-[#B8923B]" />
+                  <div className="flex items-center justify-between gap-3 text-sm py-1.5 border-b border-gray-50">
+                    <div className="flex items-center gap-2 text-[#1C2230]/80 min-w-0">
+                      <Fuel className="w-4 h-4 text-[#B8923B] shrink-0" />
                       <span>{ui.fuelLabel} ({result.fuelRequiredLiters} L)</span>
                     </div>
-                    <span className="font-semibold text-[#16283F]">
+                    <span className="font-semibold text-[#16283F] tabular-nums shrink-0">
                       R$ {result.fuelCost.toLocaleString(locale, { minimumFractionDigits: 2 })}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between text-sm py-1.5 border-b border-gray-50">
-                    <div className="flex items-center gap-2 text-[#1C2230]/80">
-                      <Layers className="w-4 h-4 text-[#B8923B]" />
+                  <div className="flex items-center justify-between gap-3 text-sm py-1.5 border-b border-gray-50">
+                    <div className="flex items-center gap-2 text-[#1C2230]/80 min-w-0">
+                      <Layers className="w-4 h-4 text-[#B8923B] shrink-0" />
                       <span>
                         {ui.tollsShort}{' '}
                         {result.tollDetails && result.tollDetails.plazaCount > 0
@@ -580,7 +580,7 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
                           : ''}
                       </span>
                     </div>
-                    <span className="font-semibold text-[#16283F]">
+                    <span className="font-semibold text-[#16283F] tabular-nums shrink-0">
                       R$ {result.tollCost.toLocaleString(locale, { minimumFractionDigits: 2 })}
                     </span>
                   </div>

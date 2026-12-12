@@ -52,7 +52,7 @@ export const Header: React.FC<HeaderProps> = ({
         </button>
 
         {/* Zone 2: Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-6 xl:gap-7 text-sm font-medium text-[#1C2230]/80">
+        <nav className="hidden lg:flex items-center gap-4 xl:gap-7 text-xs xl:text-sm font-medium text-[#1C2230]/80">
           <button
             onClick={() => handleNav('destinations')}
             className={`cursor-pointer hover:text-[#16283F] transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${

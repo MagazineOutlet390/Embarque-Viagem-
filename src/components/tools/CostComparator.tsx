@@ -47,7 +47,7 @@ export const CostComparator: React.FC<CostComparatorProps> = ({
   const selectedDests = destinations.filter((d) => selectedSlugs.includes(d.slug));
 
   return (
-    <section className="py-12 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Header */}
       <div className="max-w-3xl mb-10">
         <div className="flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-[#B8923B] mb-2">
@@ -73,6 +73,8 @@ export const CostComparator: React.FC<CostComparatorProps> = ({
             return (
               <button
                 key={d.slug}
+                type="button"
+                aria-pressed={isSelected}
                 onClick={() => toggleDestination(d.slug)}
                 className={`px-3.5 py-2 text-xs font-medium rounded-lg border transition-all flex items-center gap-2 cursor-pointer ${
                   isSelected
@@ -89,7 +91,11 @@ export const CostComparator: React.FC<CostComparatorProps> = ({
       </div>
 
       {/* Comparison Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+      <div
+        className={`grid grid-cols-1 md:grid-cols-2 ${
+          selectedDests.length === 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-3'
+        } gap-6 mb-12`}
+      >
         {selectedDests.map((dest) => (
           <div
             key={dest.slug}
@@ -128,30 +134,30 @@ export const CostComparator: React.FC<CostComparatorProps> = ({
 
                 {/* Detailed Metrics Table */}
                 <div className="space-y-3.5 text-xs">
-                  <div className="flex justify-between items-center pb-2 border-b border-[#1C2230]/10">
+                  <div className="flex justify-between items-center gap-3 pb-2 border-b border-[#1C2230]/10">
                     <span className="text-[#1C2230]/70">{t.lodgingAverage}</span>
-                    <span className="font-mono font-medium text-[#16283F]">
+                    <span className="font-mono tabular-nums font-medium text-[#16283F] shrink-0">
                       R$ {dest.costProfile.lodgingRangeBRL[0]} – {dest.costProfile.lodgingRangeBRL[1]}
                     </span>
                   </div>
 
-                  <div className="flex justify-between items-center pb-2 border-b border-[#1C2230]/10">
+                  <div className="flex justify-between items-center gap-3 pb-2 border-b border-[#1C2230]/10">
                     <span className="text-[#1C2230]/70">{t.diningDaily}</span>
-                    <span className="font-mono font-medium text-[#16283F]">
+                    <span className="font-mono tabular-nums font-medium text-[#16283F] shrink-0">
                       R$ {dest.costProfile.diningRangeBRL[0]} – {dest.costProfile.diningRangeBRL[1]}
                     </span>
                   </div>
 
-                  <div className="flex justify-between items-center pb-2 border-b border-[#1C2230]/10">
+                  <div className="flex justify-between items-center gap-3 pb-2 border-b border-[#1C2230]/10">
                     <span className="text-[#1C2230]/70">{t.transportLocal}</span>
-                    <span className="font-mono font-medium text-[#16283F]">
+                    <span className="font-mono tabular-nums font-medium text-[#16283F] shrink-0">
                       ~R$ {dest.costProfile.transportDailyBRL}{ui.perDaySuffix}
                     </span>
                   </div>
 
-                  <div className="flex justify-between items-center pb-2 border-b border-[#1C2230]/10">
+                  <div className="flex justify-between items-center gap-3 pb-2 border-b border-[#1C2230]/10">
                     <span className="text-[#1C2230]/70">{t.toursAverage}</span>
-                    <span className="font-mono font-medium text-[#16283F]">
+                    <span className="font-mono tabular-nums font-medium text-[#16283F] shrink-0">
                       ~R$ {dest.costProfile.toursDailyBRL}{ui.perDaySuffix}
                     </span>
                   </div>

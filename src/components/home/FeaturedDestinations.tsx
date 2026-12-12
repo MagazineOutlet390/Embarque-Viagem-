@@ -13,6 +13,7 @@ interface FeaturedDestinationsProps {
   currentLang: Language;
   onSelectDestination: (slug: string) => void;
   searchFilter?: string;
+  asPageHeading?: boolean;
 }
 
 export const FeaturedDestinations: React.FC<FeaturedDestinationsProps> = ({
@@ -20,6 +21,7 @@ export const FeaturedDestinations: React.FC<FeaturedDestinationsProps> = ({
   currentLang,
   onSelectDestination,
   searchFilter = '',
+  asPageHeading = false,
 }) => {
   const [selectedRegion, setSelectedRegion] = useState<'all' | 'santa_catarina' | 'rio_de_janeiro'>('all');
   const t = translations[currentLang];
@@ -44,16 +46,22 @@ export const FeaturedDestinations: React.FC<FeaturedDestinationsProps> = ({
           <span className="text-xs font-semibold tracking-widest uppercase text-[#B8923B] block mb-2">
             {t.homeUi.geographicCuratorship}
           </span>
-          <h2 className="font-editorial text-3xl sm:text-4xl text-[#16283F] tracking-tight">
-            {t.sections.curatedDestinations}
-          </h2>
+          {asPageHeading ? (
+            <h1 className="font-editorial text-3xl sm:text-4xl text-[#16283F] tracking-tight">
+              {t.sections.curatedDestinations}
+            </h1>
+          ) : (
+            <h2 className="font-editorial text-3xl sm:text-4xl text-[#16283F] tracking-tight">
+              {t.sections.curatedDestinations}
+            </h2>
+          )}
           <p className="text-sm sm:text-base text-[#1C2230]/70 mt-2 max-w-2xl">
             {t.sections.curatedSubtitle}
           </p>
         </div>
 
         {/* Region Segmented Filter */}
-        <div className="flex items-center gap-1 p-1 bg-[#16283F]/5 rounded-lg shrink-0">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#16283F]/5 rounded-lg self-start md:self-auto">
           <button
             onClick={() => setSelectedRegion('all')}
             className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-all cursor-pointer whitespace-nowrap ${

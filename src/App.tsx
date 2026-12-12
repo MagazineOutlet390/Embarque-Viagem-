@@ -356,6 +356,7 @@ export default function App({ initialPathname }: AppProps = {}) {
               currentLang={currentLang}
               onSelectDestination={(slug) => handleNavigate('destination', slug)}
               searchFilter={searchFilter}
+              asPageHeading
             />
           </div>
         )}
@@ -502,6 +503,7 @@ export default function App({ initialPathname }: AppProps = {}) {
               profiles={travellerProfilesData}
               currentLang={currentLang}
               onSelectDestination={(slug) => handleNavigate('destination', slug)}
+              asPageHeading
             />
           </div>
         )}
@@ -513,6 +515,7 @@ export default function App({ initialPathname }: AppProps = {}) {
               partners={partners}
               offers={offers}
               currentLang={currentLang}
+              asPageHeading
             />
           </div>
         )}

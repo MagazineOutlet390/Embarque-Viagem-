@@ -12,12 +12,14 @@ interface TravelProfilesProps {
   profiles: TravellerProfile[];
   currentLang: Language;
   onSelectDestination: (slug: string) => void;
+  asPageHeading?: boolean;
 }
 
 export const TravelProfiles: React.FC<TravelProfilesProps> = ({
   profiles,
   currentLang,
   onSelectDestination,
+  asPageHeading = false,
 }) => {
   const t = translations[currentLang];
 
@@ -41,9 +43,15 @@ export const TravelProfiles: React.FC<TravelProfilesProps> = ({
         <span className="text-xs font-semibold tracking-widest uppercase text-[#B8923B] block mb-2">
           Estilos de Viagem
         </span>
-        <h2 className="font-editorial text-3xl sm:text-4xl text-[#16283F] tracking-tight">
-          {t.sections.travelProfiles}
-        </h2>
+        {asPageHeading ? (
+          <h1 className="font-editorial text-3xl sm:text-4xl text-[#16283F] tracking-tight">
+            {t.sections.travelProfiles}
+          </h1>
+        ) : (
+          <h2 className="font-editorial text-3xl sm:text-4xl text-[#16283F] tracking-tight">
+            {t.sections.travelProfiles}
+          </h2>
+        )}
         <p className="text-sm sm:text-base text-[#1C2230]/70 mt-2 max-w-2xl">
           {t.sections.travelProfilesSubtitle}
         </p>

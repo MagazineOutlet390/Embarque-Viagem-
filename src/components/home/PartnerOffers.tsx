@@ -12,12 +12,14 @@ interface PartnerOffersProps {
   partners: AffiliatePartner[];
   offers: PartnerOffer[];
   currentLang: Language;
+  asPageHeading?: boolean;
 }
 
 export const PartnerOffers: React.FC<PartnerOffersProps> = ({
   partners,
   offers,
   currentLang,
+  asPageHeading = false,
 }) => {
   const t = translations[currentLang];
 
@@ -29,9 +31,15 @@ export const PartnerOffers: React.FC<PartnerOffersProps> = ({
           <span className="text-xs font-semibold tracking-widest uppercase text-[#B8923B] block mb-2">
             Curadoria Comercial & Parcerias
           </span>
-          <h2 className="font-editorial text-3xl sm:text-4xl text-[#16283F] tracking-tight">
-            {t.sections.partnersTitle}
-          </h2>
+          {asPageHeading ? (
+            <h1 className="font-editorial text-3xl sm:text-4xl text-[#16283F] tracking-tight">
+              {t.sections.partnersTitle}
+            </h1>
+          ) : (
+            <h2 className="font-editorial text-3xl sm:text-4xl text-[#16283F] tracking-tight">
+              {t.sections.partnersTitle}
+            </h2>
+          )}
           <p className="text-sm sm:text-base text-[#1C2230]/70 mt-2 max-w-2xl">
             {t.sections.partnersSubtitle}
           </p>

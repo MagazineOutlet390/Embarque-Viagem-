@@ -194,7 +194,7 @@ export const Hero: React.FC<HeroProps> = ({
       </div>
 
       {/* Hero Content Container */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 w-full">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-24 sm:py-24 lg:py-28 w-full">
         <div className="max-w-2xl text-white">
           <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-[#B8923B] font-semibold mb-4">
             <span>{t.hero.kicker}</span>
@@ -287,7 +287,7 @@ export const Hero: React.FC<HeroProps> = ({
       </div>
 
       {/* Discrete Slideshow Controls (Bottom Right) */}
-      <div className="absolute bottom-6 right-6 sm:right-12 z-20 flex items-center gap-3">
+      <div className="absolute bottom-4 right-4 sm:bottom-6 sm:right-12 z-20 flex items-center gap-3">
         {/* Previous / Next Arrow buttons */}
         <div className="flex items-center gap-1 bg-black/40 backdrop-blur-md rounded-lg p-1 border border-white/15">
           <button
