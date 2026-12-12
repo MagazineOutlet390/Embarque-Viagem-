@@ -47,12 +47,16 @@ function getCorsHeaders(request: Request, env: WorkerEnv): Record<string, string
   try {
     const originUrl = new URL(origin);
     const reqUrl = new URL(request.url);
-    const allowedCanonical = env.PUBLIC_SITE_URL ? new URL(env.PUBLIC_SITE_URL).hostname : '';
+    const originHost = originUrl.hostname.toLowerCase();
+    const reqHost = reqUrl.hostname.toLowerCase();
+    const isLocalReq = isLocalHostname(reqHost);
+    const allowedCanonical = env.PUBLIC_SITE_URL
+      ? new URL(env.PUBLIC_SITE_URL).hostname.toLowerCase()
+      : '';
+    const isHttpsOrigin = originUrl.protocol === 'https:';
     const allowed =
-      originUrl.hostname === reqUrl.hostname ||
-      originUrl.hostname === allowedCanonical ||
-      originUrl.hostname.endsWith('.workers.dev') ||
-      isLocalHostname(originUrl.hostname);
+      (isLocalReq && isLocalHostname(originHost)) ||
+      (isHttpsOrigin && (originHost === reqHost || (Boolean(allowedCanonical) && originHost === allowedCanonical)));
     if (!allowed) return {};
     return {
       'Access-Control-Allow-Origin': origin,
@@ -83,16 +87,25 @@ export default {
 
     // 2. Endpoints de API executados diretamente no Worker (evita 405 em Static Assets)
     if (url.pathname === '/api/newsletter') {
+      const corsHeaders = getCorsHeaders(request, env);
       if (request.method === 'OPTIONS') {
         return new Response(null, {
           status: 204,
           headers: {
-            ...getCorsHeaders(request, env),
+            ...corsHeaders,
             'X-Robots-Tag': 'noindex, nofollow',
           },
         });
       }
-      return handleNewsletterPost(request, env, { isDevLocal: isLocalHostname(hostname) });
+      const res = await handleNewsletterPost(request, env, { isDevLocal: isLocalHostname(hostname) });
+      if (Object.keys(corsHeaders).length === 0) {
+        return res;
+      }
+      const mergedHeaders = new Headers(res.headers);
+      for (const [k, v] of Object.entries(corsHeaders)) {
+        mergedHeaders.set(k, v);
+      }
+      return new Response(res.body, { status: res.status, headers: mergedHeaders });
     }
 
     if (url.pathname === '/api/route') {

@@ -3,7 +3,8 @@
   "name": "embarque-viagem",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
-  "workers_dev": true,
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
@@ -13,6 +14,8 @@
   },
   "vars": {
     "PUBLIC_SITE_URL": "https://embarqueviagem.com",
-    "ENABLE_INDEXING": "true"
+    "ENABLE_INDEXING": "true",
+    "BREVO_LIST_ID": "9",
+    "BREVO_DOUBLE_OPT_IN": "false"
   }
 }

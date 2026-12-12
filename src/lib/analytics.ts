@@ -29,6 +29,7 @@ let scriptLoadedOrRequested = false;
 let gaConfigured = false;
 let lastTrackedLocation: string | null = null;
 let previousTrackedLocation: string | null = null;
+const firedNewsletterTokens = new Set<string>();
 
 export function getMeasurementId(): string {
   return SITE_CONFIG.ga4MeasurementId || '';
@@ -184,6 +185,7 @@ export function disableAndCleanupAnalytics(): void {
 
   scriptLoadedOrRequested = false;
   lastTrackedLocation = null;
+  firedNewsletterTokens.clear();
   deleteAnalyticsCookies(measurementId);
 }
 
@@ -258,6 +260,95 @@ export function trackPageView(options?: {
   return { sent: true, payload };
 }
 
+export interface NewsletterSignupEventResult {
+  sent: boolean;
+  reason?: 'not-confirmed' | 'no-consent' | 'disallowed-host' | 'missing-id' | 'duplicate-event';
+  payload?: {
+    language: 'pt-BR' | 'es-419' | 'en-US';
+    signup_source: string;
+    page_location: string;
+  };
+}
+
+function sanitizeNewsletterSource(rawSource: string): string {
+  if (!rawSource || typeof rawSource !== 'string') return 'website';
+  const scrubbed = rawSource
+    .replace(EMAIL_PATTERN, '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 64);
+  return scrubbed || 'website';
+}
+
+/**
+ * Fires GA4 `newsletter_signup` exclusively after a verified new subscription
+ * (HTTP 201 + isNewSubscription === true) AND valid analytics consent.
+ * Never transmits email, name, or PII-derived identifiers.
+ */
+export function trackNewsletterSignup(options: {
+  confirmedNewSubscription: boolean;
+  language: Language;
+  source: string;
+  submissionToken?: string;
+  hostnameOverride?: string;
+}): NewsletterSignupEventResult {
+  if (options.confirmedNewSubscription !== true) {
+    return { sent: false, reason: 'not-confirmed' };
+  }
+
+  const measurementId = getMeasurementId();
+  if (!measurementId) {
+    return { sent: false, reason: 'missing-id' };
+  }
+
+  if (!isAnalyticsAllowedHost(options.hostnameOverride)) {
+    return { sent: false, reason: 'disallowed-host' };
+  }
+
+  if (!hasAnalyticsConsent()) {
+    return { sent: false, reason: 'no-consent' };
+  }
+
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return { sent: false, reason: 'disallowed-host' };
+  }
+
+  const token = (options.submissionToken || '').trim();
+  if (token && firedNewsletterTokens.has(token)) {
+    return { sent: false, reason: 'duplicate-event' };
+  }
+
+  ensureGtagInitialized(measurementId);
+
+  const sanitizedLocation = sanitizeUrlForAnalytics(window.location.href);
+  if (!sanitizedLocation) {
+    return { sent: false, reason: 'disallowed-host' };
+  }
+
+  const localeMap: Record<Language, 'pt-BR' | 'es-419' | 'en-US'> = {
+    pt: 'pt-BR',
+    es: 'es-419',
+    en: 'en-US',
+  };
+
+  const payload = {
+    language: localeMap[options.language] || 'pt-BR',
+    signup_source: sanitizeNewsletterSource(options.source),
+    page_location: sanitizedLocation,
+  };
+
+  window.gtag?.('event', 'newsletter_signup', payload);
+
+  if (token) {
+    firedNewsletterTokens.add(token);
+  }
+
+  return { sent: true, payload };
+}
+
 export function resetAnalyticsStateForTests(): void {
   const measurementId = getMeasurementId();
   if (typeof window !== 'undefined' && measurementId) {
@@ -272,4 +363,5 @@ export function resetAnalyticsStateForTests(): void {
   gaConfigured = false;
   lastTrackedLocation = null;
   previousTrackedLocation = null;
+  firedNewsletterTokens.clear();
 }

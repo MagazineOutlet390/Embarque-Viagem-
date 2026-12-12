@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Clock,
   ArrowLeft,
@@ -15,6 +15,7 @@ import {
   Mail,
   Check,
   AlertCircle,
+  Info,
   Globe,
   Calculator,
   Navigation,
@@ -22,6 +23,11 @@ import {
 import { Article, Destination, Language, PartnerOffer } from '../../types';
 import { translations } from '../../i18n/translations';
 import { getArticleSlugForLang, getPathForRoute, parseRouteFromPathname } from '../../lib/seo';
+import {
+  NEWSLETTER_UI_COPY,
+  NewsletterUiStatus,
+  submitNewsletterSignup,
+} from '../../lib/newsletterClient';
 import { ArticleToc, TocItem } from './ArticleToc';
 import { TravelChecklistWidget } from './TravelChecklistWidget';
 
@@ -58,49 +64,45 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
   const isLanguageAvailable =
     !article.availableLanguages || article.availableLanguages.includes(currentLang);
 
+  const nlCopy = NEWSLETTER_UI_COPY[currentLang];
+
   // Discreet inline newsletter state (connected to live /api/newsletter -> Brevo)
   const [nlName, setNlName] = useState('');
   const [nlEmail, setNlEmail] = useState('');
+  const [nlWebsite, setNlWebsite] = useState('');
   const [nlConsent, setNlConsent] = useState(false);
-  const [nlStatus, setNlStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-  const [nlError, setNlError] = useState('');
+  const [nlStatus, setNlStatus] = useState<NewsletterUiStatus>('idle');
+  const [nlMessage, setNlMessage] = useState('');
+  const nlInFlightRef = useRef(false);
 
   const handleInlineNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nlConsent) {
-      setNlStatus('error');
-      setNlError(nl.consentError);
-      return;
-    }
+    if (nlInFlightRef.current || nlStatus === 'loading') return;
 
+    nlInFlightRef.current = true;
     setNlStatus('loading');
-    setNlError('');
+    setNlMessage('');
 
     try {
-      const response = await fetch('/api/newsletter', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: nlName.trim(),
-          email: nlEmail.trim(),
-          language: currentLang,
-          source: `article_${article.slug}`,
-          consentGiven: true,
-          consentDate: new Date().toISOString(),
-        }),
+      const outcome = await submitNewsletterSignup({
+        name: nlName,
+        email: nlEmail,
+        language: currentLang,
+        source: `article_${article.slug}`,
+        consentGiven: nlConsent,
+        honeypotWebsite: nlWebsite,
       });
-      const data = await response.json();
-      if (response.ok && data.success) {
-        setNlStatus('success');
+
+      setNlStatus(outcome.uiStatus);
+      setNlMessage(outcome.message);
+
+      if (outcome.shouldResetForm) {
         setNlName('');
         setNlEmail('');
-      } else {
-        setNlStatus('error');
-        setNlError(data.message || nl.genericError);
+        setNlConsent(false);
       }
-    } catch {
-      setNlStatus('error');
-      setNlError(nl.genericError);
+    } finally {
+      nlInFlightRef.current = false;
     }
   };
 
@@ -944,36 +946,84 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
               <p className="text-xs sm:text-sm text-[#1C2230]/75 mt-1 leading-relaxed">{nl.desc}</p>
             </div>
 
-            {nlStatus === 'success' ? (
-              <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg text-xs sm:text-sm text-emerald-900 flex items-center gap-2">
-                <Check className="w-4 h-4 text-emerald-700 shrink-0" />
-                <span>{nl.successMsg}</span>
+            {nlStatus === 'subscribed' ? (
+              <div
+                role="status"
+                aria-live="polite"
+                className="p-4 bg-emerald-50 border border-emerald-200 rounded-lg text-xs sm:text-sm text-emerald-900 flex items-start gap-2"
+              >
+                <Check className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
+                <div>
+                  <strong className="block font-semibold mb-0.5">{nlCopy.subscribedTitle}</strong>
+                  <span>{nlMessage}</span>
+                </div>
+              </div>
+            ) : nlStatus === 'pending_confirmation' ? (
+              <div
+                role="status"
+                aria-live="polite"
+                className="p-4 bg-amber-50 border border-amber-200 rounded-lg text-xs sm:text-sm text-amber-950 flex items-start gap-2"
+              >
+                <Clock className="w-4 h-4 text-[#B8923B] shrink-0 mt-0.5" aria-hidden="true" />
+                <div>
+                  <strong className="block font-semibold mb-0.5">{nlCopy.pendingTitle}</strong>
+                  <span>{nlMessage}</span>
+                </div>
               </div>
             ) : (
-              <form onSubmit={handleInlineNewsletterSubmit} className="space-y-3">
+              <form onSubmit={handleInlineNewsletterSubmit} noValidate className="space-y-3">
+                {/* Honeypot anti-bot field */}
+                <div className="sr-only" aria-hidden="true">
+                  <label htmlFor={`article-nl-website-${article.id}`}>{nlCopy.honeypotLabel}</label>
+                  <input
+                    id={`article-nl-website-${article.id}`}
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={nlWebsite}
+                    onChange={(e) => setNlWebsite(e.target.value)}
+                  />
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] uppercase tracking-wider text-[#1C2230]/65 font-semibold mb-1">
+                    <label
+                      htmlFor={`article-nl-name-${article.id}`}
+                      className="block text-[11px] uppercase tracking-wider text-[#1C2230]/65 font-semibold mb-1"
+                    >
                       {nl.nameLabel}
                     </label>
                     <input
+                      id={`article-nl-name-${article.id}`}
+                      name="name"
                       type="text"
-                      required
+                      autoComplete="name"
+                      maxLength={120}
+                      disabled={nlStatus === 'loading'}
                       value={nlName}
                       onChange={(e) => setNlName(e.target.value)}
-                      className="w-full px-3 py-2 bg-[#FAF8F3] border border-[#1C2230]/20 rounded-md text-xs sm:text-sm text-[#16283F] focus:border-[#B8923B] focus:outline-none"
+                      className="w-full px-3 py-2 bg-[#FAF8F3] border border-[#1C2230]/20 rounded-md text-xs sm:text-sm text-[#16283F] focus:border-[#B8923B] focus:outline-none disabled:opacity-60"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] uppercase tracking-wider text-[#1C2230]/65 font-semibold mb-1">
+                    <label
+                      htmlFor={`article-nl-email-${article.id}`}
+                      className="block text-[11px] uppercase tracking-wider text-[#1C2230]/65 font-semibold mb-1"
+                    >
                       {nl.emailLabel}
                     </label>
                     <input
+                      id={`article-nl-email-${article.id}`}
+                      name="email"
                       type="email"
                       required
+                      autoComplete="email"
+                      maxLength={254}
+                      disabled={nlStatus === 'loading'}
                       value={nlEmail}
                       onChange={(e) => setNlEmail(e.target.value)}
-                      className="w-full px-3 py-2 bg-[#FAF8F3] border border-[#1C2230]/20 rounded-md text-xs sm:text-sm text-[#16283F] focus:border-[#B8923B] focus:outline-none"
+                      className="w-full px-3 py-2 bg-[#FAF8F3] border border-[#1C2230]/20 rounded-md text-xs sm:text-sm text-[#16283F] focus:border-[#B8923B] focus:outline-none disabled:opacity-60"
                     />
                   </div>
                 </div>
@@ -982,27 +1032,67 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
                   <input
                     type="checkbox"
                     id={`article-nl-consent-${article.id}`}
+                    name="consentGiven"
                     required
+                    disabled={nlStatus === 'loading'}
                     checked={nlConsent}
                     onChange={(e) => setNlConsent(e.target.checked)}
-                    className="mt-0.5 accent-[#16283F] cursor-pointer"
+                    className="mt-0.5 h-4 w-4 accent-[#16283F] cursor-pointer shrink-0"
                   />
-                  <label htmlFor={`article-nl-consent-${article.id}`} className="cursor-pointer">
-                    {nl.consentLabel}
+                  <label htmlFor={`article-nl-consent-${article.id}`} className="cursor-pointer leading-relaxed">
+                    <span>{nl.consentLabel}</span>
+                    <span className="block text-[11px] text-[#1C2230]/55 mt-0.5">
+                      {nlCopy.consentSeparateNote}
+                    </span>
                   </label>
                 </div>
 
+                {nlStatus === 'already_subscribed' && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="p-2.5 bg-[#FAF8F3] border border-[#B8923B]/40 rounded-md text-xs text-[#16283F] flex items-start gap-2"
+                  >
+                    <Info className="w-4 h-4 shrink-0 text-[#B8923B] mt-0.5" aria-hidden="true" />
+                    <div>
+                      <strong className="block font-semibold mb-0.5">{nlCopy.alreadySubscribedTitle}</strong>
+                      <span>{nlMessage}</span>
+                    </div>
+                  </div>
+                )}
+
+                {nlStatus === 'unsubscribed_or_suppressed' && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="p-2.5 bg-[#FAF8F3] border border-[#1C2230]/20 rounded-md text-xs text-[#1C2230]/85 flex items-start gap-2"
+                  >
+                    <Info className="w-4 h-4 shrink-0 text-[#16283F] mt-0.5" aria-hidden="true" />
+                    <div>
+                      <strong className="block font-semibold text-[#16283F] mb-0.5">
+                        {nlCopy.privacyNoticeTitle}
+                      </strong>
+                      <span>{nlMessage}</span>
+                    </div>
+                  </div>
+                )}
+
                 {nlStatus === 'error' && (
-                  <div className="p-2.5 bg-red-50 border border-red-200 rounded-md text-xs text-red-800 flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 shrink-0" />
-                    <span>{nlError}</span>
+                  <div
+                    role="alert"
+                    aria-live="assertive"
+                    className="p-2.5 bg-red-50 border border-red-200 rounded-md text-xs text-red-800 flex items-start gap-2"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{nlMessage || nlCopy.serviceUnavailable}</span>
                   </div>
                 )}
 
                 <button
                   type="submit"
                   disabled={nlStatus === 'loading'}
-                  className="px-5 py-2.5 bg-[#16283F] text-white text-xs font-semibold rounded-md hover:bg-[#16283F]/90 transition-colors cursor-pointer disabled:opacity-50"
+                  aria-busy={nlStatus === 'loading'}
+                  className="px-5 py-2.5 bg-[#16283F] text-white text-xs font-semibold rounded-md hover:bg-[#16283F]/90 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {nlStatus === 'loading' ? nl.submittingBtn : nl.submitBtn}
                 </button>
