@@ -10,6 +10,7 @@ import {
   handleNewsletterPost,
   handleRoutePost,
 } from './api/handlers';
+import type { NewsletterQueue, NewsletterSubmission } from './api/newsletter';
 import { buildSitemapXml } from './lib/sitemapTemplate';
 
 interface AssetsFetcher {
@@ -18,6 +19,7 @@ interface AssetsFetcher {
 
 export interface WorkerEnv extends ApiEnv {
   ASSETS: AssetsFetcher;
+  NEWSLETTER_QUEUE?: NewsletterQueue;
 }
 
 interface HtmlRewriterElement {
@@ -75,7 +77,40 @@ function getCorsHeaders(request: Request, env: WorkerEnv): Record<string, string
   }
 }
 
+interface NewsletterQueueMessage {
+  body: NewsletterSubmission;
+  ack(): void;
+  retry(options?: { delaySeconds: number }): void;
+}
+
 export default {
+  async queue(batch: { messages: NewsletterQueueMessage[] }, env: WorkerEnv): Promise<void> {
+    for (const message of batch.messages) {
+      const origin = env.PUBLIC_SITE_URL ?? 'https://embarqueviagem.com';
+      const { consentDate, ...submission } = message.body;
+      // The HTTP entry point has already applied admission rate limits.
+      const response = await handleNewsletterPost(new Request(new URL('/api/newsletter', origin), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: origin },
+        body: JSON.stringify(submission),
+      }), env, {
+        now: () => new Date(consentDate),
+        minResponseMs: 0,
+        maxJitterMs: 0,
+        rateLimiter: {
+          async check() {
+            return { allowed: true, remaining: 0, retryAfterSeconds: 0, backend: 'memory-dev' };
+          },
+        },
+      });
+      if (response.status === 429 || response.status >= 500) {
+        message.retry({ delaySeconds: 60 });
+      } else {
+        message.ack();
+      }
+    }
+  },
+
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
     const hostname = url.hostname.toLowerCase();
@@ -106,7 +141,15 @@ export default {
       const res =
         url.pathname === '/api/newsletter/confirm'
           ? await handleNewsletterConfirmPost(request, env, { isDevLocal: isLocalHostname(hostname) })
-          : await handleNewsletterPost(request, env, { isDevLocal: isLocalHostname(hostname) });
+          : await handleNewsletterPost(request, env, {
+              isDevLocal: isLocalHostname(hostname),
+              async enqueue(submission) {
+                if (!env.NEWSLETTER_QUEUE) throw new Error('Missing newsletter queue');
+                // DOI remains gated until the confirmation flow is replay-safe.
+                if (env.BREVO_DOUBLE_OPT_IN === 'true') throw new Error('DOI delivery unavailable');
+                await env.NEWSLETTER_QUEUE.send(submission);
+              },
+            });
       if (Object.keys(corsHeaders).length === 0) {
         return res;
       }

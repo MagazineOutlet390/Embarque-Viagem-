@@ -72,7 +72,22 @@ export interface NewsletterApiEnv extends RateLimitEnv, DoiConfirmEnv {
   NODE_ENV?: string;
 }
 
+export interface NewsletterSubmission {
+  email: string;
+  name: string;
+  language: NewsletterLanguage;
+  source: string;
+  consentGiven: true;
+  consentDate: string;
+}
+
+export interface NewsletterQueue {
+  send(submission: NewsletterSubmission): Promise<void>;
+}
+
 export interface NewsletterHandlerOptions {
+  // The fetch entry point always supplies this option, even without a binding.
+  enqueue?: (submission: NewsletterSubmission) => Promise<void>;
   isDevLocal?: boolean;
   fetchImpl?: typeof fetch;
   rateLimiter?: RateLimiterAdapter;
@@ -742,6 +757,23 @@ export async function processNewsletterSubscription(
   // 9. Prepare sanitized attributes (NOME only sent when non-empty; external schema never modified)
   const name = sanitizeSingleLine(body.name, 120);
   const consentDateIso = now().toISOString();
+  if (options.enqueue) {
+    try {
+      await options.enqueue({ email, name, language: lang, source, consentGiven: true, consentDate: consentDateIso });
+      return uniformAcceptedResponse(lang);
+    } catch {
+      return apiJson(
+        {
+          success: false,
+          status: 'service_unavailable' satisfies NewsletterPublicStatus,
+          code: 'SERVICE_UNAVAILABLE' satisfies NewsletterErrorCode,
+          message: errMsg.serviceUnavailable,
+        },
+        503
+      );
+    }
+  }
+
   const attributes: Record<string, string | boolean> = {
     IDIOMA: locale,
     ORIGEM_CADASTRO: source,
@@ -842,7 +874,10 @@ export async function processNewsletterSubscription(
     );
 
     if (lookupRes.status === 200) {
-      const existing = (await lookupRes.json().catch(() => ({}))) as BrevoContactRecord;
+      const existing = (await lookupRes.json()) as BrevoContactRecord;
+      if (typeof existing.emailBlacklisted !== 'boolean' || !Array.isArray(existing.listIds)) {
+        throw new Error('Invalid Brevo contact record');
+      }
       const existingLists = Array.isArray(existing.listIds) ? existing.listIds : [];
       const unsubscribedLists = Array.isArray(existing.listUnsubscribed)
         ? existing.listUnsubscribed

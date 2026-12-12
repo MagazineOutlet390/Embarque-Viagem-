@@ -17,5 +17,21 @@
     "ENABLE_INDEXING": "true",
     "BREVO_LIST_ID": "9",
     "BREVO_DOUBLE_OPT_IN": "false"
+  },
+  "queues": {
+    "producers": [
+      {
+        "binding": "NEWSLETTER_QUEUE",
+        "queue": "embarque-viagem-newsletter"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "embarque-viagem-newsletter",
+        "max_batch_size": 5,
+        "max_concurrency": 1,
+        "max_retries": 4
+      }
+    ]
   }
 }
