@@ -700,9 +700,9 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
               </p>
             </div>
             <a
-              href={getPathForRoute('calculator', undefined, currentLang)}
+              href={getPathForRoute('calculator', undefined, currentLang) + (result ? `?roadBudgetBRL=${result.totalCost.toFixed(2)}` : '')}
               onClick={(e) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                if (result || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                 e.preventDefault();
                 onNavigateToBudget();
               }}

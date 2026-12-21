@@ -3,11 +3,21 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Calculator, Users, Calendar, Hotel, Utensils, Compass, DollarSign, RefreshCw, AlertCircle, Sparkles } from 'lucide-react';
 import { Destination, Language } from '../../types';
 import { translations } from '../../i18n/translations';
 import { getPathForRoute } from '../../lib/seo';
+
+import { budgetTotals, expenseTotal, parseRoadBudget, type BudgetExpense } from '../../lib/tripBudget';
+
+const optionalCosts = [
+  ['Passagens aéreas', 'Vuelos', 'Flights'],
+  ['Transporte local', 'Transporte local', 'Local transport'],
+  ['Seguro viagem', 'Seguro de viaje', 'Travel insurance'],
+  ['Compras', 'Compras', 'Shopping'],
+  ['Despesas adicionais', 'Otros gastos', 'Other expenses'],
+];
 
 interface BudgetCalculatorProps {
   destinations: Destination[];
@@ -37,6 +47,28 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
   const [selectedSlug, setSelectedSlug] = useState<string>(defaultDestination.slug);
   const [numTravelers, setNumTravelers] = useState<number>(2);
   const [numDays, setNumDays] = useState<number>(5);
+  const [nights, setNights] = useState(4);
+  const [currency, setCurrency] = useState('BRL');
+  const [conversionRate, setConversionRate] = useState<number | null>(null);
+  const [roadBudget, setRoadBudget] = useState<number | null>(null);
+  const [transportPerTraveler, setTransportPerTraveler] = useState(true);
+  const [expenses, setExpenses] = useState<BudgetExpense[]>(() =>
+    optionalCosts.map(() => ({ amount: 0, perTraveler: false, daily: false }))
+  );
+  const languageIndex = currentLang === 'en' ? 2 : currentLang === 'es' ? 1 : 0;
+  const tr = (pt: string, es: string, en: string) => [pt, es, en][languageIndex];
+  const displayCurrency = conversionRate && currency !== 'BRL' ? currency : 'BRL';
+  const formatMoney = (amount: number) =>
+    new Intl.NumberFormat(locale, { style: 'currency', currency: displayCurrency }).format(
+      amount * (displayCurrency === 'BRL' ? 1 : conversionRate!)
+    );
+  useEffect(() => {
+    const amount = parseRoadBudget(new URLSearchParams(window.location.search).get('roadBudgetBRL'));
+    if (amount !== null) setRoadBudget(amount);
+  }, []);
+  const updateExpense = (index: number, change: Partial<BudgetExpense>) =>
+    setExpenses((previous) => previous.map((item, i) => i === index ? { ...item, ...change } : item));
+
   const [lodgingTier, setLodgingTier] = useState<'economy' | 'comfort' | 'luxury'>('comfort');
   const [diningTier, setDiningTier] = useState<'casual' | 'foodie'>('casual');
   const [customTransport, setCustomTransport] = useState<number>(400); // total transit
@@ -62,7 +94,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
     }
     // Room count: roughly 1 room per 2 travelers
     const roomsCount = Math.ceil(numTravelers / 2);
-    const totalLodging = lodgingNight * (numDays - 1 > 0 ? numDays - 1 : 1) * roomsCount;
+    const totalLodging = lodgingNight * nights * roomsCount;
 
     // Dining daily per person
     const diningDailyPerson =
@@ -73,23 +105,14 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
     const toursDailyPerson = includeTours ? profile.toursDailyBRL : 0;
     const totalTours = toursDailyPerson * numDays * numTravelers;
 
-    // Transport (per party or person)
-    const totalTransport = customTransport * numTravelers;
-
-    // Subtotal before extra cushion
-    const subtotal = totalLodging + totalDining + totalTours + totalTransport;
-    const totalExtras = Math.round(subtotal * (extraBufferPercent / 100));
-    const grandTotal = subtotal + totalExtras;
-
-    const perPerson = Math.round(grandTotal / (numTravelers || 1));
-    const perDayPerPerson = Math.round(perPerson / (numDays || 1));
-
-    // Percent distribution
-    const pctLodging = Math.round((totalLodging / grandTotal) * 100);
-    const pctDining = Math.round((totalDining / grandTotal) * 100);
-    const pctTransport = Math.round((totalTransport / grandTotal) * 100);
-    const pctTours = Math.round((totalTours / grandTotal) * 100);
-    const pctExtras = 100 - (pctLodging + pctDining + pctTransport + pctTours);
+    const totalTransport = roadBudget ?? expenseTotal(
+      { amount: customTransport, perTraveler: transportPerTraveler, daily: false }, numTravelers, numDays
+    );
+    const totalOptional = expenses.reduce((sum, item) => sum + expenseTotal(item, numTravelers, numDays), 0);
+    const subtotal = totalLodging + totalDining + totalTours + totalTransport + totalOptional;
+    const { reserve: totalExtras, total: grandTotal, perTraveler: perPerson, perTravelerDay: perDayPerPerson } =
+      budgetTotals(subtotal, extraBufferPercent, numTravelers, numDays);
+    const percentage = (amount: number) => grandTotal > 0 ? (amount / grandTotal) * 100 : 0;
 
     return {
       totalLodging,
@@ -97,18 +120,19 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
       totalTransport,
       totalTours,
       totalExtras,
+      totalOptional,
       grandTotal,
       perPerson,
       perDayPerPerson,
       percentages: {
-        lodging: pctLodging,
-        dining: pctDining,
-        transport: pctTransport,
-        tours: pctTours,
-        extras: pctExtras,
+        lodging: percentage(totalLodging),
+        dining: percentage(totalDining),
+        transport: percentage(totalTransport),
+        tours: percentage(totalTours),
+        extras: percentage(totalExtras + totalOptional),
       },
     };
-  }, [currentDest, numTravelers, numDays, lodgingTier, diningTier, customTransport, includeTours, extraBufferPercent]);
+  }, [currentDest, numTravelers, numDays, lodgingTier, diningTier, customTransport, includeTours, extraBufferPercent, nights, expenses, roadBudget, transportPerTraveler]);
 
   return (
     <section className="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -301,6 +325,30 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
               {includeTours ? ui.includedBtn : ui.notIncludedBtn}
             </button>
           </div>
+          <fieldset className="space-y-3 border-t pt-4">
+            <legend className="font-semibold">{tr('Opções e despesas adicionais', 'Opciones y gastos adicionales', 'Options and extra expenses')}</legend>
+            <label className="block">{tr('Noites', 'Noches', 'Nights')} <input type="number" min="0" max="365" value={nights} onChange={(e) => setNights(Math.min(365, Math.max(0, Math.trunc(Number(e.target.value)))))} /></label>
+            <label className="block">{tr('Moeda dos resultados', 'Moneda de los resultados', 'Result currency')}{' '}
+              <select value={currency} onChange={(e) => { setCurrency(e.target.value); setConversionRate(null); }}>
+                {['BRL', 'USD', 'EUR', 'ARS', 'CLP', 'UYU'].map((code) => <option key={code}>{code}</option>)}
+              </select>
+            </label>
+            {currency !== 'BRL' && <label className="block">
+              {tr('Cotação manual. Unidades da moeda por 1 BRL', 'Tipo manual. Unidades por 1 BRL', 'Manual exchange rate. Currency units per 1 BRL')}{' '}
+              <input type="number" min="0.000001" step="any" value={conversionRate ?? ''} onChange={(e) => setConversionRate(Number.isFinite(Number(e.target.value)) && Number(e.target.value) > 0 ? Number(e.target.value) : null)} />
+              {!conversionRate && <small className="block">{tr('Resultados em BRL até informar a cotação.', 'Resultados en BRL hasta indicar el tipo.', 'Results remain in BRL until you enter a rate.')}</small>}
+            </label>}
+            <label className="block"><input type="checkbox" checked={transportPerTraveler} onChange={(e) => setTransportPerTraveler(e.target.checked)} disabled={roadBudget !== null} /> {tr('Transporte por viajante', 'Transporte por viajero', 'Transport per traveler')}</label>
+            {roadBudget !== null && <p>{tr('O custo rodoviário substitui o transporte estimado.', 'El costo vial sustituye el transporte estimado.', 'Road trip cost replaces the transport estimate.')} {formatMoney(roadBudget)}{' '}
+              <button type="button" onClick={() => setRoadBudget(null)}>{tr('Remover', 'Quitar', 'Remove')}</button>
+            </p>}
+            {optionalCosts.map((names, i) => <fieldset key={names[0]} className="grid gap-2 rounded border p-2 sm:grid-cols-3">
+              <legend>{names[languageIndex]}</legend>
+              <label>BRL <input type="number" min="0" max="100000000" step="0.01" value={expenses[i].amount} onChange={(e) => updateExpense(i, { amount: Math.min(100000000, Math.max(0, Number(e.target.value))) })} /></label>
+              <label><input type="checkbox" checked={expenses[i].perTraveler} onChange={(e) => updateExpense(i, { perTraveler: e.target.checked })} /> {tr('Por viajante', 'Por viajero', 'Per traveler')}</label>
+              <label><input type="checkbox" checked={expenses[i].daily} onChange={(e) => updateExpense(i, { daily: e.target.checked })} /> {tr('Por dia', 'Por día', 'Per day')}</label>
+            </fieldset>)}
+          </fieldset>
         </div>
 
         {/* Right Summary Card (5 cols) */}
@@ -312,24 +360,31 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
           <div className="mb-6 pb-6 border-b border-white/15">
             <span className="text-xs text-white/70 block mb-1">{t.totalCost}</span>
             <div className="font-editorial text-3xl sm:text-5xl font-medium tracking-tight text-white mb-2 tabular-nums break-words">
-              R$ {budget.grandTotal.toLocaleString(locale)}
+              {formatMoney(budget.grandTotal)}
             </div>
 
             <div className="grid grid-cols-2 gap-4 pt-2 text-xs text-white/80">
               <div>
                 <span className="text-white/50 block">{t.perPerson}</span>
                 <span className="text-base font-semibold font-mono text-[#B8923B]">
-                  R$ {budget.perPerson.toLocaleString(locale)}
+                  {formatMoney(budget.perPerson)}
                 </span>
               </div>
               <div>
                 <span className="text-white/50 block">{t.perDay}</span>
                 <span className="text-base font-semibold font-mono text-[#B8923B]">
-                  R$ {budget.perDayPerPerson.toLocaleString(locale)}
+                  {formatMoney(budget.perDayPerPerson)}
                 </span>
               </div>
             </div>
           </div>
+
+          <p>{tr('Despesas adicionais', 'Otros gastos', 'Extra expenses')} {formatMoney(budget.totalOptional)}</p>
+          <button type="button" onClick={() => window.print()}>{tr('Imprimir orçamento', 'Imprimir presupuesto', 'Print budget')}</button>
+          <details className="my-3">
+            <summary>{tr('Resumo para compartilhar', 'Resumen para compartir', 'Budget summary to share')}</summary>
+            <textarea readOnly className="w-full text-black" value={`${currentDest.name} · ${numTravelers} · ${numDays} / ${nights}\n${t.totalCost} ${formatMoney(budget.grandTotal)}\n${t.perPerson} ${formatMoney(budget.perPerson)}\n${t.perDay} ${formatMoney(budget.perDayPerPerson)}`} />
+          </details>
 
           {/* Visual Percentage Distribution Bar */}
           <div className="mb-6">
@@ -371,21 +426,21 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
                   <span className="w-2 h-2 rounded-full bg-[#B8923B] shrink-0" />
                   <span className="truncate">{t.lodging} ({budget.percentages.lodging}%)</span>
                 </span>
-                <span className="font-mono tabular-nums shrink-0">R$ {budget.totalLodging.toLocaleString(locale)}</span>
+                <span className="font-mono tabular-nums shrink-0">{formatMoney(budget.totalLodging)}</span>
               </div>
               <div className="flex justify-between items-center gap-2 text-white/90">
                 <span className="flex items-center gap-1.5 min-w-0">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                   <span className="truncate">{t.dining} ({budget.percentages.dining}%)</span>
                 </span>
-                <span className="font-mono tabular-nums shrink-0">R$ {budget.totalDining.toLocaleString(locale)}</span>
+                <span className="font-mono tabular-nums shrink-0">{formatMoney(budget.totalDining)}</span>
               </div>
               <div className="flex justify-between items-center gap-2 text-white/90">
                 <span className="flex items-center gap-1.5 min-w-0">
                   <span className="w-2 h-2 rounded-full bg-sky-400 shrink-0" />
                   <span className="truncate">{t.transport} ({budget.percentages.transport}%)</span>
                 </span>
-                <span className="font-mono tabular-nums shrink-0">R$ {budget.totalTransport.toLocaleString(locale)}</span>
+                <span className="font-mono tabular-nums shrink-0">{formatMoney(budget.totalTransport)}</span>
               </div>
               {includeTours && (
                 <div className="flex justify-between items-center gap-2 text-white/90">
@@ -393,7 +448,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
                     <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
                     <span className="truncate">{t.tours} ({budget.percentages.tours}%)</span>
                   </span>
-                  <span className="font-mono tabular-nums shrink-0">R$ {budget.totalTours.toLocaleString(locale)}</span>
+                  <span className="font-mono tabular-nums shrink-0">{formatMoney(budget.totalTours)}</span>
                 </div>
               )}
               <div className="flex justify-between items-center gap-2 text-white/90">
@@ -401,7 +456,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
                   <span className="w-2 h-2 rounded-full bg-purple-400 shrink-0" />
                   <span className="truncate">{t.extras} ({budget.percentages.extras}%)</span>
                 </span>
-                <span className="font-mono tabular-nums shrink-0">R$ {budget.totalExtras.toLocaleString(locale)}</span>
+                <span className="font-mono tabular-nums shrink-0">{formatMoney(budget.totalExtras)}</span>
               </div>
             </div>
           </div>
