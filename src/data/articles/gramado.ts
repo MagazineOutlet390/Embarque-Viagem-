@@ -1200,12 +1200,15 @@ export const oQueFazerEmGramadoArticle: Article = {
       content: {
         pt: [
           'Gramado não conta com aeroporto comercial próprio para voos regulares de passageiros, por isso o acesso final até a serra ocorre sempre por rodovia — de carro alugado, transfer ou ônibus executivo.',
+          'Compare as saídas de Porto Alegre e Caxias do Sul pelo [custo de combustível por ocupante](/calculadora-rota), usando a distância rodoviária de cada alternativa.',
         ],
         es: [
           'Gramado no posee aeropuerto comercial de vuelos regulares, por lo que el tramo final hacia la sierra se realiza siempre por carretera en automóvil, traslado privado o autobús.',
+          'Compara las salidas desde Porto Alegre y Caxias do Sul por el [costo de combustible por persona](/es/calculadora-ruta) con el kilometraje de cada opción.',
         ],
         en: [
           'Gramado has no commercial passenger airport, so every itinerary finishes by road via rental car, private transfer, or intercity coach.',
+          'Compare driving from Porto Alegre and Caxias do Sul by [estimating fuel cost per traveler](/en/route-calculator) for each itinerary.',
         ],
       },
       subsections: {

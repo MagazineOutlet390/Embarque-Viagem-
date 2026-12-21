@@ -271,14 +271,17 @@ export const pacotesDeViagemBaratosArticle: Article = {
         pt: [
           'Comparar apenas o número em destaque no banner é o erro mais caro na compra de pacotes. Para colocar duas ou mais ofertas em pé de igualdade, avalie sistematicamente os nove elementos abaixo antes de escolher.',
           'Para visualizar como essa diferença aparece na prática, incluímos logo após os critérios uma simulação explicitamente hipotética comparando duas ofertas fictícias para um mesmo período de viagem: uma com chamada mais barata e vários itens excluídos, outra com valor inicial maior, mas custo total inferior quando tudo o que o viajante precisa entra na conta.',
+          'Compare o pacote com as reservas avulsas em um [orçamento completo de viagem](/calculadora-orcamento), incluindo refeições e traslados que o pacote não cobre.',
         ],
         es: [
           'Fijarse únicamente en el número grande de portada es el error más costoso al elegir paquetes turísticos. Para poner dos o más cotizaciones en igualdad de condiciones, revisa uno por uno los nueve puntos siguientes.',
           'Justo después de los criterios encontrarás un ejemplo numérico explícitamente hipotético que ilustra cómo un paquete anunciado más barato puede terminar costando más al sumar equipaje, traslados, desayuno, tasas y desplazamientos locales.',
+          'Compara el paquete con las reservas por separado en un [presupuesto completo de viaje](/es/calculadora-presupuesto). Incluye comidas y traslados que queden fuera.',
         ],
         en: [
           'Comparing only the bold teaser price on a search results card is the fastest way to overpay. To benchmark two or more vacation package quotes on equal footing, evaluate these nine variables systematically before clicking book.',
           'Right below the nine criteria, we include an explicitly labeled hypothetical comparison between two sample offers showing how a cheaper headline package can end up costing more overall once missing baggage, transfers, breakfast, fees, and local transit are factored in.',
+          'Compare the package against individual bookings in a [complete trip budget](/en/budget-calculator), including meals and transfers you would pay for separately.',
         ],
       },
       subsections: {

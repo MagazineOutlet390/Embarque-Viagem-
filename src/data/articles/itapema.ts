@@ -768,12 +768,15 @@ export const oQueFazerEmItapemaArticle: Article = {
       content: {
         pt: [
           'Organizar a chegada e entender as condições reais da água e do trânsito evita contratempos na alta temporada do litoral catarinense.',
+          'Se for de carro até Itapema, use a [calculadora de combustível da viagem](/calculadora-rota) com o percurso da sua cidade.',
         ],
         es: [
           'Planificar bien la llegada, el estacionamiento y la consulta sanitaria del mar evita contratiempos frecuentes en temporada alta.',
+          'Si vas a Itapema en auto, usa la [calculadora de gasolina](/es/calculadora-ruta) con la distancia desde tu ciudad.',
         ],
         en: [
           'Planning airport transfers, local transit, and real-time beach water checks ahead of arrival prevents the most common snags along the Santa Catarina coast.',
+          'If you are driving to Itapema, use the [fuel cost calculator](/en/route-calculator) with mileage from your starting point.',
         ],
       },
       subsections: {
