@@ -187,6 +187,7 @@ export async function handleRoutePost(request: Request, env: ApiEnv): Promise<Re
 
       const gRes = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
         method: 'POST',
+        signal: AbortSignal.timeout(8_000),
         headers: {
           'Content-Type': 'application/json',
           'X-Goog-Api-Key': apiKey,
@@ -203,19 +204,19 @@ export async function handleRoutePost(request: Request, env: ApiEnv): Promise<Re
             duration?: string;
             description?: string;
             travelAdvisory?: {
-              tollInfo?: { estimatedPrice?: Array<{ units?: string; nanos?: number }> };
+              tollInfo?: { estimatedPrice?: Array<{ units?: string; nanos?: number; currencyCode?: string }> };
             };
           }>;
         };
         const route = data?.routes?.[0];
         if (route) {
-          const distanceKm = Math.round((route.distanceMeters || 0) / 1000);
+          const distanceKm = (route.distanceMeters || 0) / 1000;
           let durationMinutes = 0;
           if (typeof route.duration === 'string' && route.duration.endsWith('s')) {
             durationMinutes = Math.round((parseInt(route.duration.slice(0, -1), 10) || 0) / 60);
           }
 
-          let tollEstimate = 0;
+          let tollEstimate: number | null = null;
           const price = route.travelAdvisory?.tollInfo?.estimatedPrice?.[0];
           if (price) {
             const units = parseInt(price.units || '0', 10) || 0;
@@ -229,6 +230,7 @@ export async function handleRoutePost(request: Request, env: ApiEnv): Promise<Re
               distanceKm,
               durationMinutes,
               tollEstimate,
+              tollCurrency: price?.currencyCode ?? null,
               highway: route.description || 'Google Maps Routes',
             },
             200
