@@ -88,9 +88,9 @@ const EXTRA_VIEW_DESCRIPTIONS: Record<string, Record<Language, string>> = {
     en: 'Find ideal Brazilian coastal and highland destinations tailored to families, couples, explorers, or solo travelers.',
   },
   partners: {
-    pt: 'Seleção editorial transparente de hospedagens, seguros de viagem, passeios e parceiros avaliados pelo Embarque.',
-    es: 'Selección editorial transparente de alojamientos, seguros de viaje, excursiones y socios verificados por Embarque.',
-    en: 'Transparent editorial selection of curated stays, travel insurance, tours, and verified Embarque partners.',
+    pt: 'Conheça a política comercial do Embarque Viagem e consulte as ofertas de parceiros aprovados quando disponíveis.',
+    es: 'Consulta la política comercial de Embarque Viagem y las ofertas de socios aprobados cuando estén disponibles.',
+    en: 'Read Embarque Viagem’s commercial policy and browse approved partner offers when available.',
   },
   about: {
     pt: 'Conheça o Embarque Viagem, nosso projeto editorial independente, critérios de curadoria e equipe de pesquisa e revisão.',

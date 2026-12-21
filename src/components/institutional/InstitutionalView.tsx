@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { affiliateCopy } from '../../i18n/affiliateCopy';
 import React, { useState } from 'react';
 import { ShieldCheck, Mail, FileText, Check, AlertCircle } from 'lucide-react';
 import { Language } from '../../types';
@@ -278,28 +279,11 @@ export const InstitutionalView: React.FC<InstitutionalViewProps> = ({
       )}
 
       {type === 'affiliates' && (
-        <article className="space-y-6">
-          <div className="border-b border-[#1C2230]/10 pb-6">
-            <span className="text-xs uppercase tracking-widest text-[#B8923B] font-semibold block mb-2">
-              Transparência Comercial
-            </span>
-            <h1 className="font-editorial text-4xl text-[#16283F] tracking-tight">
-              Aviso sobre Afiliados e Parcerias
-            </h1>
-          </div>
-          <div className="prose prose-stone max-w-none text-xs sm:text-sm text-[#1C2230]/80 space-y-4 leading-relaxed">
-            <p className="p-4 bg-[#FAF8F3] border border-[#1C2230]/15 rounded-lg font-medium text-[#16283F]">
-              Em cumprimento às melhores práticas internacionais e de transparência com nossos leitores, declaramos que o portal Embarque participa de programas de afiliados e parcerias selecionadas com operadoras de viagens, plataformas de hospedagem (como Booking.com), seguros de viagem e vivências turísticas.
-            </p>
-            <h3 className="font-editorial text-lg text-[#16283F]">O que isso significa para você?</h3>
-            <p>
-              Ao clicar em determinados links comerciais e concluir uma reserva de hospedagem, seguro ou passeio, o Embarque pode receber uma pequena comissão. <strong>Isso não altera em nenhum centavo o valor final pago por você.</strong> Em muitos casos, nossas parcerias oferecem vantagens ou descontos exclusivos aos nossos leitores.
-            </p>
-            <h3 className="font-editorial text-lg text-[#16283F]">Independência Editorial</h3>
-            <p>
-              Nossa curadoria editorial é 100% independente. Jamais recomendamos um destino, hotel ou serviço apenas pelo benefício comercial. Avaliamos a qualidade real, segurança e encanto de cada localidade antes de apresentá-la em nossas páginas.
-            </p>
-          </div>
+        <article className="space-y-5 text-[#16283F]">
+          <h1 className="font-editorial text-4xl">{affiliateCopy[currentLang].title}</h1>
+          <p>{affiliateCopy[currentLang].terms}</p>
+          <p>{affiliateCopy[currentLang].editorial}</p>
+          <p>{affiliateCopy[currentLang].attribution}</p>
         </article>
       )}
     </div>

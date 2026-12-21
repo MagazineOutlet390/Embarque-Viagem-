@@ -20,7 +20,7 @@ import {
   Calculator,
   Navigation,
 } from 'lucide-react';
-import { Article, Destination, Language, PartnerOffer } from '../../types';
+import { Article, Destination, Language } from '../../types';
 import { translations } from '../../i18n/translations';
 import { getArticleSlugForLang, getPathForRoute, parseRouteFromPathname } from '../../lib/seo';
 import {
@@ -36,7 +36,6 @@ interface ArticleDetailProps {
   currentLang: Language;
   destination?: Destination;
   relatedArticles: Article[];
-  offers: PartnerOffer[];
   onBack: () => void;
   onSelectArticle: (slug: string) => void;
   onSelectDestination: (slug: string) => void;

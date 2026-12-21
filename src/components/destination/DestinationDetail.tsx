@@ -13,11 +13,9 @@ import {
   Utensils,
   Hotel,
   Ship,
-  ExternalLink,
-  ShieldCheck,
   CheckCircle,
 } from 'lucide-react';
-import { Article, Destination, Language, PartnerOffer } from '../../types';
+import { Article, Destination, Language } from '../../types';
 import { translations } from '../../i18n/translations';
 import { getArticleSlugForLang, getPathForRoute } from '../../lib/seo';
 
@@ -26,7 +24,6 @@ interface DestinationDetailProps {
   allDestinations?: Destination[];
   currentLang: Language;
   relatedArticles: Article[];
-  offers: PartnerOffer[];
   onBack: () => void;
   onSelectArticle: (slug: string) => void;
   onOpenCalculator: (slug: string) => void;
@@ -39,7 +36,6 @@ export const DestinationDetail: React.FC<DestinationDetailProps> = ({
   allDestinations = [],
   currentLang,
   relatedArticles,
-  offers,
   onBack,
   onSelectArticle,
   onOpenCalculator,
@@ -56,10 +52,6 @@ export const DestinationDetail: React.FC<DestinationDetailProps> = ({
   const calculatorHref = getPathForRoute('calculator', undefined, currentLang);
   const routeCalcHref = getPathForRoute('route-calculator', undefined, currentLang);
   const comparatorHref = getPathForRoute('comparator', undefined, currentLang);
-
-  const destOffers = offers.filter(
-    (o) => !o.destinationSlug || o.destinationSlug === destination.slug
-  );
 
   // Contextual regional cluster: sibling destinations in the same state/region first, then complementary coastal hubs
   const regionalDestinations = [
@@ -421,48 +413,6 @@ export const DestinationDetail: React.FC<DestinationDetailProps> = ({
               </a>
             </div>
 
-            {/* Verified Partner Offers */}
-            {destOffers.length > 0 && (
-              <div className="bg-white rounded-xl p-6 border border-[#1C2230]/15 shadow-xs">
-                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#16283F] mb-4">
-                  <ShieldCheck className="w-4 h-4 text-[#B8923B]" />
-                  <span>{t.offersForYou}</span>
-                </div>
-
-                <div className="space-y-4">
-                  {destOffers.map((off) => (
-                    <div
-                      key={off.id}
-                      className="p-4 bg-[#FAF8F3] rounded-lg border border-[#1C2230]/10 hover:border-[#B8923B]/60 transition-colors"
-                    >
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#16283F]/50 block mb-1">
-                        {off.partnerName} · {ui.partnerLinkTag}
-                      </span>
-                      <h4 className="font-editorial text-base text-[#16283F] font-medium mb-1">
-                        {off.title[currentLang]}
-                      </h4>
-                      <p className="text-xs text-[#1C2230]/70 mb-3">
-                        {off.description[currentLang]}
-                      </p>
-                      {off.priceNote && (
-                        <div className="text-xs font-mono font-medium text-[#16283F] mb-3">
-                          {off.priceNote[currentLang]}
-                        </div>
-                      )}
-                      <a
-                        href={off.affiliateUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#16283F] hover:text-[#B8923B] underline underline-offset-4"
-                      >
-                        <span>{ui.checkAvailability}</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </aside>
         </div>
       </div>

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import type { AffiliateCategory, AffiliatePlacement } from './affiliateCatalog';
 import { SITE_CONFIG } from '../config/site';
 import { Language } from '../types';
 import { deleteAnalyticsCookies, hasAnalyticsConsent } from './consent';
@@ -381,6 +382,33 @@ export function trackNewsletterSignup(options: {
   persistConversionToken(token);
 
   return { sent: true, payload };
+}
+
+type CommercialEvent = { language: Language } & (
+  | { name: 'affiliate_click'; placement: AffiliatePlacement; category: AffiliateCategory; partnerId: string }
+  | { name: 'calculator_start' | 'calculator_complete'; tool: 'route' | 'budget' }
+  | { name: 'calculator_transfer'; tool: 'route'; placement: 'result_to_budget' }
+);
+
+export function trackCommercialEvent(event: CommercialEvent): boolean {
+  const id = getMeasurementId();
+  if (!id || typeof window === 'undefined' || typeof document === 'undefined' ||
+      !isAnalyticsAllowedHost() || !hasAnalyticsConsent()) return false;
+
+  const pageLocation = sanitizeUrlForAnalytics(window.location.href);
+  if (!pageLocation) return false;
+  const language = { pt: 'pt-BR', es: 'es-419', en: 'en-US' }[event.language];
+  const details = event.name === 'affiliate_click'
+    ? { partner_id: event.partnerId, affiliate_category: event.category, cta_location: event.placement }
+    : { calculator_tool: event.tool, ...(event.name === 'calculator_transfer' ? { cta_location: event.placement } : {}) };
+
+  ensureGtagInitialized(id);
+  if (!window.gtag) return false;
+  window.gtag('event', event.name, {
+    language, page_location: pageLocation.split('?')[0], page_referrer: '',
+    ...details,
+  });
+  return true;
 }
 
 export function resetAnalyticsStateForTests(): void {
