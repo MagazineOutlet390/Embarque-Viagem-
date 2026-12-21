@@ -27,6 +27,7 @@ export interface RouteCalculationResult {
   fuelRequiredLiters: number;
   fuelCost: number;
   tollCost: number;
+  tollIncluded: boolean;
   totalCost: number;
   costPerPassenger: number;
   isRoundTrip: boolean;
@@ -183,52 +184,25 @@ export function calculateLocalRoute(
   const normOrig = normalizeText(origin);
   const normDest = normalizeText(destination);
 
-  // Direct match
-  const match = HIGHWAY_DATABASE.find(
-    (h) =>
-      (normalizeText(h.from).includes(normOrig) || normOrig.includes(normalizeText(h.from))) &&
-      (normalizeText(h.to).includes(normDest) || normDest.includes(normalizeText(h.to)))
-  ) || HIGHWAY_DATABASE.find(
-    (h) =>
-      (normalizeText(h.from).includes(normDest) || normDest.includes(normalizeText(h.from))) &&
-      (normalizeText(h.to).includes(normOrig) || normOrig.includes(normalizeText(h.to)))
+  const matchesCity = (entry: string, query: string) => {
+    const normalized = normalizeText(entry);
+    return normalized === query || normalized.split(',')[0] === query;
+  };
+  const candidates = HIGHWAY_DATABASE.filter(({ from, to }) =>
+    (matchesCity(from, normOrig) && matchesCity(to, normDest)) ||
+    (matchesCity(to, normOrig) && matchesCity(from, normDest))
   );
-
-  if (match) {
-    let distance = match.km;
-    let duration = match.minutes;
-    let toll = match.tollEstimateOneWay;
-    let plazas = match.tollPlazas;
-
-    // Add distance for each waypoint if present
-    if (waypoints.length > 0) {
-      distance += waypoints.length * 35; // typical detour
-      duration += waypoints.length * 40;
-      toll += waypoints.length * 6.50;
-      plazas += waypoints.length;
-    }
-
-    return {
-      distanceKm: distance,
-      durationMinutes: duration,
-      tollEstimate: toll,
-      highway: match.highway,
-      tollPlazas: plazas,
-    };
+  if (!normOrig || !normDest || waypoints.some((waypoint) => waypoint.trim()) || candidates.length !== 1) {
+    throw new Error('ROUTE_UNAVAILABLE');
   }
 
-  // Fallback heuristic for unlisted Brazilian city pairs
-  // Base distance heuristic from string heuristics or default interstate trip
-  const defaultDistance = 380;
-  const defaultDuration = Math.round((defaultDistance / 75) * 60); // ~75 km/h avg speed with stops
-  const defaultToll = Math.round((defaultDistance / 80) * 8.50 * 100) / 100; // avg toll every 80km
-
+  const route = candidates[0];
   return {
-    distanceKm: defaultDistance,
-    durationMinutes: defaultDuration,
-    tollEstimate: defaultToll,
-    highway: 'Malha Rodoviária Federal / Estadual',
-    tollPlazas: Math.ceil(defaultDistance / 90),
+    distanceKm: route.km,
+    durationMinutes: route.minutes,
+    tollEstimate: route.tollEstimateOneWay,
+    highway: route.highway,
+    tollPlazas: route.tollPlazas,
   };
 }
 
@@ -245,9 +219,18 @@ export async function calculateTrip(params: RouteCalculationParams): Promise<Rou
     manualToll,
   } = params;
 
+  if (!origin.trim() || !destination.trim() || normalizeText(origin) === normalizeText(destination)) {
+    throw new Error('INVALID_LOCATIONS');
+  }
+  if (!Number.isFinite(consumptionKmPerLiter) || consumptionKmPerLiter <= 0 ||
+      !Number.isFinite(fuelPrice) || fuelPrice < 0 || !Number.isSafeInteger(passengers) || passengers < 1 ||
+      (manualToll !== undefined && (!Number.isFinite(manualToll) || manualToll < 0))) {
+    throw new Error('INVALID_COST_INPUTS');
+  }
+
   let distanceKm = 0;
   let durationMinutes = 0;
-  let tollEstimate = 0;
+  let tollEstimate: number | null = null;
   let highwayName = 'Rodovias Brasileiras';
   let tollPlazasCount = 0;
   let calculationSource: 'google_maps_routes' | 'highway_matrix' = 'highway_matrix';
@@ -256,6 +239,7 @@ export async function calculateTrip(params: RouteCalculationParams): Promise<Rou
   try {
     const response = await fetch('/api/route', {
       method: 'POST',
+      signal: AbortSignal.timeout(10_000),
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         origin,
@@ -266,12 +250,13 @@ export async function calculateTrip(params: RouteCalculationParams): Promise<Rou
 
     if (response.ok) {
       const data = await response.json();
-      if (data && typeof data.distanceKm === 'number' && data.distanceKm > 0) {
+      if (data && Number.isFinite(data.distanceKm) && data.distanceKm > 0 && Number.isFinite(data.durationMinutes) && data.durationMinutes >= 0) {
         distanceKm = data.distanceKm;
-        durationMinutes = data.durationMinutes || Math.round((distanceKm / 75) * 60);
-        tollEstimate = data.tollEstimate || 0;
+        durationMinutes = data.durationMinutes;
+        tollEstimate = data.tollCurrency === 'BRL' && Number.isFinite(data.tollEstimate) && data.tollEstimate >= 0
+          ? data.tollEstimate : null;
         highwayName = data.highway || 'Google Maps Routes';
-        tollPlazasCount = data.tollPlazas || Math.ceil(distanceKm / 85);
+        tollPlazasCount = data.tollPlazas ?? 0;
         calculationSource = data.source === 'google_maps_routes' ? 'google_maps_routes' : 'highway_matrix';
       }
     }
@@ -284,9 +269,9 @@ export async function calculateTrip(params: RouteCalculationParams): Promise<Rou
     const localResult = calculateLocalRoute(origin, destination, waypoints);
     distanceKm = localResult.distanceKm;
     durationMinutes = localResult.durationMinutes;
-    tollEstimate = localResult.tollEstimate;
+    tollEstimate = null;
     highwayName = localResult.highway;
-    tollPlazasCount = localResult.tollPlazas;
+    tollPlazasCount = 0;
     calculationSource = 'highway_matrix';
   }
 
@@ -296,15 +281,15 @@ export async function calculateTrip(params: RouteCalculationParams): Promise<Rou
   const totalDurationMinutes = Math.round(durationMinutes * multiplier);
 
   // 4. Fuel computations
-  const effectiveConsumption = Math.max(consumptionKmPerLiter, 1);
-  const fuelRequiredLiters = Math.round((totalDistanceKm / effectiveConsumption) * 10) / 10;
-  const fuelCost = Math.round(fuelRequiredLiters * fuelPrice * 100) / 100;
+  const exactFuelLiters = (distanceKm * multiplier) / consumptionKmPerLiter;
+  const fuelRequiredLiters = Math.round(exactFuelLiters * 100) / 100;
+  const fuelCost = Math.round(exactFuelLiters * fuelPrice * 100) / 100;
 
   // 5. Toll computations (use manual override if provided by user, otherwise estimated highway toll)
   let tollCost = 0;
   if (typeof manualToll === 'number' && manualToll >= 0) {
     tollCost = Math.round(manualToll * multiplier * 100) / 100;
-  } else {
+  } else if (tollEstimate !== null && !isRoundTrip) {
     tollCost = Math.round(tollEstimate * multiplier * 100) / 100;
   }
 
@@ -325,6 +310,7 @@ export async function calculateTrip(params: RouteCalculationParams): Promise<Rou
     fuelRequiredLiters,
     fuelCost,
     tollCost,
+    tollIncluded: manualToll !== undefined || (tollEstimate !== null && !isRoundTrip),
     totalCost,
     costPerPassenger,
     isRoundTrip,

@@ -70,6 +70,7 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
 
   // Result & Calculation states
   const [isCalculating, setIsCalculating] = useState(false);
+  const [calculationError, setCalculationError] = useState(false);
   const [result, setResult] = useState<RouteCalculationResult | null>(null);
 
   // Update fuel price default when fuel type changes
@@ -87,8 +88,12 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
 
   // Run calculation
   const runCalculation = async () => {
-    if (!origin.trim() || !destination.trim()) return;
-
+    setCalculationError(false);
+    setResult(null);
+    if (!origin.trim() || !destination.trim()) {
+      setCalculationError(true);
+      return;
+    }
     setIsCalculating(true);
     try {
       const parsedManualToll = useManualToll && manualToll !== '' ? parseFloat(manualToll) : undefined;
@@ -104,8 +109,8 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
         manualToll: parsedManualToll,
       });
       setResult(res);
-    } catch (err) {
-      console.error('Calculation error:', err);
+    } catch {
+      setCalculationError(true);
     } finally {
       setIsCalculating(false);
     }
@@ -472,6 +477,15 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
             </div>
 
             {/* Calculate Button */}
+            {calculationError && (
+              <p role="alert" className="text-sm text-red-800">
+                {currentLang === 'en'
+                  ? 'No verified route could be calculated. Check the locations and vehicle values.'
+                  : currentLang === 'es'
+                    ? 'No se pudo calcular una ruta verificada. Revisa las localidades y los datos del vehículo.'
+                    : 'Não foi possível calcular uma rota verificada. Confira as cidades e os dados do veículo.'}
+              </p>
+            )}
             <button
               type="button"
               onClick={runCalculation}
@@ -582,7 +596,11 @@ export const RouteCalculator: React.FC<RouteCalculatorProps> = ({
                       </span>
                     </div>
                     <span className="font-semibold text-[#16283F] tabular-nums shrink-0">
-                      R$ {result.tollCost.toLocaleString(locale, { minimumFractionDigits: 2 })}
+                       {result.tollIncluded
+                        ? 'R$ ' + result.tollCost.toLocaleString(locale, { minimumFractionDigits: 2 })
+                        : currentLang === 'en' ? 'Unavailable · excluded from total'
+                        : currentLang === 'es' ? 'No disponible · excluido del total'
+                        : 'Indisponível · fora do total'}
                     </span>
                   </div>
 
