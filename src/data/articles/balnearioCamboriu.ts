@@ -446,12 +446,15 @@ export const oQueFazerEmBalnearioCamboriuArticle: Article = {
       content: {
         pt: [
           'Se a Praia Central representa o lado urbano e cosmopolita de Balneário Camboriú, a Rodovia Interpraias (cerca de 12 a 14 quilômetros ligando a Barra Sul à BR-101 pelas encostas costeiras) revela outra cidade — muito mais verde, silenciosa e recortada por pequenas enseadas voltadas ao mar aberto.',
+          'Se pretende dirigir pela Interpraias, inclua esses quilômetros no seu [cálculo do custo da viagem de carro](/calculadora-rota).',
         ],
         es: [
           'Mientras Praia Central encarna el costado urbano de Balneário Camboriú, la carretera escénica Interpraias (alrededor de 12 a 14 km entre Barra Sul y la BR-101 entre morros de Mata Atlántica) muestra una costa mucho más agreste, verde y apacible.',
+          'Si vas a recorrer la Interpraias en auto, incluye esos kilómetros en tu [estimación del costo por carretera](/es/calculadora-ruta).',
         ],
         en: [
           'While Praia Central embodies Balneário Camboriú’s high-energy urban coast, the 12-to-14-kilometer Rodovia Interpraias winding between Barra Sul and highway BR-101 reveals a quieter, lush hillside coast of pocket beaches.',
+          'If you plan to drive the Interpraias road, include those miles in your [road trip fuel estimate](/en/route-calculator).',
         ],
       },
       subsections: {

@@ -780,12 +780,15 @@ export const oQueFazerEmFlorianopolisArticle: Article = {
       content: {
         pt: [
           'Planejar a época e o modo de locomoção evita surpresas de orçamento e de trânsito.',
+          'Para ir de carro, [calcule o gasto de combustível](/calculadora-rota) com a distância do itinerário escolhido e verifique se o pedágio muda entre ida e volta.',
         ],
         es: [
           'Elegir bien la fecha del viaje y cómo moverte por la isla evita contratiempos de presupuesto y tráfico.',
+          'Si viajas en auto, [calcula el gasto de combustible](/es/calculadora-ruta) con la distancia de tu recorrido y revisa los peajes en cada sentido.',
         ],
         en: [
           'Matching your dates and local transport to your priorities makes navigating the island far smoother.',
+          'For a road trip, [work out your gas costs](/en/route-calculator) using your own itinerary and check the tolls in each direction.',
         ],
       },
       subsections: {

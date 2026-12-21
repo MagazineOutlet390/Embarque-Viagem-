@@ -41,7 +41,7 @@ export const translations = {
     routeCalculator: {
       title: 'Calculadora de Rota e Combustível',
       subtitle:
-        'Calcule com precisão a distância rodoviária, litros de combustível necessários, estimativa de pedágios e divisão de custos por passageiro.',
+        'Informe a distância de ida e estime combustível, pedágios e custo por pessoa.',
       originLabel: 'Cidade de Origem',
       originPlaceholder: 'Ex: São Paulo, SP ou Curitiba, PR',
       destinationLabel: 'Cidade de Destino',
@@ -133,7 +133,7 @@ export const translations = {
     },
     calculator: {
       title: 'Calculadora de Orçamento de Viagem',
-      subtitle: 'Estime com precisão matemática os custos da sua próxima aventura no litoral brasileiro.',
+      subtitle: 'Estime hospedagem, alimentação, transporte e passeios por pessoa, com referências de destinos do litoral brasileiro.',
       destinationLabel: 'Destino desejado',
       travelersLabel: 'Número de viajantes',
       daysLabel: 'Duração da viagem (dias)',
@@ -382,7 +382,7 @@ export const translations = {
     routeCalculator: {
       title: 'Calculadora de Ruta y Combustible',
       subtitle:
-        'Calcula con precisión la distancia por carretera, litros de combustible necesarios, peajes estimados y división de costos por pasajero.',
+        'Ingresa la distancia de ida para estimar combustible, peajes y costo por persona.',
       originLabel: 'Ciudad de Origen',
       originPlaceholder: 'Ej: Buenos Aires, São Paulo o Curitiba',
       destinationLabel: 'Ciudad de Destino',
@@ -474,7 +474,7 @@ export const translations = {
     },
     calculator: {
       title: 'Calculadora de Presupuesto de Viaje',
-      subtitle: 'Estima con precisión matemática los costos de tu próxima aventura en el litoral de Brasil.',
+      subtitle: 'Estima alojamiento, comidas, transporte y paseos por persona con referencias del litoral brasileño.',
       destinationLabel: 'Destino elegido',
       travelersLabel: 'Número de viajeros',
       daysLabel: 'Duración del viaje (días)',
@@ -722,7 +722,7 @@ export const translations = {
     routeCalculator: {
       title: 'Route & Fuel Cost Calculator',
       subtitle:
-        'Accurately calculate road distance, fuel consumption, estimated toll costs, and passenger cost sharing for road trips.',
+        'Enter the one-way mileage to estimate fuel, tolls, and the cost per traveler.',
       originLabel: 'Origin City',
       originPlaceholder: 'e.g. São Paulo, SP or Curitiba, PR',
       destinationLabel: 'Destination City',
@@ -814,7 +814,7 @@ export const translations = {
     },
     calculator: {
       title: 'Travel Budget Calculator',
-      subtitle: 'Calculate your travel expenditure with precision for the Brazilian coast.',
+      subtitle: 'Estimate lodging, meals, transportation, and activities per traveler, with planning ranges for destinations on the Brazilian coast.',
       destinationLabel: 'Selected destination',
       travelersLabel: 'Number of travelers',
       daysLabel: 'Duration (days)',

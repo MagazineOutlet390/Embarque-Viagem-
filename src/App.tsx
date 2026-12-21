@@ -12,6 +12,7 @@ import { EditorialArticles } from './components/home/EditorialArticles';
 import { TravelProfiles } from './components/home/TravelProfiles';
 import { PartnerOffers } from './components/home/PartnerOffers';
 import { BudgetCalculator } from './components/tools/BudgetCalculator';
+import { CalculatorGuide } from './components/tools/CalculatorGuide';
 import { RouteCalculator } from './components/tools/RouteCalculator';
 import { CostComparator } from './components/tools/CostComparator';
 import { DestinationDetail } from './components/destination/DestinationDetail';
@@ -513,20 +514,26 @@ export default function App({ initialPathname }: AppProps = {}) {
 
         {/* BUDGET CALCULATOR TOOL VIEW */}
         {activeView === 'calculator' && (
-          <BudgetCalculator
-            destinations={destinations}
-            currentLang={currentLang}
-            preselectedSlug={activeSlug}
-            onNavigateToRoute={() => handleNavigate('route-calculator')}
-          />
+          <>
+            <BudgetCalculator
+              destinations={destinations}
+              currentLang={currentLang}
+              preselectedSlug={activeSlug}
+              onNavigateToRoute={() => handleNavigate('route-calculator')}
+            />
+            <CalculatorGuide kind="budget" language={currentLang} />
+          </>
         )}
 
         {/* ROUTE & FUEL CALCULATOR TOOL VIEW */}
         {activeView === 'route-calculator' && (
-          <RouteCalculator
-            currentLang={currentLang}
-            onNavigateToBudget={() => handleNavigate('calculator')}
-          />
+          <>
+            <RouteCalculator
+              currentLang={currentLang}
+              onNavigateToBudget={() => handleNavigate('calculator')}
+            />
+            <CalculatorGuide kind="route" language={currentLang} />
+          </>
         )}
 
         {/* COST COMPARATOR TOOL VIEW */}

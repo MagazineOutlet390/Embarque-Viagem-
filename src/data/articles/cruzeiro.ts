@@ -189,14 +189,17 @@ export const comoFuncionaUmCruzeiroArticle: Article = {
         pt: [
           'Não existe um preço único para uma viagem de navio: as companhias usam tarifas dinâmicas semelhantes às das companhias aéreas. O valor muda conforme a antecedência da reserva, a ocupação do navio, o mês da saída (datas como Natal, Réveillon e Carnaval encarecem bastante), o porto de embarque, o tipo de cabine e o nível de flexibilidade ou pacote escolhido.',
           'Ao pesquisar quanto custa um cruzeiro, nunca compare apenas a chamada publicitária “a partir de”. O orçamento real precisa somar cinco blocos: tarifa marítima por pessoa + taxas portuárias e operacionais + taxa de serviço hoteleira (quando não estiver embutida) + despesas extras opcionais (bebidas, internet, estacionamento ou transfer até o porto, seguro viagem e passeios) + impostos sobre transações internacionais em compras a bordo.',
+          'Use a [calculadora de orçamento da viagem](/calculadora-orcamento) para registrar a tarifa do cruzeiro e separar despesas como passeios em terra e transporte até o porto.',
         ],
         es: [
           'Los precios de los cruceros funcionan con tarifas dinámicas similares a las aéreas: cambian según la demanda, la anticipación de compra, el barco, el puerto de salida, la categoría del camarote y si la fecha coincide con feriados como Año Nuevo o Carnaval.',
           'Al calcular cuánto cuesta un crucero, nunca te quedes solo con el precio promocional de portada. Suma cinco componentes reales: tarifa marítima por persona + tasas portuarias + cargo de servicio hotelero (si no viene incluido) + extras opcionales (bebidas, Wi-Fi, traslados al puerto, seguro de viaje y excursiones) + recargos impositivos por compras internacionales a bordo cuando corresponda.',
+          'Usa la [calculadora de presupuesto del viaje](/es/calculadora-presupuesto) para registrar la tarifa del crucero y separar excursiones y traslados al puerto.',
         ],
         en: [
           'Cruise lines price sailings dynamically, much like airlines. Fares shift with occupancy, how far ahead you book, vessel age, embarkation port, cabin category, and peak holiday demand such as New Year’s Eve or Carnival.',
           'To estimate the true total cost of a cruise, look past the headline "from" price and add five layers: base cruise fare per guest + government port fees & taxes + daily hotel service charges (if not pre-bundled) + optional extras (drinks, Wi-Fi, port transfers/parking, excursions, travel insurance) + foreign transaction taxes or FX spreads when your onboard account is settled in USD.',
+          'Use the [trip budget calculator](/en/budget-calculator) to record your cruise fare separately from shore excursions and transportation to the port.',
         ],
       },
       subsections: {

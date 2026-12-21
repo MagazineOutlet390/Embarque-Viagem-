@@ -5,6 +5,7 @@
 
 import { Article, Author, Destination, Language } from '../types';
 import { SITE_CONFIG, resolveActiveBaseUrl, resolveCanonicalUrl, resolveMediaUrl } from '../config/site';
+import { calculatorEditorial } from './calculatorEditorial';
 import { translations } from '../i18n/translations';
 
 interface SeoContext {
@@ -658,13 +659,10 @@ export function computeSeoHeadData(ctx: SeoContext): SeoHeadData {
         : activeView === 'route-calculator'
           ? t.routeCalculator.title
           : t.comparator.title;
-    const toolDesc =
-      activeView === 'calculator'
-        ? t.calculator.subtitle
-        : activeView === 'route-calculator'
-          ? t.routeCalculator.subtitle
-          : t.comparator.subtitle;
-    title = `${toolName} | Embarque`;
+    const editorial = activeView === 'comparator' ? null :
+      calculatorEditorial[activeView === 'calculator' ? 'budget' : 'route'][currentLang];
+    const toolDesc = editorial?.description ?? t.comparator.subtitle;
+    title = editorial?.title ?? `${toolName} | Embarque`;
     description = toolDesc;
     ogImageAlt = `${toolName} — Embarque Viagem`;
     structuredData = {
