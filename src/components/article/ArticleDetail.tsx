@@ -704,7 +704,8 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
                       {toolCallout.title[currentLang] || toolCallout.title.pt}
                     </h3>
                     <p className="text-xs sm:text-sm text-[#1C2230]/75 leading-relaxed">
-                      {toolCallout.description[currentLang] || toolCallout.description.pt}
+                      {toolCallout.view === 'route-calculator' ? t.homeUi.routeCtaDesc :
+                        toolCallout.description[currentLang] || toolCallout.description.pt}
                     </p>
                   </div>
                   <a
@@ -717,7 +718,8 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
                     }}
                     className="px-4 py-2.5 bg-[#16283F] text-white text-xs font-semibold rounded-md hover:bg-[#16283F]/90 transition-colors shrink-0 shadow-xs text-center whitespace-nowrap"
                   >
-                    {toolCallout.ctaLabel[currentLang] || toolCallout.ctaLabel.pt} →
+                    {toolCallout.view === 'route-calculator' ? t.homeUi.openRouteCalcBtn :
+                      toolCallout.ctaLabel[currentLang] || toolCallout.ctaLabel.pt} →
                   </a>
                 </aside>
               )}
@@ -906,7 +908,8 @@ export const ArticleDetail: React.FC<ArticleDetailProps> = ({
                     : undefined;
                 const localizedPath = getPathForRoute(link.view, link.slug, currentLang, matchedArticle);
                 const linkLabel = link.labelByLang?.[currentLang] || link.label;
-                const linkDesc = link.descriptionByLang?.[currentLang] || link.description;
+                const linkDesc = link.view === 'route-calculator' ? t.homeUi.routeCtaDesc :
+                  link.descriptionByLang?.[currentLang] || link.description;
                 return (
                   <a
                     key={lIdx}
