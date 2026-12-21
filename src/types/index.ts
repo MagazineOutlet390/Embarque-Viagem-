@@ -190,30 +190,6 @@ export interface TravellerProfile {
   recommendedDestinations: string[]; // slugs
 }
 
-export interface AffiliatePartner {
-  id: string;
-  name: string;
-  category: 'hospedagem' | 'passagens' | 'seguro' | 'veiculos' | 'passeios' | 'cruzeiros' | 'pacotes';
-  description: Record<Language, string>;
-  websiteUrl: string;
-  affiliateUrl: string;
-  badgeText: Record<Language, string>;
-  isSponsored: boolean;
-}
-
-export interface PartnerOffer {
-  id: string;
-  partnerId: string;
-  partnerName: string;
-  title: Record<Language, string>;
-  description: Record<Language, string>;
-  destinationSlug?: string;
-  priceNote?: Record<Language, string>;
-  affiliateUrl: string;
-  validUntil?: string;
-  highlight: boolean;
-}
-
 export interface HeroPhotoConfig {
   imageUrl: string;
   objectPosition: string; // e.g., 'center 40%', 'top', etc.

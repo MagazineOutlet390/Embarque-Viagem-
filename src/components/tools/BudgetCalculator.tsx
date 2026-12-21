@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
+import { trackCommercialEvent } from '../../lib/analytics';
+import React, { useRef, useState, useMemo, useEffect } from 'react';
 import { Calculator, Users, Calendar, Hotel, Utensils, Compass, DollarSign, RefreshCw, AlertCircle, Sparkles } from 'lucide-react';
 import { Destination, Language } from '../../types';
 import { translations } from '../../i18n/translations';
@@ -32,6 +33,20 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
   preselectedSlug,
   onNavigateToRoute,
 }) => {
+  const started = useRef(false);
+  const completed = useRef(false);
+  function start() {
+    if (!started.current) {
+      started.current = trackCommercialEvent({ name: 'calculator_start', language: currentLang, tool: 'budget' });
+    }
+  }
+  function complete() {
+    start();
+    if (!completed.current) {
+      completed.current = trackCommercialEvent({ name: 'calculator_complete', language: currentLang, tool: 'budget' });
+    }
+  }
+
   const t = translations[currentLang].calculator;
   const ui = translations[currentLang].homeUi;
   const locale = currentLang === 'en' ? 'en-US' : currentLang === 'es' ? 'es-419' : 'pt-BR';
@@ -152,7 +167,13 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         {/* Left Inputs Card (7 cols) */}
-        <div className="lg:col-span-7 bg-white rounded-xl p-6 sm:p-8 border border-[#1C2230]/15 shadow-xs space-y-6">
+        <div onChange={() => { start(); completed.current = false; }}
+          onClick={event => {
+            if (event.target instanceof Element && event.target.closest('button')) {
+              start();
+              completed.current = false;
+            }
+          }} className="lg:col-span-7 bg-white rounded-xl p-6 sm:p-8 border border-[#1C2230]/15 shadow-xs space-y-6">
           {/* Destination Selector */}
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#16283F] mb-2">
@@ -380,8 +401,10 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
           </div>
 
           <p>{tr('Despesas adicionais', 'Otros gastos', 'Extra expenses')} {formatMoney(budget.totalOptional)}</p>
-          <button type="button" onClick={() => window.print()}>{tr('Imprimir orçamento', 'Imprimir presupuesto', 'Print budget')}</button>
-          <details className="my-3">
+          <button type="button" onClick={() => { if (Number.isFinite(budget.grandTotal)) complete(); window.print(); }}>{tr('Imprimir orçamento', 'Imprimir presupuesto', 'Print budget')}</button>
+          <details className="my-3" onToggle={event => {
+            if (event.currentTarget.open && Number.isFinite(budget.grandTotal)) complete();
+          }}>
             <summary>{tr('Resumo para compartilhar', 'Resumen para compartir', 'Budget summary to share')}</summary>
             <textarea readOnly className="w-full text-black" value={`${currentDest.name} · ${numTravelers} · ${numDays} / ${nights}\n${t.totalCost} ${formatMoney(budget.grandTotal)}\n${t.perPerson} ${formatMoney(budget.perPerson)}\n${t.perDay} ${formatMoney(budget.perDayPerPerson)}`} />
           </details>

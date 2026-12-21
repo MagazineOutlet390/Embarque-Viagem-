@@ -2,7 +2,8 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import React, { useState } from 'react';
+import { trackCommercialEvent } from '../../lib/analytics';
+import React, { useRef, useState } from 'react';
 import { ArrowRight, Navigation } from 'lucide-react';
 import type { Language } from '../../types';
 import { translations } from '../../i18n/translations';
@@ -55,6 +56,20 @@ interface RouteCalculatorProps {
 }
 
 export function RouteCalculator({ currentLang, onNavigateToBudget }: RouteCalculatorProps) {
+  const started = useRef(false);
+  const completed = useRef(false);
+  function start() {
+    if (!started.current) {
+      started.current = trackCommercialEvent({ name: 'calculator_start', language: currentLang, tool: 'route' });
+    }
+  }
+  function complete() {
+    start();
+    if (!completed.current) {
+      completed.current = trackCommercialEvent({ name: 'calculator_complete', language: currentLang, tool: 'route' });
+    }
+  }
+
   const t = copy[currentLang];
   const { homeUi, routeCalculator } = translations[currentLang];
   const [result, setResult] = useState<ReturnType<typeof calculateManualRoute>>(null);
@@ -78,6 +93,15 @@ export function RouteCalculator({ currentLang, onNavigateToBudget }: RouteCalcul
     [`${t.perDistance} ${distanceUnit}`, money.format(result.perDistance)],
   ] : [];
 
+  const transferred = useRef(false);
+  function transfer() {
+    if (!transferred.current) {
+      transferred.current = trackCommercialEvent({
+        name: 'calculator_transfer', language: currentLang, tool: 'route', placement: 'result_to_budget',
+      });
+    }
+  }
+
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -90,6 +114,7 @@ export function RouteCalculator({ currentLang, onNavigateToBudget }: RouteCalcul
     });
     setInvalid(estimate === null);
     setResult(estimate);
+    if (estimate) complete();
   }
 
   return (
@@ -104,7 +129,13 @@ export function RouteCalculator({ currentLang, onNavigateToBudget }: RouteCalcul
         </header>
         <div className="grid items-start gap-6 lg:grid-cols-2">
           <form className="space-y-5 rounded-2xl border border-[#16283F]/15 bg-white p-5 sm:p-8"
-            noValidate onSubmit={submit} onChange={() => { setResult(null); setInvalid(false); }}>
+            noValidate onSubmit={submit} onChange={() => {
+              start();
+              completed.current = false;
+              transferred.current = false;
+              setResult(null);
+              setInvalid(false);
+            }}>
             <h2 className="font-editorial text-2xl text-[#16283F]">{t.form}</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <label>{t.units}
@@ -148,7 +179,9 @@ export function RouteCalculator({ currentLang, onNavigateToBudget }: RouteCalcul
         {onNavigateToBudget && (
           <a className="mt-8 inline-flex items-center gap-2 rounded-lg border border-[#16283F]/25 bg-white px-5 py-3 font-semibold text-[#16283F]"
             href={canTransfer ? `${budgetPath}?roadBudgetBRL=${roadTotal}` : budgetPath}
+            onAuxClick={event => { if (event.button === 1 && canTransfer) transfer(); }}
             onClick={event => {
+              if (canTransfer) transfer();
               if (canTransfer || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
               event.preventDefault();
               onNavigateToBudget();

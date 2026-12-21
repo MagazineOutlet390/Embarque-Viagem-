@@ -10,7 +10,8 @@ import { Hero } from './components/home/Hero';
 import { FeaturedDestinations } from './components/home/FeaturedDestinations';
 import { EditorialArticles } from './components/home/EditorialArticles';
 import { TravelProfiles } from './components/home/TravelProfiles';
-import { PartnerOffers } from './components/home/PartnerOffers';
+import { AffiliateOffers } from './components/AffiliateOffers';
+import { affiliateCopy } from './i18n/affiliateCopy';
 import { BudgetCalculator } from './components/tools/BudgetCalculator';
 import { CalculatorGuide } from './components/tools/CalculatorGuide';
 import { RouteCalculator } from './components/tools/RouteCalculator';
@@ -25,11 +26,7 @@ import { CookieConsentManager } from './components/privacy/CookieConsentManager'
 import { articlesData } from './data/articles';
 import { destinationsData } from './data/destinations';
 import { AUTHORS_BY_SLUG } from './data/authors';
-import {
-  affiliatePartnersData,
-  partnerOffersData,
-  travellerProfilesData,
-} from './data/partners';
+import { travellerProfilesData } from './data/partners';
 import { Language, HeroPhotoConfig } from './types';
 import { translations } from './i18n/translations';
 import {
@@ -74,8 +71,6 @@ export default function App({ initialPathname }: AppProps = {}) {
   // Single local editorial source of truth stored directly in the repository
   const destinations = destinationsData;
   const articles = articlesData;
-  const partners = affiliatePartnersData;
-  const offers = partnerOffersData;
 
   // Hero photo configuration & persisted cookie consent (loaded client-side after mount to guarantee SSR hydration parity)
   const [heroConfig, setHeroConfig] = useState<HeroPhotoConfig>(DEFAULT_HERO_CONFIG);
@@ -355,12 +350,7 @@ export default function App({ initialPathname }: AppProps = {}) {
               </div>
             </section>
 
-            {/* 6. Partner Offers & Monetization */}
-            <PartnerOffers
-              partners={partners}
-              offers={offers}
-              currentLang={currentLang}
-            />
+            <AffiliateOffers placement="home" language={currentLang} />
 
             {/* 7. Newsletter (Brevo integration) */}
             <NewsletterSection currentLang={currentLang} />
@@ -411,7 +401,6 @@ export default function App({ initialPathname }: AppProps = {}) {
               allDestinations={destinations}
               currentLang={currentLang}
               relatedArticles={destinationArticles}
-              offers={offers}
               onBack={() => handleNavigate('destinations')}
               onSelectArticle={(slug) => handleNavigate('article', slug)}
               onOpenCalculator={(slug) => handleNavigate('calculator', slug)}
@@ -447,7 +436,6 @@ export default function App({ initialPathname }: AppProps = {}) {
                 a.editorialStatus !== 'legacy_review' &&
                 a.editorialStatus !== 'draft'
             )}
-            offers={offers}
             onBack={() => handleNavigate('articles')}
             onSelectArticle={(slug) => handleNavigate('article', slug)}
             onSelectDestination={(slug) => handleNavigate('destination', slug)}
@@ -522,6 +510,7 @@ export default function App({ initialPathname }: AppProps = {}) {
               onNavigateToRoute={() => handleNavigate('route-calculator')}
             />
             <CalculatorGuide kind="budget" language={currentLang} />
+            <AffiliateOffers placement="calculator" language={currentLang} />
           </>
         )}
 
@@ -533,6 +522,7 @@ export default function App({ initialPathname }: AppProps = {}) {
               onNavigateToBudget={() => handleNavigate('calculator')}
             />
             <CalculatorGuide kind="route" language={currentLang} />
+            <AffiliateOffers placement="route-calculator" language={currentLang} />
           </>
         )}
 
@@ -557,15 +547,25 @@ export default function App({ initialPathname }: AppProps = {}) {
           </div>
         )}
 
+        {activeView === 'article' && selectedArticle && selectedArticle.editorialStatus !== 'legacy_review' && (
+          <AffiliateOffers placement="article" language={currentLang} pageId={selectedArticle.id} />
+        )}
+        {activeView === 'destination' && selectedDestination && (
+          <AffiliateOffers placement="destination" language={currentLang} pageId={selectedDestination.slug} />
+        )}
+        {activeView === 'comparator' && <AffiliateOffers placement="comparator" language={currentLang} />}
+
         {/* PARTNERS VIEW */}
         {activeView === 'partners' && (
           <div className="py-8">
-            <PartnerOffers
-              partners={partners}
-              offers={offers}
-              currentLang={currentLang}
-              asPageHeading
-            />
+            <section className="mx-auto max-w-4xl space-y-4 px-4 text-[#16283F]">
+              <h1 className="font-editorial text-4xl">{affiliateCopy[currentLang].partners}</h1>
+              <p>{affiliateCopy[currentLang].partnersIntro}</p>
+              <a className="underline underline-offset-4" href={getPathForRoute('affiliates', undefined, currentLang)}>
+                {affiliateCopy[currentLang].policy}
+              </a>
+            </section>
+            <AffiliateOffers placement="partners" language={currentLang} />
           </div>
         )}
 
