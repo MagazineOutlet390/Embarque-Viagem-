@@ -48,3 +48,15 @@ test('Access, owner, CSRF, D1 revisions and history',async t=>{
  assert.equal((await (await request(ok)).json())[0].status,'archived');
  assert.equal((await (await request(ok,undefined,origin,'/api/history?id=t1')).json()).length,2);
 });
+test('certificates: never follow redirects, fail closed, retry on next request',async t=>{
+ const fresh=(await import('data:text/javascript;base64,'+Buffer.from(worker+'\n// fresh isolate').toString('base64'))).default;
+ const mock=t.mock.method(globalThis,'fetch',async()=>new Response('',{status:302}));
+ const req=new Request(origin+'/',{headers:{'Cf-Access-Jwt-Assertion':jwt({})}});
+ const env={DB,OWNER_EMAIL:email};
+ const denied=await fresh.fetch(req,env);
+ assert.equal(denied.status,403);
+ assert.match(await denied.text(),/A07/);
+ assert.equal(mock.mock.calls[0].arguments[1].redirect,'manual');
+ mock.mock.mockImplementation(async()=>Response.json({keys:[{...publicKey.export({format:'jwk'}),kid:'test'}]}));
+ assert.equal((await fresh.fetch(req,env)).status,200);
+});
