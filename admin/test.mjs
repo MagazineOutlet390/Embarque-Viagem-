@@ -20,12 +20,20 @@ const jwt=claims=>{
 const origin='https://admin.embarqueviagem.com';
 const request=(token='',body,site=origin,path='/api/products',owner=email)=>{
  const headers={'Cf-Access-Jwt-Assertion':token,'content-type':'application/json','x-catalog':'1',origin:site};
+ if(token.startsWith('cookie:')){
+   delete headers['Cf-Access-Jwt-Assertion'];
+   headers.cookie='a=b; CF_Authorization='+token.slice(7);
+ }
  if(body)headers['content-length']=String(Buffer.byteLength(JSON.stringify(body)));
  return handler.fetch(new Request(origin+path,{headers,method:body?'POST':'GET',body:JSON.stringify(body)}),{DB,OWNER_EMAIL:owner});
 };
 test('Access, owner, CSRF, D1 revisions and history',async t=>{
  t.mock.method(globalThis,'fetch',async()=>Response.json({keys:[{...publicKey.export({format:'jwk'}),kid:'test'}]}));
  const ok=jwt({});
+ assert.equal((await request('cookie:'+ok)).status,200);
+ assert.equal((await request('cookie:'+jwt({email:'other@example.invalid'}))).status,403);
+ assert.equal((await request('cookie:'+ok.slice(0,-10)+'AAAAAAAAAA')).status,403);
+ assert.equal((await request(jwt({aud:worker.match(/const audience='([^']+)/)[1]}))).status,200);
  for(const bad of ['',jwt({email:'other@example.invalid'}),jwt({exp:10}),jwt({aud:['other']}),jwt({iss:'wrong'}),ok.slice(0,-10)+'AAAAAAAAAA']){
    for(const path of ['/','/api/products','/api/history'])assert.equal((await request(bad,undefined,origin,path)).status,403);
  }
