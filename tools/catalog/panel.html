@@ -1,0 +1,79 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Embarque Viagem · Catálogo local</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f5f4;color:#12324a;font:15px/1.5 system-ui;margin:0}header{background:#102d43;color:white;padding:22px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}strong,h1{font: bold 25px Georgia}strong span{color:#f0c16d}main{width:min(1120px,94%);margin:24px auto}article{display:grid;grid-template-columns:29% 1fr;gap:20px}aside,form{background:white;border-radius:14px;border:1px solid #dfe6e7;padding:22px;min-width:0}h1{margin:0 0 14px}h2{font-size:16px;margin:20px 0 8px;border-top:1px solid #e2e8eb;padding-top:16px}button,input,select,textarea{font:inherit;border-radius:7px;padding:10px;border:1px solid #becdd4;background:white;color:inherit}input,select,textarea{width:100%;margin-top:4px}button{cursor:pointer;font-weight:600}button:hover{border-color:#bf8627}.primary{background:#12625e;color:white;border:none}section{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{font-weight:600;font-size:14px;min-width:0}label>*{font-weight:400}nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}aside button{width:100%;text-align:left;margin-top:8px;overflow-wrap:anywhere;white-space:pre-line}small,p{color:#506574}output{display:block;color:#784208;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:#f2f7f6;padding:15px}pre:empty{display:none}@media(max-width:720px){article,section{grid-template-columns:1fr}aside,form{padding:15px}#list{max-height:190px;overflow:auto}}
+</style>
+<header><strong>✈ &nbsp;Embarque <span>Viagem</span></strong> Catálogo local · Sem publicação</header>
+<main><p>Os dados ficam neste navegador. Antes de mudar de dispositivo ou limpar o histórico, baixe um backup privado. Ele contém comissões e não é criptografado.</p>
+<article><aside><h1>Produtos</h1><button class="primary" id="create">+ Novo produto</button>
+<input id="search" aria-label="Filtrar produtos" placeholder="Título ou destino"><div id="list"></div>
+<h2>Dados locais</h2><button id="backup">Baixar backup privado</button><button id="importer">Restaurar backup</button><input type="file" id="file" accept=".json" hidden></aside>
+<form id="editor"><h1 id="heading">Novo produto</h1>
+<section id="details"></section><h2>Oferta e condições</h2><section id="offer"></section>
+<h2>Controle interno</h2><section id="privateFields"></section>
+<p>Revisão e arquivamento são estados internos. Nenhum produto vai ao site.</p>
+<nav><button class="primary">Salvar no dispositivo</button><button type="button" id="show">Ver prévia</button></nav>
+<output id="msg" role="status"></output><pre id="card"></pre></form></article></main>
+<script type="module">
+import {categories,product,preview,restore} from './products.mjs';
+const el=id=>document.getElementById(id), form=el('editor'), key='ev-local-catalog-v1';
+const states={draft:'Rascunho',review:'Em revisão',archived:'Arquivado'};
+function fields(id,defs){
+  for(const [name,label,kind] of defs){
+    const l=document.createElement('label'); l.textContent=label;
+    const c=document.createElement(typeof kind==='object'?'select':kind==='area'?'textarea':'input');
+    if(c.tagName==='SELECT') for(const [k,v] of Object.entries(kind)) c.add(new Option(v,k));
+    else if(c.tagName==='INPUT') c.type=kind||'text';
+    c.name=name; c.required=['title','destination'].includes(name);
+    l.append(c); el(id).append(l);
+  }
+}
+fields('details',[['title','Título *'],['category','Categoria',categories],['origin','Origem'],['destination','Destino *'],['language','Idioma',{pt:'Português',es:'Español',en:'English'}],['market','Mercado',{BR:'Brasil',LATAM:'América Latina',US:'Estados Unidos'}],['theme','Tema ou grupo'],['photo','URL HTTPS da foto','url']]);
+fields('offer',[['departure','Embarque','date'],['until','Válido até','date'],['amount','Preço (vazio para sob consulta)'],['currency','Moeda',{BRL:'BRL',USD:'USD',EUR:'EUR'}],['basis','Preço por',{person:'Pessoa',group:'Grupo'}],['hotel','Hospedagem'],['airline','Companhia aérea'],['includes','Serviços incluídos','area'],['terms','Pagamento e condições','area']]);
+fields('privateFields',[['supplier','Fornecedor ou operadora'],['commission','Comissão privada (%)'],['status','Situação',states]]);
+let items=[], current='',dirty=false, snapshot=null;
+const message=t=>el('msg').textContent=t;
+const encode=rows=>JSON.stringify({schema:'ev-catalog-1',items:rows});
+function save(rows){
+  if(localStorage.getItem(key)!==snapshot) throw Error('Dados alterados em outra aba. Reabra o painel.');
+  const json=encode(rows); localStorage.setItem(key,json); snapshot=json; items=rows; draw();
+}
+function edit(p){
+  if(dirty&&!confirm('Descartar alterações ainda não salvas?'))return;
+  form.reset(); current=p?.id||'';
+  if(p) for(const field of form.elements) if(field.name) field.value=p[field.name];
+  el('heading').textContent=p?'Editar produto':'Novo produto'; message(''); el('card').textContent=''; dirty=false;
+}
+function draw(){
+  const q=el('search').value.toLowerCase(), list=el('list'); list.replaceChildren();
+  for(const p of items.filter(x=>(x.title+' '+x.destination).toLowerCase().includes(q))){
+    const b=document.createElement('button');b.textContent=p.title+'\n'+p.destination+' · '+states[p.status];b.onclick=()=>edit(p);list.append(b);
+  }
+  if(!list.children.length)list.textContent='Nenhum produto encontrado.';
+}
+const read=()=>product({...Object.fromEntries(new FormData(form)),id:current||crypto.randomUUID()});
+form.oninput=()=>{dirty=true;message('');el('card').textContent=''};
+form.onsubmit=e=>{e.preventDefault();try{
+  const p=read();save([p,...items.filter(i=>i.id!==p.id)]);dirty=false;edit(p);message('Salvo neste navegador.');
+}catch(err){message(err.message)}};
+el('show').onclick=()=>{try{
+  const p=preview(read());
+  const price=p.priceMinor===null?'Sob consulta':new Intl.NumberFormat('pt-BR',{style:'currency',currency:p.currency}).format(p.priceMinor/100)+(p.basis==='group'?' por grupo':' por pessoa');
+  el('card').textContent=[p.title,[p.origin,p.destination].filter(Boolean).join(' → '),price,p.departure&&'Embarque '+p.departure,p.until&&'Validade '+p.until,p.airline,p.hotel,p.includes,p.terms].filter(Boolean).join('\n');
+}catch(err){message(err.message)}};
+el('create').onclick=()=>edit();el('search').oninput=draw;
+el('backup').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([encode(items)],{type:'application/json'}));a.download='embarque-privado.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+el('importer').onclick=()=>el('file').click();
+el('file').onchange=async e=>{try{
+  const f=e.target.files[0];if(!f)return;
+  const rows=restore(await f.text());
+  if(confirm('Substituir o catálogo e alterações locais por '+rows.length+' produtos do backup?')){
+    save(rows);dirty=false;edit();message('Backup restaurado.');
+  }
+}catch(err){alert(err.message)}finally{e.target.value=''}};
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}};
+try{snapshot=localStorage.getItem(key);if(snapshot!==null)items=restore(snapshot);draw()}
+catch{form.hidden=true;el('importer').disabled=true;el('backup').disabled=true;alert('Falha ao abrir o armazenamento. Dados preservados. Use o Chrome com armazenamento local disponível.')}
+</script></html>
