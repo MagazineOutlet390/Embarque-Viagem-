@@ -9,6 +9,14 @@ function bytes(s){
   return Uint8Array.from(atob(raw.padEnd(Math.ceil(raw.length/4)*4,'=')),c=>c.charCodeAt(0));
 }
 function decode(s){return JSON.parse(new TextDecoder().decode(bytes(s)))}
+async function loadKeys(){
+  const response=await fetch(issuer+'/cdn-cgi/access/certs',{redirect:'manual',headers:{Accept:'application/json'}});
+  if(response.status!==200)throw Error('http-'+response.status);
+  const doc=await response.json();
+  const keys=doc.keys.filter(k=>k.kty==='RSA' && k.kid && k.n && k.e);
+  if(!keys.length)throw Error('empty');
+  return keys;
+}
 let keys,expires=0;
 async function verifySession(req,env){
   // Never log assertions, cookies, claims or addresses.
@@ -32,11 +40,7 @@ async function verifySession(req,env){
        claims.email.trim().toLowerCase()!==env.OWNER_EMAIL.trim().toLowerCase())return stage;
     stage='A07';
     if(now>=expires){
-      const res=await fetch(issuer+'/cdn-cgi/access/certs',{headers:{Accept:'application/json'},redirect:'error'});
-      if(!res.ok)return stage;
-      const doc=await res.json();
-      if(!Array.isArray(doc.keys))return stage;
-      keys=doc.keys;
+      keys=await loadKeys();
       expires=now+300;
     }
     stage='A08';
