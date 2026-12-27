@@ -85,7 +85,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Zone 2: Navigation Links */}
         <nav
           aria-label={t.homeUi.openMenuAria}
-          className="hidden lg:flex items-center gap-4 xl:gap-7 text-xs xl:text-sm font-medium text-[#1C2230]/80"
+          className="hidden xl:flex items-center gap-3 text-xs font-medium text-[#1C2230]/80"
         >
           <a
             href={destinationsHref}
@@ -202,7 +202,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 text-[#16283F] hover:bg-black/5 rounded-md transition-colors"
+            className="xl:hidden p-2 text-[#16283F] hover:bg-black/5 rounded-md transition-colors"
             aria-label={t.homeUi.openMenuAria}
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -212,7 +212,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Menu Sheet */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#FAF8F3] border-b border-[#1C2230]/15 px-4 pt-3 pb-6 space-y-3 max-h-[calc(100vh-5rem)] overflow-y-auto">
+        <div className="xl:hidden bg-[#FAF8F3] border-b border-[#1C2230]/15 px-4 pt-3 pb-6 space-y-3 max-h-[calc(100vh-5rem)] overflow-y-auto">
           <nav className="flex flex-col space-y-2 text-base font-medium text-[#1C2230]">
             <a
               href={destinationsHref}
