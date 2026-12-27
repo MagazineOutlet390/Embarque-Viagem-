@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  Search,
+
   Compass,
   Calculator,
   Navigation,
@@ -17,6 +17,8 @@ import {
 import { HeroPhotoConfig, Language } from '../../types';
 import { translations } from '../../i18n/translations';
 import { getPathForRoute } from '../../lib/seo';
+
+import { TripSearch } from './TripSearch';
 
 interface HeroProps {
   currentLang: Language;
@@ -42,7 +44,7 @@ export const Hero: React.FC<HeroProps> = ({
   onNavigate,
   onSearch,
 }) => {
-  const [searchVal, setSearchVal] = useState('');
+
   const [slideState, setSlideState] = useState<{
     current: number;
     previous: number | null;
@@ -229,14 +231,6 @@ export const Hero: React.FC<HeroProps> = ({
     transitionToSlide((prev) => prev - 1);
   };
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchVal.trim()) {
-      onSearch(searchVal.trim());
-      onNavigate('destinations');
-    }
-  };
-
   const gramadoSlugByLang: Record<Language, string> = {
     pt: 'o-que-fazer-em-gramado',
     es: 'que-hacer-en-gramado',
@@ -359,25 +353,7 @@ export const Hero: React.FC<HeroProps> = ({
             {t.hero.subtitle}
           </p>
 
-          {/* Search bar inside hero */}
-          <form onSubmit={handleSearchSubmit} className="mb-6 max-w-lg">
-            <div className="relative flex items-center">
-              <Search className="absolute left-4 w-5 h-5 text-white/60 pointer-events-none" />
-              <input
-                type="text"
-                value={searchVal}
-                onChange={(e) => setSearchVal(e.target.value)}
-                placeholder={t.hero.searchPlaceholder}
-                className="w-full pl-12 pr-28 py-3.5 bg-white/15 backdrop-blur-md border border-white/25 rounded-lg text-sm text-white placeholder-white/65 focus:bg-white focus:text-[#1C2230] focus:placeholder-[#1C2230]/40 focus:outline-none transition-all shadow-md"
-              />
-              <button
-                type="submit"
-                className="absolute right-2 px-4 py-1.5 bg-[#B8923B] text-[#16283F] font-semibold text-xs rounded-md hover:bg-[#B8923B]/90 transition-colors cursor-pointer"
-              >
-                {currentLang === 'en' ? 'Search' : 'Buscar'}
-              </button>
-            </div>
-          </form>
+          <TripSearch lang={currentLang} onSearch={onSearch} />
 
           {/* Popular destination text tags */}
           <div className="flex flex-wrap items-center gap-2 text-xs text-white/80 mb-8">
