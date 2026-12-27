@@ -1,4 +1,4 @@
-import {product} from '../tools/catalog/products.mjs';
+import {commercialProduct,commerce} from './commerce.mjs';
 import html from './panel.html';
 const origin='https://admin.embarqueviagem.com';
 const issuer='https://plain-cloud-8968.cloudflareaccess.com';
@@ -70,6 +70,7 @@ async function handle(req,env){
     return reply('<!doctype html><html lang="pt-BR"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Embarque Viagem</title><main style="font:18px system-ui;margin:10%;color:#102d43"><h1>Embarque Viagem</h1><p>'+message+'</p><p>Se precisar de ajuda, informe apenas a referência acima.</p><a href="/cdn-cgi/access/logout">Sair da sessão</a></main></html>',403,true);
   }
   if(u.pathname==='/' && req.method==='GET')return reply(html,200,true);
+  if(/^\/(?:cotacoes|vitrine|oferta)(?:\/|$)/.test(u.pathname))return commerce(req,env);
   const db=env.DB;
   if(req.method==='GET' && u.pathname==='/api/history'){
     const id=u.searchParams.get('id')||'';
@@ -90,8 +91,8 @@ async function handle(req,env){
     const raw=await req.json();
     revision=raw.revision;
     if(!Number.isSafeInteger(revision)||revision<0)throw Error();
-    item=product(raw);
-  }catch{return reply('Revise os dados do produto',422)}
+    item=commercialProduct(raw);
+  }catch{return reply('Confira as fotos, a validade e as datas do produto',422)}
   const json=JSON.stringify(item);
   // D1 counts the history trigger too. Only the product row determines success.
   const result=revision===0
