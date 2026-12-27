@@ -9,7 +9,7 @@ const worker=read('worker.mjs').replace("import html from './panel.html';",'cons
 const handler=(await import('data:text/javascript;base64,'+Buffer.from(worker).toString('base64'))).default;
 const sql=new DatabaseSync(':memory:');
 sql.exec(read('schema.sql'));
-const DB={prepare:q=>({bind:(...a)=>({run:()=>({meta:sql.prepare(q).run(...a)}),all:()=>({results:sql.prepare(q).all(...a)})}),all:()=>({results:sql.prepare(q).all()})})};
+const DB={prepare:q=>({bind:(...a)=>({first:()=>sql.prepare(q).get(...a)??null,all:()=>({results:sql.prepare(q).all(...a)})}),all:()=>({results:sql.prepare(q).all()})})};
 const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
 const email='owner@example.invalid';
 const enc=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
@@ -41,9 +41,15 @@ test('Access, owner, CSRF, D1 revisions and history',async t=>{
  const row={id:'t1',title:'Test',destination:'Rio',status:'draft',market:'BR',category:'pacotes',currency:'BRL',language:'pt',basis:'person',revision:0};
  assert.equal((await request(ok,row,'https://example.invalid')).status,403);
  assert.equal((await request(ok,{...row,status:'published'})).status,422);
- assert.equal((await request(ok,row)).status,200);
+ const before=sql.prepare('SELECT total_changes() AS n').get().n;
+ const created=await request(ok,row);
+ assert.equal(sql.prepare('SELECT total_changes() AS n').get().n-before,2);
+ assert.equal(created.status,200);
+ assert.equal((await created.json()).revision,1);
  assert.equal((await request(ok,row)).status,409);
- assert.equal((await request(ok,{...row,status:'archived',revision:1})).status,200);
+ const edited=await request(ok,{...row,status:'archived',revision:1});
+ assert.equal(edited.status,200);
+ assert.equal((await edited.json()).revision,2);
  assert.equal((await request(ok,{...row,revision:1})).status,409);
  assert.equal((await (await request(ok)).json())[0].status,'archived');
  assert.equal((await (await request(ok,undefined,origin,'/api/history?id=t1')).json()).length,2);
