@@ -72,3 +72,25 @@ function previewCard(p){
   }
   box.scrollIntoView({block:'nearest'});
 }
+
+fields('gallerySet',[
+  ['returnDate','Retorno (opcional)','date'],
+  ['gallery','Até 5 fotos adicionais · uma URL HTTPS por linha','area'],
+  ['itinerary','Roteiro por dia','area'],['excludes','O que não está incluído','area'],
+  ['display','Exibição privada',{off:'Fora da vitrine',list:'Na categoria',featured:'Na categoria e em destaque'}]
+]);
+el('editor').elements.itinerary.maxLength=6500;
+function detailLinkFor(p){
+  const link=el('detailLink');
+  link.hidden=!p;
+  if(p)link.href='/oferta/'+p.id;else link.removeAttribute('href');
+}
+function readFullProduct(){
+  const data=Object.fromEntries(new FormData(form));
+  const item=product({...data,id:current||crypto.randomUUID()});
+  const photos=data.gallery.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
+  if(photos.length>5||photos.some(url=>!/^https:\/\//i.test(url)))throw Error('Use até 5 endereços HTTPS, um por linha.');
+  if(data.returnDate&&(!item.departure||data.returnDate<item.departure))throw Error('Confira as datas de ida e volta.');
+  if(data.display!=='off' && item.status!=='review' && !current)throw Error('Selecione Em revisão para mostrar o produto na vitrine privada.');
+  return {...item,gallery:photos.join('\n'),returnDate:data.returnDate,itinerary:data.itinerary,excludes:data.excludes,display:data.display};
+}
