@@ -93,11 +93,12 @@ async function handle(req,env){
     item=product(raw);
   }catch{return reply('Revise os dados do produto',422)}
   const json=JSON.stringify(item);
+  // D1 counts the history trigger too. Only the product row determines success.
   const result=revision===0
-    ? await db.prepare('INSERT INTO products(id,data) VALUES (?,?) ON CONFLICT(id) DO NOTHING').bind(item.id,json).run()
-    : await db.prepare('UPDATE products SET data=?, revision=revision+1,modified=CURRENT_TIMESTAMP WHERE id=? AND revision=?').bind(json,item.id,revision).run();
-  if(result.meta.changes!==1)return reply('Versão alterada em outro dispositivo. Recarregue antes de editar.',409);
-  return reply({...item,revision:revision+1});
+    ? await db.prepare('INSERT INTO products(id,data) VALUES (?,?) ON CONFLICT(id) DO NOTHING RETURNING revision').bind(item.id,json).first()
+    : await db.prepare('UPDATE products SET data=?, revision=revision+1,modified=CURRENT_TIMESTAMP WHERE id=? AND revision=? RETURNING revision').bind(json,item.id,revision).first();
+  if(!result)return reply('A versão salva mudou. Copie suas alterações antes de recarregar o catálogo.',409);
+  return reply({...item,revision:result.revision});
 }
 export default {async fetch(req,env){
   try{return await handle(req,env)}catch{return reply('Falha ao acessar o catálogo',503)}
