@@ -58,7 +58,7 @@ function reply(data,status=200,page=false){
     'content-type':(page?'text/html':'application/json')+'; charset=utf-8',
     'cache-control':'private, no-store','x-robots-tag':'noindex, nofollow',
     'x-content-type-options':'nosniff','referrer-policy':'no-referrer',
-    'content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+    'content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src https:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
   }});
 }
 async function handle(req,env){
