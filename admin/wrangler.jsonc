@@ -1,0 +1,10 @@
+{
+  "name":"embarque-viagem-admin",
+  "main":"worker.mjs",
+  "compatibility_date":"2026-12-01",
+  "workers_dev":false,
+  "preview_urls":false,
+  "rules":[{"type":"Text","globs":["**/*.html"],"fallthrough":true}],
+  "d1_databases":[{"binding":"DB","database_name":"embarque-viagem-catalogo","database_id":"87cac0cd-e191-4ec8-8a3f-bcb3dc863cf4"}],
+  "routes":[{"pattern":"admin.embarqueviagem.com","custom_domain":true}]
+}
